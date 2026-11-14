@@ -181,6 +181,10 @@ These are things a home-screen web app can and can't do. Check here before desig
 - Undo
 - Home-screen widget
 - Native app, if the PWA feels limiting
+- **"Today" on the counter screen** (idea from Billis, 13 Nov 2026; free to pick up): show who has drunk beers today and how many each, on the counter screen. Why: people might open the app just to check the day's stats, not only to tap +.
+  - Only today's taps; it resets at midnight.
+  - Fine to show next to the hidden-until-recap personal counts: one day of numbers out of 365 doesn't give the recap away.
+  - Where it sits on the screen: not decided yet, to be designed later.
 
 ---
 

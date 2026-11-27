@@ -4,6 +4,18 @@ How to run the phone tests from [`PLAN.md`](PLAN.md) section 2 ("Test these firs
 
 ## For the AI agent helping
 
+**How to talk to the person testing.** They may not be technical, and we don't know how they like to communicate, so find out and adapt:
+- Before starting, ask which language they'd like (e.g. English or Greek) and use it for everything.
+- Plain words only. Say "turn on airplane mode", not "go offline"; "swipe the app away", not "kill the process"; "the number at the top", not "the total". Never mention Firestore, the database, rules or code to them.
+- One step per message, short. Say exactly where to tap (e.g. "the ✈️ icon in Control Center: swipe down from the top-right corner"), then ask what they see.
+- Ask for a screenshot whenever a step says so, or whenever their answer is unclear.
+- If they're unsure or something looks different from what you expected, don't guess: ask them to describe the screen or send a screenshot.
+- Keep a running note of the times they tell you (to the second if they can, e.g. from the clock at the top of the screen); Billis needs them to check the database.
+- Before the restart in test D, tell them clearly that the app should show the same number afterwards, and that they should **not** turn airplane mode off until you say so.
+
+**Reference:** test D already passed on Android (session 2 in `PLAN.md`); that entry shows what a good result and a good write-up look like.
+
+**Working rules:**
 - Go one step at a time. Tell the person exactly what to tap, then ask what they see, and wait.
 - Ask for a screenshot whenever the step says "screenshot".
 - Write down what happened, not what should have happened. A failed step is a useful result.

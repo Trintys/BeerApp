@@ -72,7 +72,7 @@ Keep adding to this list as new cases come up; tick them off in a test session.
 - **B:** push notification on an iPhone in the EU (installed app).
 - **C:** Google sign-in in the installed iPhone app (needs admin mode).
 - **D:** tap offline (airplane mode), close the app, reopen with signal, also after a phone restart. ✅ Android (session 2); iPhone still open.
-- Install on Android and check it opens fullscreen and works the same. ✅ Installs from Chrome's "Install app" popup and works the same (session 2); fullscreen not checked yet.
+- Install on Android and check it opens fullscreen and works the same. ✅ Installs from Chrome's "Install app" popup and works the same and opens full screen (session 2).
 - Two people tapping at the exact same moment (already fine in bursts from one phone; check across phones).
 - Wrong or missing invite code on the live app is refused.
 - A Greek or non-Latin name is refused on a real phone keyboard.

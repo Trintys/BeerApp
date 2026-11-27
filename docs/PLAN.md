@@ -55,6 +55,15 @@ Further sessions reuse the `phone-tests` season. Add each one here.
 - Noticed: the name is stored exactly as typed (Billis appears as "billis"). Matching ignores case, so it works, but it shows in lowercase. Possible fix (not decided): capitalise the first letter on save.
 - Noticed: "billis" isn't reserved in the live database yet (that comes with admin mode), so anyone with the link could join as Billis. Fine while only testers have the link.
 
+**Session 2: 28 Nov 2026, 00:35 to 00:41 (test D, Android half).** Billis, Android, app installed to the home screen from Chrome ("Install app" popup). Same login as in the browser, so no rejoin was needed (same device ID as session 1).
+- One normal tap online first (00:35:44), so the total before the test was 41.
+- Airplane mode on (Wi-Fi off): 5 taps at 00:37:47 to 00:37:49. The app showed 46 straight away.
+- Closed the app and reopened it offline: still 46. Two more taps at 00:38:31: 48.
+- **Restarted the phone** with airplane mode still on and reopened the app: **still 48**. The taps survived closing the app and a restart.
+- Airplane mode off with the app open: all 7 queued taps reached the server together at 00:41:22.
+- Database check: exactly 7 new taps from Billis, each with its offline `tappedAt` (00:37:47 to 00:38:31) and `serverAt` 00:41:22, filed under `phone-tests`. Season total 48, matching the 48 taps in the log: nothing lost, nothing doubled.
+- **Test D passed on Android.** The iPhone half is still open.
+
 ### Cases still to test
 
 Keep adding to this list as new cases come up; tick them off in a test session.
@@ -62,8 +71,8 @@ Keep adding to this list as new cases come up; tick them off in a test session.
 - **A:** rejoin with the same name on a second phone or browser, and after clearing the browser's data; check the person isn't split in two.
 - **B:** push notification on an iPhone in the EU (installed app).
 - **C:** Google sign-in in the installed iPhone app (needs admin mode).
-- **D:** tap offline (airplane mode), close the app, reopen with signal; on both iPhone and Android, also after a phone restart.
-- Install on Android and check it opens fullscreen and works the same.
+- **D:** tap offline (airplane mode), close the app, reopen with signal, also after a phone restart. ✅ Android (session 2); iPhone still open.
+- Install on Android and check it opens fullscreen and works the same. ✅ Installs from Chrome's "Install app" popup and works the same (session 2); fullscreen not checked yet.
 - Two people tapping at the exact same moment (already fine in bursts from one phone; check across phones).
 - Wrong or missing invite code on the live app is refused.
 - A Greek or non-Latin name is refused on a real phone keyboard.

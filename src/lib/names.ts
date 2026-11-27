@@ -23,3 +23,6 @@ export function nameProblem(raw: string): string | null {
   if (!LATIN_WORDS.test(name)) return 'Use Latin letters only (a–z), no numbers or symbols.'
   return null
 }
+
+/** Billis's person ID. The name is reserved; only phones joined as Billis see admin mode. */
+export const ADMIN_PERSON_ID = 'billis'

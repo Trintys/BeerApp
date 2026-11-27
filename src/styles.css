@@ -189,3 +189,104 @@ body {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
+
+/* ---- Profile menu (👤) */
+
+.counter__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f6f3ee;
+  color: var(--ink);
+}
+
+.profile-menu {
+  position: relative;
+}
+
+.profile-menu__list {
+  position: absolute;
+  right: 0;
+  top: 46px;
+  z-index: 10;
+  min-width: 160px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #eee8de;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+}
+
+.profile-menu__list button {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+
+/* ---- Admin (plain until designed) */
+
+.admin {
+  gap: 24px;
+}
+
+.admin__bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.text-button {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--muted);
+}
+
+.admin__section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin__section p {
+  margin: 0;
+}
+
+.admin__heading {
+  margin: 0;
+  font-size: 16px;
+}
+
+.admin__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin__season,
+.admin__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

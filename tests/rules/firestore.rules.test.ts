@@ -266,3 +266,38 @@ describe('time sync', () => {
     await assertFails(setDoc(doc(as('alice'), 'timeSync', 'bob'), { at: serverTimestamp() }))
   })
 })
+
+describe('admin overview', () => {
+  beforeEach(async () => {
+    await addMember(env, 'alice', 'nikos')
+    await addMember(env, 'bob', 'maria')
+  })
+
+  test('the admin can see every device (who has joined, on how many phones)', async () => {
+    await assertSucceeds(getDocs(collection(as(ADMIN_UID), 'devices')))
+  })
+
+  test("members can't list other people's devices", async () => {
+    await assertFails(getDocs(collection(as('alice'), 'devices')))
+  })
+
+  test('the admin can read the whole tap log (for Reveal); members cannot', async () => {
+    await assertSucceeds(getDocs(collection(as(ADMIN_UID), 'seasons', SEASON_ID, 'taps')))
+    await assertFails(getDocs(collection(as('alice'), 'seasons', SEASON_ID, 'taps')))
+  })
+
+  test('the whole Reveal works as the app does it: close, then recap + revealed in one batch', async () => {
+    const db = as(ADMIN_UID)
+    await assertSucceeds(updateDoc(doc(db, 'seasons', SEASON_ID), { status: 'closed' }))
+    const batch = writeBatch(db)
+    batch.set(doc(db, 'seasons', SEASON_ID, 'recap', 'final'), {
+      total: 1,
+      people: { nikos: 'Nikos' },
+      taps: [{ p: 'nikos', t: 1000 }],
+      revealedAt: serverTimestamp(),
+    })
+    batch.update(doc(db, 'seasons', SEASON_ID), { status: 'revealed' })
+    await assertSucceeds(batch.commit())
+    await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos' }))
+  })
+})

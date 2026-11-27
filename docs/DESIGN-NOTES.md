@@ -43,7 +43,7 @@ First rough pass at every screen besides the counter's + button. **Layout ideas 
 ```
  1 · Join               2 · Starts in…          3 · Counter after midnight
 +------------------+   +------------------+   +------------------+
-|                  |   | Starts in        |   | ● 364 days    ☰ |
+|                  |   | Starts in        |   | ● 364 days    👤|
 | Happy New Beer   |   | 21 days          |   | 12               |
 | You're invited.  |   |                  |   | beers. all of us.|
 | What do your     |   | 0                |   |                  |
@@ -73,13 +73,13 @@ First rough pass at every screen besides the counter's + button. **Layout ideas 
 Notes per screen:
 - **1 · Join:** name + Join. Then a separate "allow notifications" step: iPhone only allows the permission request from a tap, so it can't be a popup on load. Done while Billis installs the app on each phone. Edge state still without a screen: opening the app without a valid invite link ("You need an invite link").
 - **2 · Starts in…:** only when no season is running (the test season now runs right up to 1 January 2027, so in practice it won't show before then). Reuses the counter's top half at 0 with the countdown to the start, so the switch to the counter at midnight feels like the same place coming alive. Joined people pop in live. No + button, no Start button.
-- **3 · Counter after midnight:** the normal counter, already counting the new year from 0, plus a small "2027 recap coming soon" note until the reveal. The note could become the entry point to the recap once it's revealed. ☰ opens the menu: My seasons (+ Admin on Billis's devices).
+- **3 · Counter after midnight:** the normal counter, already counting the new year from 0, plus a small "2027 recap coming soon" note until the reveal. The note could become the entry point to the recap once it's revealed. The profile icon (👤) opens the menu: My seasons (+ Admin on phones joined as Billis).
 - **4 · Recap:** full-screen story cards, Wrapped-style. Rough order: group total → biggest group night → leaderboard → your total → your biggest night / most active hour / longest streak / first beer → shareable summary card. Personal cards after the group ones so the leaderboard builds suspense. Opens from the push notification or the note on the counter.
-- **5 · My seasons:** one row per past season (total + open its recap), from the ☰ menu. Menu vs. tab gets iterated in Figma. The test season could show here too, or be wiped before it does.
-- **Admin mode:** only what the README gives it: Google sign-in, who has joined, and Reveal. Reached through "Admin" in the ☰ menu, shown only on devices signed in as Billis (more than one is fine). Reveal is irreversible, so it needs a strong confirm, then reminds Billis to send the push from the Firebase console. No remove button (removing is done by hand in the Firebase console).
+- **5 · My seasons:** one row per past season (total + open its recap), from the profile menu (👤). Menu vs. tab gets iterated in Figma. The test season could show here too, or be wiped before it does.
+- **Admin mode:** only what the README gives it: Google sign-in, who has joined, and Reveal. Reached through "Admin" in the profile menu (👤), shown only on devices signed in as Billis (more than one is fine). Reveal is irreversible, so it needs a strong confirm, then reminds Billis to send the push from the Firebase console. No remove button (removing is done by hand in the Firebase console).
 
 Decided (10 Nov 2026, now also in the README):
-- **My seasons** is reached from a ☰ menu on the counter (working choice; tab vs. menu to be iterated in Figma).
+- **My seasons** is reached from a menu behind a profile icon (👤) on the counter (28 Nov 2026: a profile icon instead of ☰, clearer) (working choice; tab vs. menu to be iterated in Figma).
 - **Admin** is an item in the same menu, only for Billis's account, on any of his devices.
 - **Leaderboard** in the recap always shows everyone, full ranking.
 

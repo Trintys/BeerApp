@@ -300,6 +300,19 @@ These are additions, not swaps, and are now listed in the README's stack.
   - **Already in place before this, so nothing new was needed:** the countdown (plain), switching to the new season at midnight with corrected time even offline, filing each tap under the season of its tap time, and the "recap coming soon" note.
   - **Deploy order matters:** deploy the rules **before** the app. The new app writes day records, and if the live rules don't know them yet, the whole tap batch is refused.
   - **Not checked in a real browser yet:** the sandbox this was built in can't run a browser. Checked instead: type check, lint, production build, 20 unit tests, 42 rule tests. Next check: `npm run dev:fake` or `npm run dev` on a laptop.
+- **28 Nov 2026, admin mode (built, local only, not deployed):**
+  - **Profile icon (👤)** at the top right of the counter, shown only on phones joined as Billis; its menu holds **Admin** (My seasons joins it later).
+  - **Admin screen** (`src/screens/AdminScreen.tsx`): Google sign-in, every season with its state, **Reveal** for ended seasons (type the season's name to confirm; afterwards a reminder to send the push from the console) and who has joined, with how many phones each.
+  - **Google sign-in links this phone's existing login to Google**, so it keeps its taps and name. On a second phone, signing in with the same Google account logs in as that same account.
+  - **Reveal** (`backend.reveal`): waits for this phone's queued taps, closes the season (hard cutoff), reads the whole tap log and everyone's names from the server, and saves the recap snapshot (`src/lib/recap.ts`: every tap as who + when, the total counted from the taps, names) together with "revealed". Pressing it again after a stop halfway finishes the job. Needs signal.
+  - No rule changes were needed: 4 new rule tests confirm the existing rules already allow exactly this (46 in total), plus 4 unit tests for the recap snapshot (24 in total).
+  - **Not yet:** push notifications (FCM), the Recap and My seasons screens.
+  - **To go live (in this order):**
+    1. Turn on **Google** as a sign-in method in the Firebase console (Authentication → Sign-in method). It only allows signing in with Google; what anyone can do is still decided by the rules.
+    2. Deploy the rules, then the app (README "Deploying").
+    3. On Billis's phone: 👤 → Admin → Sign in with Google.
+    4. Copy his account ID from the console (Authentication → Users) into `adminUid()` in `firestore.rules`. Because linking keeps the phone's login, it should be the phone's current ID (`2SyegCww…`, the one on his taps). Run `npm run test:rules`, then deploy the rules again. Until then, admin mode says "This Google account isn't the admin account".
+    5. Mark `people/billis` as `reserved: true` in the console (the rules don't let anyone change a person afterwards), so nobody can join as Billis.
 
 ---
 

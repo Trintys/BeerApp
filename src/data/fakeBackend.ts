@@ -6,7 +6,8 @@
 import { athensDay } from '../lib/days'
 import { athensMidnight, calendarYearSeason, findCurrentSeason } from '../lib/seasons'
 import { tidyName, toPersonId } from '../lib/names'
-import type { Backend, DayCounts, Person, Season, Session } from './types'
+import type { AdminView, Backend, DayCounts, Person, Season, Session } from './types'
+import { ADMIN_PERSON_ID } from '../lib/names'
 
 const FRIEND_TAP_INTERVAL_MS = 7_000
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -86,12 +87,35 @@ export function createFakeBackend(): Backend {
       // Fake data uses the computer's clock as it is.
     },
 
+    async signInWithGoogle() {
+      if (session.state === 'member') session = { ...session, google: true }
+      emit()
+    },
+
+    watchAdmin(onChange) {
+      const send = () => {
+        const isAdmin = session.state === 'member' && session.google && session.personId === ADMIN_PERSON_ID
+        const view: AdminView = isAdmin
+          ? { state: 'admin', devices: people.map((person, i) => ({ uid: `fake-${i}`, personId: person.id })) }
+          : { state: 'not-admin' }
+        onChange(view)
+      }
+      listeners.days.add(send)
+      send()
+      return () => void listeners.days.delete(send)
+    },
+
+    async reveal(seasonId) {
+      seasons = seasons.map((season) => (season.id === seasonId ? { ...season, status: 'revealed' } : season))
+      emit()
+    },
+
     async join(name) {
       const personId = toPersonId(name)
       if (!people.some((person) => person.id === personId)) {
         people = [...people, { id: personId, displayName: tidyName(name) }]
       }
-      session = { state: 'member', uid: 'fake-uid', personId }
+      session = { state: 'member', uid: 'fake-uid', personId, google: false }
       emit()
     },
 

@@ -5,8 +5,13 @@ import { initializeApp } from 'firebase/app'
 import {
   connectAuthEmulator,
   getAuth,
+  GoogleAuthProvider,
+  linkWithPopup,
   onAuthStateChanged,
   signInAnonymously,
+  signInWithCredential,
+  signInWithPopup,
+  type User,
 } from 'firebase/auth'
 import {
   collection,
@@ -14,6 +19,7 @@ import {
   doc,
   getDoc,
   getDocFromServer,
+  getDocsFromServer,
   increment,
   initializeFirestore,
   onSnapshot,
@@ -22,6 +28,8 @@ import {
   serverTimestamp,
   setDoc,
   Timestamp,
+  updateDoc,
+  waitForPendingWrites,
   writeBatch,
   type DocumentData,
   type Firestore,
@@ -31,8 +39,9 @@ import {
 import { EMULATOR_PORTS, EMULATOR_PROJECT_ID, firebaseConfig } from '../config/firebase'
 import { offsetFromRoundTrip, saveClockOffsetMs } from '../lib/clock'
 import { athensDay } from '../lib/days'
+import { buildRecap } from '../lib/recap'
 import { tidyName, toPersonId } from '../lib/names'
-import type { Backend, DayCounts, Person, Season } from './types'
+import type { AdminView, Backend, DayCounts, Device, Person, Season } from './types'
 
 /** A clock measurement slower than this is too imprecise to keep. */
 const MAX_CLOCK_ROUND_TRIP_MS = 5_000
@@ -74,10 +83,14 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
     }
   }
 
+  // Linking this phone's login to Google doesn't change who is signed in, so
+  // Firebase doesn't announce it; these re-check the session by hand.
+  const sessionRefreshers = new Set<() => void>()
+
   return {
     watchSession(onChange) {
       let stopDevice: (() => void) | undefined
-      const stopAuth = onAuthStateChanged(auth, (user) => {
+      const handleUser = (user: User | null) => {
         stopDevice?.()
         stopDevice = undefined
         if (!user) {
@@ -94,17 +107,22 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
             (snapshot) => {
               if (snapshot.metadata.hasPendingWrites) return
               const personId = snapshot.get('personId')
+              const google = user.providerData.some((provider) => provider.providerId === 'google.com')
               onChange(
                 snapshot.exists() && typeof personId === 'string'
-                  ? { state: 'member', uid: user.uid, personId }
+                  ? { state: 'member', uid: user.uid, personId, google }
                   : { state: 'guest' },
               )
             },
             onError,
           ),
         )
-      })
+      }
+      const refresh = () => handleUser(auth.currentUser)
+      sessionRefreshers.add(refresh)
+      const stopAuth = onAuthStateChanged(auth, handleUser)
       return () => {
+        sessionRefreshers.delete(refresh)
         stopDevice?.()
         stopAuth()
       }
@@ -142,6 +160,80 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
     },
 
     syncClock,
+
+    async signInWithGoogle() {
+      const provider = new GoogleAuthProvider()
+      provider.setCustomParameters({ prompt: 'select_account' })
+      const user = auth.currentUser
+      if (!user) {
+        await signInWithPopup(auth, provider)
+      } else {
+        try {
+          await linkWithPopup(user, provider)
+        } catch (error) {
+          const code = (error as { code?: string }).code
+          if (code === 'auth/provider-already-linked') {
+            // Already signed in with Google on this phone: nothing to do.
+          } else if (code === 'auth/credential-already-in-use') {
+            // The Google account is already linked from another phone: sign in
+            // as that account here too (same admin, same person).
+            const credential = GoogleAuthProvider.credentialFromError(error as never)
+            if (!credential) throw error
+            await signInWithCredential(auth, credential)
+          } else {
+            throw error
+          }
+        }
+      }
+      await auth.currentUser?.reload()
+      sessionRefreshers.forEach((refresh) => refresh())
+    },
+
+    watchAdmin(onChange) {
+      onChange({ state: 'loading' })
+      // Only the admin may list devices (firestore.rules), so a refusal means
+      // this account isn't the admin.
+      return onSnapshot(
+        collection(db, 'devices'),
+        (snapshot) =>
+          onChange({
+            state: 'admin',
+            devices: snapshot.docs.map((d): Device => ({ uid: d.id, personId: d.get('personId') })),
+          }),
+        (error) => {
+          if (error.code !== 'permission-denied') console.warn('[admin] could not load devices', error)
+          onChange({ state: 'not-admin' } satisfies AdminView)
+        },
+      )
+    },
+
+    async reveal(seasonId) {
+      if (!navigator.onLine) throw new Error('No signal. Reveal needs to be online.')
+      // 1. Make sure this phone's own queued taps have reached the server.
+      await waitForPendingWrites(db)
+      const seasonRef = doc(db, 'seasons', seasonId)
+      const status = (await getDocFromServer(seasonRef)).get('status')
+      if (status === 'revealed') return
+      // 2. The hard cutoff: from now on the server refuses taps for this season.
+      if (status === 'open') await updateDoc(seasonRef, { status: 'closed' })
+      // 3. The whole tap log and everyone's names, from the server, not the cache.
+      const [taps, people] = await Promise.all([
+        getDocsFromServer(collection(seasonRef, 'taps')),
+        getDocsFromServer(collection(db, 'people')),
+      ])
+      const recap = buildRecap(
+        taps.docs.map((tap) => ({
+          personId: tap.get('personId') as string,
+          tappedAt: (tap.get('tappedAt') as Timestamp).toMillis(),
+        })),
+        people.docs.map((person) => ({ id: person.id, displayName: person.get('displayName') as string })),
+      )
+      // 4. The frozen recap and "revealed" together; the rules require both.
+      const batch = writeBatch(db)
+      batch.set(doc(seasonRef, 'recap', 'final'), { ...recap, revealedAt: serverTimestamp() })
+      batch.update(seasonRef, { status: 'revealed' })
+      await batch.commit()
+    },
 
     async join(name, inviteCode) {
       const user = auth.currentUser ?? (await signInAnonymously(auth)).user

@@ -25,7 +25,21 @@ export interface Person {
 export interface Member {
   uid: string
   personId: string
+  /** Signed in with Google on this phone (admin mode); otherwise an anonymous login. */
+  google: boolean
 }
+
+/** One phone that has joined: its login and whose it is. */
+export interface Device {
+  uid: string
+  personId: string
+}
+
+/** What admin mode can see. Only Billis's Google account gets `admin`. */
+export type AdminView =
+  | { state: 'loading' }
+  | { state: 'not-admin' }
+  | { state: 'admin'; devices: Device[] }
 
 export type Session =
   | { state: 'loading' }
@@ -60,6 +74,19 @@ export interface Backend {
    * this phone has signed in.
    */
   syncClock(): Promise<void>
+  /**
+   * Admin mode: signs in with Google on this phone. If this phone already has
+   * a login, it gets linked to the Google account, so it keeps its taps and name.
+   */
+  signInWithGoogle(): Promise<void>
+  /** Admin mode: who has joined, on which phones. Says `not-admin` for anyone else. */
+  watchAdmin(onChange: (view: AdminView) => void): Unsubscribe
+  /**
+   * Admin only: the hard cutoff, then freezes every tap into the recap and marks
+   * the season revealed (docs/PLAN.md "Reveal"). Safe to press again if it
+   * stopped halfway. Needs signal.
+   */
+  reveal(seasonId: string): Promise<void>
   /** Joins with an invite code; resolves once this phone is a member. */
   join(name: string, inviteCode: string): Promise<void>
   /**

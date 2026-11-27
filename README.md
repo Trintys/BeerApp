@@ -88,6 +88,7 @@ Added to v1 on 27 Nov 2026 (was a future idea from 13 Nov). The counter screen s
 3. **Reveal:** once everyone has synced (e.g. the morning of 1 January), Billis presses **Reveal** in admin mode (see "Reveal & notification" below). It:
    - marks the season as revealed, which is the **hard cutoff**: from then on the server rejects every tap for that season, including late-syncing ones. If your phone was off for that long, too bad.
    - calculates the recap once from the tap log and saves it, so the recap is a **frozen snapshot** that never changes after people have seen it.
+   - **What gets frozen (decided 28 Nov 2026): every tap of the season, who and when**, plus the total and everyone's names. The stats themselves (leaderboard, biggest night, streaks, …) are worked out on the phones from that snapshot, so the recap's stats and design can still change during 2027 without touching the frozen data.
    - is followed by a **push notification** to everyone saying the recap is ready (sent from the Firebase console for now).
 4. The app shows the **Wrapped-style reveal**: final total, leaderboards (always **everyone**, full ranking: no point hiding stats from the group) and personal stats (e.g. biggest night, most active hour, longest streak, first beer of the year).
 5. Afterwards, every past season's recap stays available under **My seasons** (see "Screens"). The counter always shows the current year, so for everyone except the admin there is no overlap between seasons.
@@ -133,9 +134,9 @@ Whatever is chosen: **no secret key ever goes in the app or the repo.**
 2. **Starts in…**: shown only when no season is running (e.g. if one season ends before the next begins; the test season runs right up to 2027, so in practice it won't show before then). A countdown to the start plus who has joined. No Start button: the season starts on its own.
 3. **Counter**: the main screen. Big shared total, a big + button, a small countdown and **Today** (placement to be designed). This is 95% of the app. Between midnight on 31/12 and the reveal it also shows a small "recap coming soon" note for the old year.
 4. **Recap**: the Wrapped-style reveal, shown when a season is revealed.
-5. **My seasons**: the recaps of all past seasons, opened from a menu (☰) on the counter. Menu vs. tab is to be iterated in Figma; the menu is the working choice.
+5. **My seasons**: the recaps of all past seasons, opened from a menu behind a **profile icon (👤)** on the counter (decided 28 Nov 2026: clearer than ☰). Menu vs. tab is to be iterated in Figma; the menu is the working choice.
 
-**Admin mode** (not a screen of its own for others): an "Admin" item in the same menu, shown only when signed in with Billis's Google account. It holds who has joined and Reveal. Billis may be signed in as admin on more than one device. How admins work with multiple groups is decided when that version comes (see "Out of scope").
+**Admin mode** (not a screen of its own for others): an "Admin" item in the same menu, **shown only on phones joined as Billis** (decided 28 Nov 2026; the name is reserved, so friends never see it). Opening it asks for Google sign-in the first time; only Billis's Google account gets admin rights (the rules check the account, not the name). It holds who has joined and Reveal. Billis may be signed in as admin on more than one device. How admins work with multiple groups is decided when that version comes (see "Out of scope").
 
 No install-guide screen: Billis installs the PWA on everyone's phone himself.
 

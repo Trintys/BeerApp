@@ -92,6 +92,6 @@ If anything gets lost (fewer than 7 taps arrive), note at which step the total d
 ## Test C: Google sign-in in the installed iPhone app (when built)
 
 **Not runnable yet:** admin mode isn't built. Only needed so Billis can do admin from an iPhone; on Android and laptops it's expected to work. Steps for when it is:
-1. In the installed app, open the ☰ menu → Admin → sign in with Google (any Google account works for the test; only Billis's is the real admin).
+1. In the installed app, tap the profile icon (👤) → Admin → sign in with Google (any Google account works for the test; only Billis's is the real admin).
 2. Does the sign-in open, finish, and come back to the app signed in? Screenshot each step.
 3. If it fails: try the same in a normal Safari tab. If Safari works, the agreed fallback is to do admin in Safari on iPhone.

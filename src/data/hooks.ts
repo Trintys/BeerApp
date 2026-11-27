@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { correctedNow } from '../lib/clock'
 import { athensDay } from '../lib/days'
 import { backend } from './backend'
-import type { DayCounts, Person, Season, Session, Unsubscribe } from './types'
+import type { AdminView, DayCounts, Person, Season, Session, Unsubscribe } from './types'
 
 /** Keeps a value in sync with a backend subscription while `enabled`. */
 function useSubscription<T>(
@@ -77,4 +77,9 @@ export function useClockSync(enabled: boolean): void {
       document.removeEventListener('visibilitychange', syncWhenVisible)
     }
   }, [enabled])
+}
+
+/** Admin mode's view (who has joined), or loading. Only Billis's Google account gets `admin`. */
+export function useAdminView(enabled: boolean): AdminView {
+  return useSubscription(backend.watchAdmin, enabled) ?? { state: 'loading' }
 }

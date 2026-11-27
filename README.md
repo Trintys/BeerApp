@@ -36,7 +36,9 @@ Cost: €0 (Firebase Spark plan). Only a Google account is needed. The Firebase 
 - **Seasons start automatically every year.** There is no Start button: at midnight on 1 January the new season begins by itself and the counter starts again from 0. Nobody has to be online for it. (How: a local script, `create-season`, creates the season records for the coming years in advance.)
 - A tap always belongs to the season whose dates contain its tap time. So there is never an overlap: a beer at 23:58 on 31/12 counts for the old year, a beer at 00:05 on 1/1 for the new one.
 - The old year's results come later, when the admin presses **Reveal** (see "End of year"). Until then everyone just keeps tapping in the new year.
-- **Test run before 2027:** in **December 2026** with the group (exact dates still to be set). It's a separate test season with its own dates. Test data gets wiped before the real season with a local script (`wipe`, see "Reveal & notification").
+- **Everything before 2027 is one big test season** (decided 28 Nov 2026): `phone-tests`, from 7 Nov 2026 until **00:00 on 1 January 2027 Athens**, the exact moment 2027 starts. There's no separate December test run: the group keeps tapping in it while the app gets ready, and new builds are tested on it as they land.
+  - **Its recap is the test of the recap**, so it should include **outliers and extremes** on purpose: huge nights, fast bursts, long streaks, someone with a single tap, taps made offline that sync late, taps right before midnight. Testers are welcome to create them.
+  - Test taps never mix with 2027 (a tap belongs to the season whose dates contain it). Test data gets cleaned up with a local script (`wipe`, see "Reveal & notification") once the test recap is done.
 
 ### Joining
 - Joining requires a **secret invite link** (`happynewbeeer.web.app/j/<code>`, a random 10-character code). Without the code you can't join. The **server checks the code** (via security rules), not just the UI.
@@ -127,7 +129,7 @@ Whatever is chosen: **no secret key ever goes in the app or the repo.**
 ## Screens (v1)
 
 1. **Join**: name field + button (only reachable through the invite link).
-2. **Starts in…**: shown only when no season is running yet (e.g. between the test run and 1 January 2027). A countdown to the start plus who has joined. No Start button: the season starts on its own.
+2. **Starts in…**: shown only when no season is running (e.g. if one season ends before the next begins; the test season runs right up to 2027, so in practice it won't show before then). A countdown to the start plus who has joined. No Start button: the season starts on its own.
 3. **Counter**: the main screen. Big shared total, a big + button, a small countdown and **Today** (placement to be designed). This is 95% of the app. Between midnight on 31/12 and the reveal it also shows a small "recap coming soon" note for the old year.
 4. **Recap**: the Wrapped-style reveal, shown when a season is revealed.
 5. **My seasons**: the recaps of all past seasons, opened from a menu (☰) on the counter. Menu vs. tab is to be iterated in Figma; the menu is the working choice.
@@ -242,5 +244,4 @@ Invite codes live only in the Firebase console (`invites` collection), never in 
 - **Counter + button design**: a beer mug that clinks and spills (see "Counter screen: where the design stands"). The direction still has to be picked; current favourite is the v12 ink style with rising bubbles. Not blocking development. **Waits for Today's placement** (27 Nov 2026), since both share the counter screen.
 - **Where Today sits on the counter screen**: design it in Figma first, then pick the button.
 - **Wireframes for the other screens** (new, 9 Nov 2026): loose layouts in [`docs/DESIGN-NOTES.md`](docs/DESIGN-NOTES.md#other-screens-loose-wireframes-9-nov-2026). Both of us still need to review them.
-- **Test run dates**: December 2026, exact dates to be set.
 - **What `wipe` deletes**: decide once testing ends. Test taps never mix with 2027 (taps belong to one season), but people and devices are shared across seasons. One idea, not decided: delete the test seasons with their taps and recaps, plus every person and device except a keep-list, so testers who aren't in the group (e.g. a co-developer) disappear without hand removal and anyone can rejoin with the link.

@@ -2,7 +2,7 @@
 
 **Status: agreed on 7 Nov 2026** (decisions are written into the README). It covers how we build what `README.md` describes. The README stays the source of truth: if the two disagree, the README wins until we agree a change and update it.
 
-**Goal:** the test run with the group in December 2026, then the real season from 1 January 2027.
+**Goal:** the group uses the app in one big test season until 2027 (`phone-tests`, see README "Seasons"), then the real season from 1 January 2027.
 
 **Scope:** everything here is **v1**: the 2027 season, one friend group, Billis as the only admin, Athens time for everyone. Improvements and next versions get built during 2027 (README "Out of scope for v1").
 
@@ -18,7 +18,7 @@ Decided on 7 Nov 2026. The README has the details.
 | 2 | Do Figma mockups block development? | **No.** We build an MVP with plain screens now and apply the designs when they're picked. |
 | 3 | When does the season start? | **Automatically, every year.** A season is a fixed calendar year (00:00 1/1 to 23:59:59 31/12, Athens). No Start button. At midnight the new season starts by itself; the old one waits for Reveal, and its recap then lives in a Results tab. |
 | 4 | What happens to a removed person's taps? | **Removal isn't an app feature.** In the rare case it's needed, the admin removes the person **and everything that comes with them** (devices, taps, their share of the total) by hand in the Firebase console. |
-| 5 | What dates does the test run use? | **December 2026**, exact dates still to be set. |
+| 5 | What dates does the test run use? | ~~December 2026~~ **Changed 28 Nov 2026:** no separate test run. Everything before 2027 is one test season (`phone-tests`, until 00:00 1 Jan 2027 Athens), and its recap is used to test outliers and extremes. |
 | 6 | Which Firestore location? | **`eur3` (Europe)**. |
 
 ---
@@ -221,12 +221,12 @@ Dates are only there to keep track of the next big things; they move whenever ne
 | 28 Nov to 6 Dec | **Today, data part** (day records, rules, tests) and **season logic:** corrected time, countdown, midnight lock | A short fake season runs to its end with one phone in airplane mode; Today resets at midnight |
 | In parallel | **Design:** Today's place on the counter screen in Figma, then pick the + button | Both chosen and written in the README |
 | 7 to 13 Dec | **Admin and finish line:** Google sign-in (any device), Reveal, basic recap, `create-season`, `wipe`, push setup; then tests B and C | A full fake season runs through recap and wipe |
-| 14 to 20 Dec | **Install on all 6 phones**, apply the picked designs | Everyone has the app on the home screen |
-| Later in December (dates TBD) | **Test run with the group**, then **test the reveal** | Real use; Reveal and push work for everyone |
-| 28 to 31 Dec | **Polish and reset:** fixes, wipe | The real season is ready and test data is gone |
-| 1 Jan 2027 | **Real season starts** | |
+| 14 to 20 Dec | **Install on all 6 phones**, apply the picked designs | Everyone has the app on the home screen and taps in the test season |
+| 21 to 31 Dec | **Polish:** fixes from real use in the test season | The app is ready for 2027 |
+| 1 Jan 2027 | **Real season starts by itself** at midnight; the test season ends at the same moment | |
+| Early January 2027 | **Reveal the test season:** tests Reveal, the recap with its outliers and extremes, and the push. Then `wipe` | Everyone has seen the test recap; test data is cleaned up |
 
-**If we fall behind, cut in this order:** recap extras, then animations, then countdown drama. Don't cut offline sync, corrected time or the lock, because the test run exists to prove them.
+**If we fall behind, cut in this order:** recap extras, then animations, then countdown drama. Don't cut offline sync, corrected time or the lock, because the test season exists to prove them.
 
 ---
 
@@ -271,7 +271,7 @@ These are additions, not swaps, and are now listed in the README's stack.
   - Plain screens: Join, Starts in…, Counter. Checked in a browser with the fake backend: joining, the Latin-only check and the live total all work.
 - **7 Nov, later:** rule tests run and passing; fixed a bug found on the emulator (right after joining, the app asked for members-only data before the server had confirmed the join, and the live listeners gave up for good). Now it waits for the confirmation, and listeners retry after an error.
 - **7 Nov, evening:** shorter invite link (`/j/<code>`, 10-character code). Rules and app **deployed** to the live project (https://happynewbeeer.web.app); invite created in the console.
-- **7 Nov, night:** two seasons created by hand in the live console: `2027` (the real one) and `phone-tests` (7–30 Nov 2026 Athens time, a temporary season so we can test on real phones now). The December test run still gets its own season once the dates are set.
+- **7 Nov, night:** two seasons created by hand in the live console: `2027` (the real one) and `phone-tests` (7–30 Nov 2026 Athens time, a temporary season so we can test on real phones now). The December test run still gets its own season once the dates are set. *(Changed 28 Nov 2026: no separate test run; `phone-tests` runs until 2027.)*
 - **7 Nov, 22:42–22:48: test session 1** on the live app (3 people, 2 iPhones and 1 Android, in the browser). Joining, tapping and the live total all worked. Results and the list of cases still to test are in section 2.
 - **Next:** more test sessions in `phone-tests` (installing to the home screen, offline, rejoining; see "Cases still to test").
 - **Still missing in the live build** (known, not bugs):
@@ -281,6 +281,7 @@ These are additions, not swaps, and are now listed in the README's stack.
   - **Today moves into v1** (README "Today"): day records with per-person counts, readable by members only on that day; design its place in Figma before picking the + button.
   - **Admin works on any device** (Google sign-in); on iPhone, admin falls back to a Safari tab if test C fails.
   - Phone tests have a step-by-step script ([`PHONE-TESTS.md`](PHONE-TESTS.md)) so Triantafyllos and his agent can run the iPhone ones. `phone-tests` is extended to the end of 20 Dec 2026 (ends 00:00 21 Dec Athens), so it can't overlap the group test run's season.
+- **28 Nov 2026:** no separate December test run. **Everything before 2027 is one big test season:** `phone-tests` now ends at 00:00 1 Jan 2027 Athens, exactly when `2027` starts (checked in the console: no gap, no overlap). Its recap, revealed in early January, is the test of Reveal, the recap and the push, and should include outliers and extremes on purpose.
   - **Order from here:** (1) phone tests A and D, (2) Today's data part, (3) season logic: corrected time, countdown, midnight lock, (4) admin mode, Reveal and basic recap, then `create-season`/`wipe`. Design (Today's placement, then the button) runs in parallel. Dates in section 5.
 
 ---

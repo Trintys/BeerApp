@@ -61,6 +61,7 @@ Cost: €0 (Firebase Spark plan). Only a Google account is needed. The Firebase 
 
 ### Today
 Added to v1 on 27 Nov 2026 (was a future idea from 13 Nov). The counter screen shows **who has drunk beers today and how many each**, so people open the app to check the day, not only to tap.
+- **Only people with at least one beer today, ranked by beers** (most first); nobody is shown with 0 (decided 28 Nov 2026).
 - Only today, and it resets at **midnight Athens time**, like the season (one timezone for everyone in v1).
 - One day of numbers out of 365 doesn't give the recap away.
 - **Hidden at the server too, not just in the UI:** each day has its own small record with that day's per-person counts, updated in the same write as every tap. Members can read **only the current day's record**; once the day is over, it's admin-only like the tap log. So nobody can piece together past days from outside the app either. (Details in `docs/PLAN.md`, sections 3 and 4.)

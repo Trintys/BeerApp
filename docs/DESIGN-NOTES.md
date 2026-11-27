@@ -82,3 +82,6 @@ Decided (10 Nov 2026, now also in the README):
 - **My seasons** is reached from a ☰ menu on the counter (working choice; tab vs. menu to be iterated in Figma).
 - **Admin** is an item in the same menu, only for Billis's account, on any of his devices.
 - **Leaderboard** in the recap always shows everyone, full ranking.
+
+## Next on the counter screen: Today (27 Nov 2026)
+**Today** (who has drunk beers today and how many each, resets at midnight Athens time) is now part of v1; see README "Today". Before picking the + button, design **where Today sits on the counter screen** without making it feel busy (where exactly is open). Then pick the button with Today in place.

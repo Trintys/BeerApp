@@ -48,13 +48,21 @@ Cost: €0 (Firebase Spark plan). Only a Google account is needed. The Firebase 
 - The admin can see who has joined (in admin mode).
 - **Removing a person is not an app feature.** In the rare case it's needed (e.g. a stranger got the link), the admin does it by hand in the Firebase console and **removes everything that comes with them**: the person, their devices and all their taps, and lowers the total to match. If they still have the invite link, change the invite code too.
 - The admin (Billis) signs in with Google in admin mode; his account can't be reclaimed by typing his name.
+  - **Admin works on any device** (decided 27 Nov 2026): Android, iPhone or a laptop. Google sign-in is known to be unreliable inside an installed iPhone app (test C); if it fails there, admin on an iPhone is done in a normal Safari tab instead.
 - No real auth (passwords/accounts) for now.
 
 ### Tapping
 - Tap **+** and the shared total goes up by one. Other people's taps show up live.
-- **Personal counts are hidden** until the end-of-year reveal, so the reveal stays a surprise.
+- **Personal counts are hidden** until the end-of-year reveal, so the reveal stays a surprise. The one exception is **Today** (below).
 - **No undo.** If someone really insists on fixing a misclick, the admin removes it from the database by hand. That's a rare exception, not a feature.
 - **Every tap is logged** with who tapped and **when**, because the Wrapped stats depend on it.
+
+### Today
+Added to v1 on 27 Nov 2026 (was a future idea from 13 Nov). The counter screen shows **who has drunk beers today and how many each**, so people open the app to check the day, not only to tap.
+- Only today, and it resets at **midnight Athens time**, like the season (one timezone for everyone in v1).
+- One day of numbers out of 365 doesn't give the recap away.
+- **Hidden at the server too, not just in the UI:** each day has its own small record with that day's per-person counts, updated in the same write as every tap. Members can read **only the current day's record**; once the day is over, it's admin-only like the tap log. So nobody can piece together past days from outside the app either. (Details in `docs/PLAN.md`, sections 3 and 4.)
+- Where it sits on the counter screen: **to be designed in Figma first**, without making the screen feel busy. The + button choice waits for this, since both are on the counter screen.
 
 ### Offline / bad signal
 - Taps work without signal: the number goes up immediately on the phone, and the tap is saved in the phone's storage (not just in memory), then synced silently when the app is open and has signal again.
@@ -120,7 +128,7 @@ Whatever is chosen: **no secret key ever goes in the app or the repo.**
 
 1. **Join**: name field + button (only reachable through the invite link).
 2. **Starts in…**: shown only when no season is running yet (e.g. between the test run and 1 January 2027). A countdown to the start plus who has joined. No Start button: the season starts on its own.
-3. **Counter**: the main screen. Big shared total, a big + button and a small countdown. This is 95% of the app. Between midnight on 31/12 and the reveal it also shows a small "recap coming soon" note for the old year.
+3. **Counter**: the main screen. Big shared total, a big + button, a small countdown and **Today** (placement to be designed). This is 95% of the app. Between midnight on 31/12 and the reveal it also shows a small "recap coming soon" note for the old year.
 4. **Recap**: the Wrapped-style reveal, shown when a season is revealed.
 5. **My seasons**: the recaps of all past seasons, opened from a menu (☰) on the counter. Menu vs. tab is to be iterated in Figma; the menu is the working choice.
 
@@ -181,10 +189,6 @@ These are things a home-screen web app can and can't do. Check here before desig
 - Undo
 - Home-screen widget
 - Native app, if the PWA feels limiting
-- **"Today" on the counter screen** (idea from Billis, 13 Nov 2026; free to pick up): show who has drunk beers today and how many each, on the counter screen. Why: people might open the app just to check the day's stats, not only to tap +.
-  - Only today's taps; it resets at midnight.
-  - Fine to show next to the hidden-until-recap personal counts: one day of numbers out of 365 doesn't give the recap away.
-  - Where it sits on the screen: not decided yet, to be designed later.
 
 ---
 
@@ -235,7 +239,8 @@ Invite codes live only in the Firebase console (`invites` collection), never in 
 
 - **Reveal & notification mechanism**: a temporary choice is in place (see "Reveal & notification"). The goal of a true one-click is to be revisited later. It doesn't affect screens or data structure.
 - **App name on the home screen and icon.** We'll design them with the screens.
-- **Counter + button design**: a beer mug that clinks and spills (see "Counter screen: where the design stands"). The direction still has to be picked; current favourite is the v12 ink style with rising bubbles. Not blocking development.
+- **Counter + button design**: a beer mug that clinks and spills (see "Counter screen: where the design stands"). The direction still has to be picked; current favourite is the v12 ink style with rising bubbles. Not blocking development. **Waits for Today's placement** (27 Nov 2026), since both share the counter screen.
+- **Where Today sits on the counter screen**: design it in Figma first, then pick the button.
 - **Wireframes for the other screens** (new, 9 Nov 2026): loose layouts in [`docs/DESIGN-NOTES.md`](docs/DESIGN-NOTES.md#other-screens-loose-wireframes-9-nov-2026). Both of us still need to review them.
 - **Test run dates**: December 2026, exact dates to be set.
 - **What `wipe` deletes**: decide once testing ends. Test taps never mix with 2027 (taps belong to one season), but people and devices are shared across seasons. One idea, not decided: delete the test seasons with their taps and recaps, plus every person and device except a keep-list, so testers who aren't in the group (e.g. a co-developer) disappear without hand removal and anyone can rejoin with the link.

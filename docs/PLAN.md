@@ -4,6 +4,8 @@
 
 **Goal:** the test run with the group in December 2026, then the real season from 1 January 2027.
 
+**Scope:** everything here is **v1**: the 2027 season, one friend group, Billis as the only admin, Athens time for everyone. Improvements and next versions get built during 2027 (README "Out of scope for v1").
+
 ---
 
 ## 1. Decide first
@@ -37,6 +39,8 @@ Each of these could change the design, so test them before building on top of th
 - **E: passed (7 Nov).** All 27 rule tests pass in the emulator, so the tap and the +1 checking each other works. Also tried end to end on the emulator: two browsers see each other's taps live, a wrong invite code is refused, and taps made offline show at once and sync on reconnect (desktop Chrome; real phones are test D).
 
 Tests A to D need real phones, so do them on a bare deployed app rather than on the dev machine.
+
+**How to run them:** step-by-step script in [`PHONE-TESTS.md`](PHONE-TESTS.md), written so a person and their AI agent can run a session together and record the results here.
 
 ### Test sessions (live app, season `phone-tests`)
 
@@ -90,6 +94,10 @@ seasons/{seasonId}                   e.g. "test-2026", "2027"; the one document 
 seasons/{seasonId}/taps/{tapId}      only the admin can read these
   personId, uid, tappedAt, serverAt
 
+seasons/{seasonId}/days/{date}       one per Athens day, e.g. "2027-03-14" (for Today)
+  startsAt, endsAt                   00:00 that day and 00:00 the next day, Athens time
+  counts: { personId: n }            that day's beers per person
+
 seasons/{seasonId}/recap/final       readable once revealed; written once, never changed
 
 timeSync/{uid}                       used only to measure the clock offset
@@ -100,6 +108,7 @@ timeSync/{uid}                       used only to measure the clock offset
 - **`people` and `devices` are separate so rejoining works.** A new phone gets a new anonymous ID, so that ID points to the same person through `devices`, and the stats don't split.
 - **The total lives on the season document** so opening the app costs a single read. Phones never load the tap log. This keeps us inside the free 50,000 reads a day.
 - **Taps are only readable by the admin** so personal counts stay hidden at the server too, not just in the UI.
+- **Day records are readable by members only while that day is running** (server time between `startsAt` and `endsAt`), then admin-only. Rules check that `startsAt`/`endsAt` match the date in the ID, so a phone can't stretch a day to keep it readable. This gives Today without exposing past days. Phones listen to one small document for it.
 - **There's no `count` field on a tap.** One document is one beer, so a tap can't be worth more than +1.
 - **`endsAt` is exclusive: 00:00:00 on 1 January, Athens time** (`2027-12-31T22:00:00Z`). Tap times have milliseconds, and this also counts a tap at 23:59:59.5.
 
@@ -125,8 +134,9 @@ Each tap is filed under the season whose dates contain its `tappedAt`, and is on
 
 1. Create the tap with `tappedAt` (corrected time) and `serverAt` (`serverTimestamp()`).
 2. Update the season with `total: increment(1)` and `lastTapId: <this tap's ID>`.
+3. Add one to `counts.<personId>` in the day record for the tap's `tappedAt` day (Athens), creating it on the day's first tap. A tap made offline before midnight that syncs later still goes to its own day.
 
-The rules require both halves together, so nobody can raise the total without logging a tap, or the reverse. Firestore's persistent cache (`persistentLocalCache`) stores the queue in IndexedDB and updates the number on screen immediately.
+The rules require all parts together, so nobody can raise the total or a day count without logging a tap, or the reverse. Firestore's persistent cache (`persistentLocalCache`) stores the queue in IndexedDB and updates the number on screen immediately.
 
 Rules sketch, to be proven in test E:
 
@@ -201,15 +211,19 @@ Invite codes are created by hand in the console, so they never touch the repo.
 
 ## 5. Milestones
 
+Dates are only there to keep track of the next big things; they move whenever needed (last shifted 27 Nov 2026).
+
 | When | Milestone | Done when |
 |---|---|---|
-| 5–11 Nov | **Foundations:** decisions, Firebase project, app setup, deploy, tests A–E | The bare app is installed on one iPhone and one Android, and test results are written here |
-| 12–18 Nov | **Core:** join, rejoin, security rules, counter, live total | Two phones see each other's taps live, and the rule tests pass |
-| 19–25 Nov | **Season logic:** offline queue, corrected time, admin screen, countdown, midnight lock | A short fake season runs to its end with one phone in airplane mode |
-| 26–30 Nov | **Finish line:** Reveal, basic recap, `wipe`, install on all 6 phones | A full fake season runs from Start through recap and wipe |
-| December (dates TBD) | **Test run with the group** | Real use, with problems fixed as they appear |
-| Right after the test run | **Test the reveal** | Reveal and push work for everyone |
-| 22–28 Dec | **Polish and reset:** full recap, fixes, wipe | The real season is created and test data is gone |
+| 5 to 11 Nov | **Foundations:** decisions, Firebase project, app setup, deploy | ✅ Done 7 Nov (the phone tests moved to the next rows) |
+| 7 Nov | **Core:** join, rejoin, security rules, counter, live total | ✅ Done 7 Nov: two phones see each other's taps live, rule tests pass |
+| 28 Nov to 6 Dec | **Phone tests A and D** (iPhone with Triantafyllos, Android with Billis) using [`PHONE-TESTS.md`](PHONE-TESTS.md) | Results written in section 2 |
+| 28 Nov to 6 Dec | **Today, data part** (day records, rules, tests) and **season logic:** corrected time, countdown, midnight lock | A short fake season runs to its end with one phone in airplane mode; Today resets at midnight |
+| In parallel | **Design:** Today's place on the counter screen in Figma, then pick the + button | Both chosen and written in the README |
+| 7 to 13 Dec | **Admin and finish line:** Google sign-in (any device), Reveal, basic recap, `create-season`, `wipe`, push setup; then tests B and C | A full fake season runs through recap and wipe |
+| 14 to 20 Dec | **Install on all 6 phones**, apply the picked designs | Everyone has the app on the home screen |
+| Later in December (dates TBD) | **Test run with the group**, then **test the reveal** | Real use; Reveal and push work for everyone |
+| 28 to 31 Dec | **Polish and reset:** fixes, wipe | The real season is ready and test data is gone |
 | 1 Jan 2027 | **Real season starts** | |
 
 **If we fall behind, cut in this order:** recap extras, then animations, then countdown drama. Don't cut offline sync, corrected time or the lock, because the test run exists to prove them.
@@ -263,7 +277,11 @@ These are additions, not swaps, and are now listed in the README's stack.
 - **Still missing in the live build** (known, not bugs):
   - **Admin mode and Google sign-in** aren't built, so the admin account ID in `firestore.rules` is still a placeholder. For now Billis joins through the invite link like everyone else.
   - **No install prompt.** Install with the browser's "Add to Home Screen". This matches the README (no install-guide screen; Billis installs it on each phone).
-- **After that:** corrected time, Results/Recap, admin mode, `create-season`/`wipe`.
+- **27 Nov 2026, decisions and new order of work:**
+  - **Today moves into v1** (README "Today"): day records with per-person counts, readable by members only on that day; design its place in Figma before picking the + button.
+  - **Admin works on any device** (Google sign-in); on iPhone, admin falls back to a Safari tab if test C fails.
+  - Phone tests have a step-by-step script ([`PHONE-TESTS.md`](PHONE-TESTS.md)) so Triantafyllos and his agent can run the iPhone ones. `phone-tests` is extended to the end of 20 Dec 2026 (ends 00:00 21 Dec Athens), so it can't overlap the group test run's season.
+  - **Order from here:** (1) phone tests A and D, (2) Today's data part, (3) season logic: corrected time, countdown, midnight lock, (4) admin mode, Reveal and basic recap, then `create-season`/`wipe`. Design (Today's placement, then the button) runs in parallel. Dates in section 5.
 
 ---
 
@@ -274,5 +292,5 @@ These are additions, not swaps, and are now listed in the README's stack.
 - **iPhone can clear stored data.** If it does, queued taps are lost and the person must rejoin. Test D checks normal use, but this can't be ruled out entirely.
 - **Removing a tap by hand takes two edits.** Delete the tap and lower `total` by one, both in the console.
 - **Removing a person by hand takes several edits.** Delete their taps, devices and person document, and lower `total` by their number of taps. If they still have the invite link, change the invite code.
-- **Billis has to sign in with Google on his phone** so his taps and admin rights share one account. This depends on test C.
+- **Billis has to sign in with Google on the device he taps from** so his taps and admin rights share one account. On Android and laptops this is expected to work. On an iPhone it depends on test C; the fallback is admin in a Safari tab (decided 27 Nov 2026).
 - **Free-plan reads.** Each open phone uses one read per tap by anyone, which is nowhere near the daily limit. The recap's full read happens only at Reveal.

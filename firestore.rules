@@ -189,6 +189,62 @@ service cloud.firestore {
         allow update, delete: if false;
       }
 
+      // ------------------------------------------------------------ days (Today)
+
+      // One record per Athens day ("2027-03-14") with that day's beers per
+      // person, for Today on the counter (README "Today"). Members can read only
+      // the day that's running now, so past days stay hidden until the recap,
+      // like the tap log. A count only goes up together with a tap in the same
+      // batch (that tap's ID is lastTapId on the season). The recap never uses
+      // these records, so a tap without a day update only affects Today.
+      match /days/{dayId} {
+        // startsAt/endsAt must be 00:00 Athens on the ID's date and the next
+        // date. Athens is UTC+2 in winter and UTC+3 in summer, so either offset
+        // is accepted; this stops a phone stretching a day to keep it readable.
+        function boundsMatchId(day) {
+          let parts = dayId.split('-');
+          let date = timestamp.date(int(parts[0]), int(parts[1]), int(parts[2]));
+          let nextDate = date + duration.value(24, 'h');
+          return dayId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && day.startsAt is timestamp
+            && day.endsAt is timestamp
+            && (day.startsAt == date - duration.value(2, 'h') || day.startsAt == date - duration.value(3, 'h'))
+            && (day.endsAt == nextDate - duration.value(2, 'h') || day.endsAt == nextDate - duration.value(3, 'h'));
+        }
+
+        // The tap created in this same batch: yours, and tapped on this day.
+        function hasTapInThisBatch(day) {
+          let tapId = getAfter(seasonPath(seasonId)).data.lastTapId;
+          let tap = getAfter(tapPath(seasonId, tapId)).data;
+          return !exists(tapPath(seasonId, tapId))
+            && tap.personId == myDevice().personId
+            && tap.tappedAt >= day.startsAt
+            && tap.tappedAt < day.endsAt;
+        }
+
+        allow read: if isAdmin()
+          || (isMember()
+              && (resource == null
+                  || (request.time >= resource.data.startsAt && request.time < resource.data.endsAt)));
+
+        // The day's first beer creates the record with your count at 1.
+        allow create: if isMember()
+          && request.resource.data.keys().hasOnly(['startsAt', 'endsAt', 'counts'])
+          && boundsMatchId(request.resource.data)
+          && request.resource.data.counts.keys().hasOnly([myDevice().personId])
+          && request.resource.data.counts[myDevice().personId] == 1
+          && hasTapInThisBatch(request.resource.data);
+
+        // Later beers add exactly one to your own count; nothing else changes.
+        allow update: if isMember()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['counts'])
+          && request.resource.data.counts.diff(resource.data.counts).affectedKeys().hasOnly([myDevice().personId])
+          && request.resource.data.counts[myDevice().personId] == resource.data.counts.get(myDevice().personId, 0) + 1
+          && hasTapInThisBatch(resource.data);
+
+        allow delete: if false;
+      }
+
       // ------------------------------------------------------------ recap
 
       // Written once by the admin's Reveal, never changed, readable by members

@@ -1,7 +1,7 @@
 // Picks the screen from the current state. There's no router: see
 // docs/PLAN.md "Screen selection".
 
-import { useNow, useSeasons, useSession } from './data'
+import { useClockSync, useNow, usePeople, useSeasons, useSession } from './data'
 import { findCurrentSeason, findNextSeason, findPreviousSeason } from './lib/seasons'
 import { CounterScreen } from './screens/CounterScreen'
 import { JoinScreen } from './screens/JoinScreen'
@@ -10,8 +10,11 @@ import { StartsInScreen } from './screens/StartsInScreen'
 
 export function App() {
   const session = useSession()
-  const seasons = useSeasons(session.state === 'member')
+  const isMember = session.state === 'member'
+  const seasons = useSeasons(isMember)
+  const people = usePeople(isMember)
   const now = useNow()
+  useClockSync(isMember)
 
   if (session.state === 'loading') return <MessageScreen title="Loading…" />
   if (session.state === 'guest') return <JoinScreen inviteCode={inviteCodeFromUrl()} />
@@ -23,7 +26,14 @@ export function App() {
   const previous = findPreviousSeason(seasons, now)
   const recapComing = previous && previous.status !== 'revealed' ? previous : undefined
   return (
-    <CounterScreen member={session} season={current} seasons={seasons} recapComing={recapComing} now={now} />
+    <CounterScreen
+      member={session}
+      season={current}
+      seasons={seasons}
+      people={people ?? []}
+      recapComing={recapComing}
+      now={now}
+    />
   )
 }
 

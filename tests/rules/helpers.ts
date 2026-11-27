@@ -94,14 +94,27 @@ export async function setSeason(
   })
 }
 
+/** A day record's ID and bounds, as the app computes them (src/lib/days.ts). */
+export interface DayInfo {
+  id: string
+  startsAt: number
+  endsAt: number
+}
+
 interface TapOptions {
   uid: string
   personId: string
   tappedAt?: Timestamp
   /** How much the total goes up. Anything other than 1 must be rejected. */
   totalStep?: number
-  /** Leave out one half of the batch to check the halves depend on each other. */
-  only?: 'tap' | 'season'
+  /** Leave out parts of the batch to check they depend on each other. */
+  only?: 'tap' | 'season' | 'day'
+  /** Also add one to this day's record (Today), as the app does. */
+  day?: DayInfo
+  /** Whose count goes up in the day record (default: the tapper). */
+  dayPersonId?: string
+  /** How much the day count goes up. Anything other than 1 must be rejected. */
+  dayStep?: number
 }
 
 /** A tap exactly as the app writes it: one batch with the tap and the +1. */
@@ -110,7 +123,7 @@ export function commitTap(db: Firestore, options: TapOptions): Promise<void> {
   const tapRef = doc(collection(seasonRef, 'taps'))
   const batch = writeBatch(db)
 
-  if (options.only !== 'season') {
+  if (options.only !== 'season' && options.only !== 'day') {
     batch.set(tapRef, {
       personId: options.personId,
       uid: options.uid,
@@ -118,11 +131,36 @@ export function commitTap(db: Firestore, options: TapOptions): Promise<void> {
       serverAt: serverTimestamp(),
     })
   }
-  if (options.only !== 'tap') {
+  if (options.only !== 'tap' && options.only !== 'day') {
     batch.update(seasonRef, {
       total: increment(options.totalStep ?? 1),
       lastTapId: tapRef.id,
     })
   }
+  if (options.day) {
+    batch.set(doc(seasonRef, 'days', options.day.id), dayRecord(options.day, {
+      [options.dayPersonId ?? options.personId]: increment(options.dayStep ?? 1),
+    }), { merge: true })
+  }
   return batch.commit()
+}
+
+/** A day record's fields; `counts` holds the per-person numbers (or increments). */
+export function dayRecord(day: DayInfo, counts: Record<string, unknown>) {
+  return {
+    startsAt: Timestamp.fromMillis(day.startsAt),
+    endsAt: Timestamp.fromMillis(day.endsAt),
+    counts,
+  }
+}
+
+/** Writes a day record directly, bypassing the rules. */
+export async function setDay(
+  env: RulesTestEnvironment,
+  day: DayInfo,
+  counts: Record<string, number>,
+): Promise<void> {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(dbOf(context), 'seasons', SEASON_ID, 'days', day.id), dayRecord(day, counts))
+  })
 }

@@ -136,7 +136,7 @@ Each tap is filed under the season whose dates contain its `tappedAt`, and is on
 2. Update the season with `total: increment(1)` and `lastTapId: <this tap's ID>`.
 3. Add one to `counts.<personId>` in the day record for the tap's `tappedAt` day (Athens), creating it on the day's first tap. A tap made offline before midnight that syncs later still goes to its own day.
 
-The rules require all parts together, so nobody can raise the total or a day count without logging a tap, or the reverse. Firestore's persistent cache (`persistentLocalCache`) stores the queue in IndexedDB and updates the number on screen immediately.
+The rules require the tap and the season +1 together, so nobody can raise the total without logging a tap, or the reverse. A day count can only go up together with a tap of yours, tapped on that day. The reverse isn't enforced: the recap never uses day records (it counts the tap log), so a tap without a day update (e.g. from an app version older than Today) only makes Today undercount. Firestore's persistent cache (`persistentLocalCache`) stores the queue in IndexedDB and updates the number on screen immediately.
 
 Rules sketch, to be proven in test E:
 
@@ -281,8 +281,16 @@ These are additions, not swaps, and are now listed in the README's stack.
   - **Today moves into v1** (README "Today"): day records with per-person counts, readable by members only on that day; design its place in Figma before picking the + button.
   - **Admin works on any device** (Google sign-in); on iPhone, admin falls back to a Safari tab if test C fails.
   - Phone tests have a step-by-step script ([`PHONE-TESTS.md`](PHONE-TESTS.md)) so Triantafyllos and his agent can run the iPhone ones. `phone-tests` is extended to the end of 20 Dec 2026 (ends 00:00 21 Dec Athens), so it can't overlap the group test run's season.
-- **28 Nov 2026:** no separate December test run. **Everything before 2027 is one big test season:** `phone-tests` now ends at 00:00 1 Jan 2027 Athens, exactly when `2027` starts (checked in the console: no gap, no overlap). Its recap, revealed in early January, is the test of Reveal, the recap and the push, and should include outliers and extremes on purpose.
   - **Order from here:** (1) phone tests A and D, (2) Today's data part, (3) season logic: corrected time, countdown, midnight lock, (4) admin mode, Reveal and basic recap, then `create-season`/`wipe`. Design (Today's placement, then the button) runs in parallel. Dates in section 5.
+- **28 Nov 2026:** no separate December test run. **Everything before 2027 is one big test season:** `phone-tests` now ends at 00:00 1 Jan 2027 Athens, exactly when `2027` starts (checked in the console: no gap, no overlap). Its recap, revealed in early January, is the test of Reveal, the recap and the push, and should include outliers and extremes on purpose.
+- **28 Nov 2026, Today's data part and corrected time (built, local only, not deployed):**
+  - **Today:** day records `seasons/{season}/days/{date}` with per-person counts, written in the same batch as every tap (`src/data/firebaseBackend.ts`). Rules: members read only the current day (a missing record is readable, so Today works before the first beer), the count goes up by exactly one and only for your own tap on that day, and a day's start and end must match its date. 15 new rule tests (`tests/rules/today.rules.test.ts`); 42 in total, all passing.
+  - **Days in Athens time:** `src/lib/days.ts` (which day a moment is in, 23- and 25-hour days when the clocks change), with unit tests.
+  - **Corrected time is now measured:** while joining, when the app opens, when it comes back online and when it's brought to the front (`syncClock`). A measurement slower than 5 seconds is thrown away. Tap times, the countdown and the switch at midnight already used corrected time; until now the offset was always 0.
+  - **Counter screen:** a plain "Today" list (names and counts, most first, "No beers yet today." otherwise). Its real place comes with the design.
+  - **Already in place before this, so nothing new was needed:** the countdown (plain), switching to the new season at midnight with corrected time even offline, filing each tap under the season of its tap time, and the "recap coming soon" note.
+  - **Deploy order matters:** deploy the rules **before** the app. The new app writes day records, and if the live rules don't know them yet, the whole tap batch is refused.
+  - **Not checked in a real browser yet:** the sandbox this was built in can't run a browser. Checked instead: type check, lint, production build, 20 unit tests, 42 rule tests. Next check: `npm run dev:fake` or `npm run dev` on a laptop.
 
 ---
 

@@ -13,6 +13,7 @@ import {
   connectFirestoreEmulator,
   doc,
   getDoc,
+  getDocFromServer,
   increment,
   initializeFirestore,
   onSnapshot,
@@ -28,8 +29,13 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore'
 import { EMULATOR_PORTS, EMULATOR_PROJECT_ID, firebaseConfig } from '../config/firebase'
+import { offsetFromRoundTrip, saveClockOffsetMs } from '../lib/clock'
+import { athensDay } from '../lib/days'
 import { tidyName, toPersonId } from '../lib/names'
-import type { Backend, Person, Season } from './types'
+import type { Backend, DayCounts, Person, Season } from './types'
+
+/** A clock measurement slower than this is too imprecise to keep. */
+const MAX_CLOCK_ROUND_TRIP_MS = 5_000
 
 export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean }): Backend {
   const app = initializeApp(
@@ -47,6 +53,25 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
     const host = location.hostname
     connectAuthEmulator(auth, `http://${host}:${EMULATOR_PORTS.auth}`, { disableWarnings: true })
     connectFirestoreEmulator(db, host, EMULATOR_PORTS.firestore)
+  }
+
+  async function syncClock(): Promise<void> {
+    const user = auth.currentUser
+    if (!user || !navigator.onLine) return
+    try {
+      // Write the server's time, then read it back from the server. The
+      // server stamps it somewhere between sending and the confirmation.
+      const ref = doc(db, 'timeSync', user.uid)
+      const sentAt = Date.now()
+      await setDoc(ref, { at: serverTimestamp() })
+      const confirmedAt = Date.now()
+      if (confirmedAt - sentAt > MAX_CLOCK_ROUND_TRIP_MS) return
+      const serverAt = ((await getDocFromServer(ref)).get('at') as Timestamp).toMillis()
+      saveClockOffsetMs(offsetFromRoundTrip(sentAt, serverAt, confirmedAt))
+    } catch (error) {
+      // No signal or a hiccup: keep the last saved offset and try next time.
+      console.warn('[clock] could not measure the offset', error)
+    }
   }
 
   return {
@@ -106,8 +131,22 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       )
     },
 
+    watchDay(seasonId, dayId, onChange) {
+      return keepListening((onError) =>
+        onSnapshot(
+          doc(db, 'seasons', seasonId, 'days', dayId),
+          (snapshot) => onChange((snapshot.get('counts') as DayCounts | undefined) ?? {}),
+          onError,
+        ),
+      )
+    },
+
+    syncClock,
+
     async join(name, inviteCode) {
       const user = auth.currentUser ?? (await signInAnonymously(auth)).user
+      // The first clock measurement happens while joining, which is always online.
+      await syncClock()
       const personId = toPersonId(name)
       // 1. The device document proves we have a valid invite (checked by the rules).
       await setDoc(doc(db, 'devices', user.uid), { personId, inviteCode })
@@ -116,9 +155,12 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
     },
 
     tap(member, seasonId, tappedAt) {
-      // One batch: the tap document and the +1 on the season. The rules only
-      // accept the two together. Batches queue offline; transactions don't.
+      // One batch: the tap document, the +1 on the season and the +1 on that
+      // day's record (Today). The rules only accept the tap and the season +1
+      // together, and a day +1 only with a tap. Batches queue offline;
+      // transactions don't.
       const seasonRef = doc(db, 'seasons', seasonId)
+      const day = athensDay(tappedAt)
       const tapRef = doc(collection(seasonRef, 'taps'))
       const batch = writeBatch(db)
       batch.set(tapRef, {
@@ -128,6 +170,16 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
         serverAt: serverTimestamp(),
       })
       batch.update(seasonRef, { total: increment(1), lastTapId: tapRef.id })
+      // Merge, so the day's first beer creates the record and later ones add to it.
+      batch.set(
+        doc(seasonRef, 'days', day.id),
+        {
+          startsAt: Timestamp.fromMillis(day.startsAt),
+          endsAt: Timestamp.fromMillis(day.endsAt),
+          counts: { [member.personId]: increment(1) },
+        },
+        { merge: true },
+      )
       batch.commit().catch((error: unknown) => {
         // Only happens if the server rejects the tap (e.g. after the hard cutoff).
         console.warn('[tap] rejected by the server', error)

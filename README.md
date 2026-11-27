@@ -217,7 +217,7 @@ The emulator uses a demo project (`demo-happy-new-beer`), so local work can neve
 
 ### Deploying (live project)
 1. `npx firebase login` once (with the project owner's Google account).
-2. Security rules: `npx firebase deploy --only firestore:rules` (run `npm run test:rules` first).
+2. Security rules: `npx firebase deploy --only firestore:rules` (run `npm run test:rules` first). **Always deploy the rules before the app** when both changed: a new app writing something the live rules don't know yet gets its writes refused (for Today, that would refuse whole taps).
 3. App: `npm run build`, then `npx firebase deploy --only hosting`. Live at **https://happynewbeeer.web.app**.
 
 Invite codes live only in the Firebase console (`invites` collection), never in the repo.
@@ -225,7 +225,7 @@ Invite codes live only in the Firebase console (`invites` collection), never in 
 ### Where things are
 - `firestore.rules`: all security. Every rule has a test in `tests/rules/`.
 - `src/data/`: the data layer. Screens only talk to `backend` and the hooks (`useSession`, `useSeasons`, `usePeople`, `useNow`). `firebaseBackend.ts` is the real one, `fakeBackend.ts` the fake one, `backend.ts` picks one.
-- `src/lib/`: plain logic with unit tests: `names.ts`, `seasons.ts` (Athens time, which season a moment belongs to), `countdown.ts`, `clock.ts` (corrected time).
+- `src/lib/`: plain logic with unit tests: `names.ts`, `seasons.ts` (Athens time, which season a moment belongs to), `countdown.ts`, `clock.ts` (corrected time), `days.ts` (Athens days, for Today).
 - `src/screens/`: one file per screen. `src/App.tsx` picks the screen from the state.
 - `src/sw.ts`: the service worker (offline now, push later).
 - `scripts/`: local scripts. `seed-emulator.ts` for now; `create-season` and `wipe` come later.

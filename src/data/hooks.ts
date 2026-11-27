@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { correctedNow } from '../lib/clock'
+import { athensDay } from '../lib/days'
 import { backend } from './backend'
-import type { Person, Season, Session, Unsubscribe } from './types'
+import type { DayCounts, Person, Season, Session, Unsubscribe } from './types'
 
 /** Keeps a value in sync with a backend subscription while `enabled`. */
 function useSubscription<T>(
@@ -40,4 +41,40 @@ export function useNow(intervalMs = 1000): number {
     return () => clearInterval(timer)
   }, [intervalMs])
   return now
+}
+
+/**
+ * Today's beers per person in a season (README "Today"), or null while loading.
+ * Switches to the new day by itself at midnight (Athens time, corrected).
+ */
+export function useToday(seasonId: string | undefined, now: number): DayCounts | null {
+  const dayId = athensDay(now).id
+  const [today, setToday] = useState<{ key: string; counts: DayCounts } | null>(null)
+  useEffect(() => {
+    if (!seasonId) return
+    const key = `${seasonId}/${dayId}`
+    return backend.watchDay(seasonId, dayId, (counts) => setToday({ key, counts }))
+  }, [seasonId, dayId])
+  return today && today.key === `${seasonId}/${dayId}` ? today.counts : null
+}
+
+/**
+ * Keeps corrected time accurate: measures the clock offset when the app opens,
+ * when it comes back online and when it's brought back to the front.
+ */
+export function useClockSync(enabled: boolean): void {
+  useEffect(() => {
+    if (!enabled) return
+    const sync = () => void backend.syncClock()
+    const syncWhenVisible = () => {
+      if (document.visibilityState === 'visible') sync()
+    }
+    sync()
+    window.addEventListener('online', sync)
+    document.addEventListener('visibilitychange', syncWhenVisible)
+    return () => {
+      window.removeEventListener('online', sync)
+      document.removeEventListener('visibilitychange', syncWhenVisible)
+    }
+  }, [enabled])
 }

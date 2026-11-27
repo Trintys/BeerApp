@@ -33,6 +33,9 @@ export type Session =
   | { state: 'guest' }
   | ({ state: 'member' } & Member)
 
+/** Today's beers per person (README "Today"): personId → count. */
+export type DayCounts = Record<string, number>
+
 export type Unsubscribe = () => void
 
 /**
@@ -46,11 +49,23 @@ export interface Backend {
   watchSeasons(onChange: (seasons: Season[]) => void): Unsubscribe
   /** Everyone who has joined. Members only. */
   watchPeople(onChange: (people: Person[]) => void): Unsubscribe
+  /**
+   * One day's beers per person (Today). Members can only read the day that's
+   * running now; `dayId` is "2027-03-14" (src/lib/days.ts).
+   */
+  watchDay(seasonId: string, dayId: string, onChange: (counts: DayCounts) => void): Unsubscribe
+  /**
+   * Measures the phone clock's offset to the server and saves it, so corrected
+   * time is right (README "Corrected time"). Does nothing offline or before
+   * this phone has signed in.
+   */
+  syncClock(): Promise<void>
   /** Joins with an invite code; resolves once this phone is a member. */
   join(name: string, inviteCode: string): Promise<void>
   /**
-   * Adds one beer to a season. Returns straight away: the total updates on
-   * screen immediately and the tap syncs in the background (or later, offline).
+   * Adds one beer to a season, and to that day's record for Today. Returns
+   * straight away: the total updates on screen immediately and the tap syncs
+   * in the background (or later, offline).
    */
   tap(member: Member, seasonId: string, tappedAt: number): void
 }

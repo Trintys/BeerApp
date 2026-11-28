@@ -85,3 +85,4 @@ Decided (10 Nov 2026, now also in the README):
 
 ## Next on the counter screen: Today (27 Nov 2026)
 **Today** (who has drunk beers today and how many each, resets at midnight Athens time) is now part of v1; see README "Today". Before picking the + button, design **where Today sits on the counter screen** without making it feel busy (where exactly is open). Then pick the button with Today in place.
+- **Billis's first idea (28 Nov 2026, to try in the wireframes, not decided):** Today in the **same row as the big number, on its right**, so the bottom half holds only the + button. (Seen in the plain build: Today under the + button feels like an afterthought.)

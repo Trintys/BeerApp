@@ -256,6 +256,7 @@ Working habits:
 - AI agents only commit locally. They never push or open pull requests unless told to; a human pushes.
 - Changes to `firestore.rules` get a passing test in the same commit.
 - Agreed changes go into the README in the same commit.
+- **New screens get a Figma wireframe round first** (agreed 28 Nov 2026): layout only, no style, to check the screen is usable and makes sense, before any code. That holds for Recap, My seasons and the notification prompt. Admin mode is the exception: it was built plain first because only Billis uses it.
 
 ---
 

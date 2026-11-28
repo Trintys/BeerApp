@@ -6,6 +6,35 @@
 
 **Scope:** everything here is **v1**: the 2027 season, one friend group, Billis as the only admin, Athens time for everyone. Improvements and next versions get built during 2027 (README "Out of scope for v1").
 
+## Where we are (start here) · updated 28 Nov 2026
+
+This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
+
+**Live right now** (https://happynewbeeer.web.app): the 7 Nov build and rules. Join, tap, live total, offline taps. Works; nothing broken.
+- Seasons in the console: `phone-tests` (the one big test season, 7 Nov 2026 until 00:00 1 Jan 2027 Athens) and `2027` (starts exactly when the test season ends).
+
+**Built and committed, NOT deployed yet** (checked: type check, lint, build, 24 unit tests, 46 rule tests; clicked through in a browser with fake data):
+- **Today** (day records + rules), **corrected time** (clock offset measured), **admin mode** (👤 menu, Google sign-in, who has joined, Reveal that freezes every tap into the recap).
+- Going live is a separate session: follow the checklist in section 8 ("To go live"), and update packages first (`npm outdated`, `npm update`, run the tests). Deploy the **rules before the app**.
+
+**Tests on real phones** (section 2):
+- ✅ Test D (offline) on Android, ✅ installs on Android and opens full screen (session 2).
+- ⬜ **iPhone tests A and D: Triantafyllos**, with his agent, following [`PHONE-TESTS.md`](PHONE-TESTS.md). Results go in section 2.
+- ⬜ Tests B (push) and C (Google sign-in on iPhone) once those are deployed.
+
+**Design** (Figma):
+- ⬜ **Review the "Wireframes – v1 (layout only)" page** (every screen, admin in its own section). Open questions are in [`DESIGN-NOTES.md`](DESIGN-NOTES.md#wireframes-v1-figma-page-wireframes--v1-layout-only-28-nov-2026), first of all **where Today goes (2a, 2b or 2c)**.
+- ⬜ Then pick the + button (v12 ink shapes) with Today in place.
+- Rule: new screens get a wireframe round before code (section 6).
+
+**Next, in order:**
+1. Review the wireframes and settle the open questions (both).
+2. iPhone tests A and D (Triantafyllos).
+3. Deploy Today, corrected time and admin mode (checklist in section 8), then tests B and C.
+4. Adjust admin mode's code to the agreed wireframes; then build Recap and My seasons from their wireframes; push notifications (FCM).
+5. `create-season` and `wipe` scripts; install on all 6 phones (by 20 Dec).
+
+
 ---
 
 ## 1. Decide first
@@ -283,9 +312,9 @@ These are additions, not swaps, and are now listed in the README's stack.
 - **7 Nov, evening:** shorter invite link (`/j/<code>`, 10-character code). Rules and app **deployed** to the live project (https://happynewbeeer.web.app); invite created in the console.
 - **7 Nov, night:** two seasons created by hand in the live console: `2027` (the real one) and `phone-tests` (7–30 Nov 2026 Athens time, a temporary season so we can test on real phones now). The December test run still gets its own season once the dates are set. *(Changed 28 Nov 2026: no separate test run; `phone-tests` runs until 2027.)*
 - **7 Nov, 22:42–22:48: test session 1** on the live app (3 people, 2 iPhones and 1 Android, in the browser). Joining, tapping and the live total all worked. Results and the list of cases still to test are in section 2.
-- **Next:** more test sessions in `phone-tests` (installing to the home screen, offline, rejoining; see "Cases still to test").
+- **Next (as of 7 Nov):** more test sessions in `phone-tests`. *(Superseded: see "Where we are" at the top.)*
 - **Still missing in the live build** (known, not bugs):
-  - **Admin mode and Google sign-in** aren't built, so the admin account ID in `firestore.rules` is still a placeholder. For now Billis joins through the invite link like everyone else.
+  - **Admin mode and Google sign-in** aren't live yet (built 28 Nov, not deployed), so the admin account ID in `firestore.rules` is still a placeholder. For now Billis joins through the invite link like everyone else.
   - **No install prompt.** Install with the browser's "Add to Home Screen". This matches the README (no install-guide screen; Billis installs it on each phone).
 - **27 Nov 2026, decisions and new order of work:**
   - **Today moves into v1** (README "Today"): day records with per-person counts, readable by members only on that day; design its place in Figma before picking the + button.

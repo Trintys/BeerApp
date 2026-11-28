@@ -6,7 +6,7 @@ It will never go on an app store. It's a web app (PWA) installed to each phone's
 
 This file is the single source of truth for what we've decided. If you want to change a decision, discuss it first and update this file. Don't just change it in code.
 
-**Working together:** two of us (and our AI agents) build this in parallel, with no fixed owners: anyone can pick up any part. The repo keeps everyone on the same page: decisions live here, the build plan in [`docs/PLAN.md`](docs/PLAN.md), and for now we commit straight to `main` (branches and pull requests come later, once many things happen in parallel). **AI agents only commit locally and never push or open pull requests unless told to**; a human reviews and pushes.
+**Working together:** two of us (and our AI agents) build this in parallel, with no fixed owners: anyone can pick up any part. The repo keeps everyone on the same page: decisions live here, the build plan in [`docs/PLAN.md`](docs/PLAN.md) (**where things stand and what's next: "Where we are" at its top**), and for now we commit straight to `main` (branches and pull requests come later, once many things happen in parallel). **AI agents only commit locally and never push or open pull requests unless told to**; a human reviews and pushes.
 
 ---
 

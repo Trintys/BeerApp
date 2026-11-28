@@ -22,9 +22,18 @@ export function createFakeBackend(): Backend {
     total: 1284,
   }
   const nextYear = calendarYearSeason(today.getFullYear() + 1)
+  // A season that ended yesterday and waits for Reveal, so the "recap coming
+  // soon" note and admin mode's Reveal can be tried.
+  const endedSeason: Season = {
+    id: 'fake-last',
+    status: 'open',
+    startsAt: runningSeason.startsAt - 30 * DAY_MS,
+    endsAt: runningSeason.startsAt - 1,
+    total: 214,
+  }
 
   let session: Session = { state: 'guest' }
-  let seasons: Season[] = [runningSeason, { ...nextYear, status: 'open', total: 0 }]
+  let seasons: Season[] = [endedSeason, runningSeason, { ...nextYear, status: 'open', total: 0 }]
   let people: Person[] = [
     { id: 'billis', displayName: 'Billis' },
     { id: 'nikos', displayName: 'Nikos' },

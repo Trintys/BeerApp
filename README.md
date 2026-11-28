@@ -140,7 +140,7 @@ Whatever is chosen: **no secret key ever goes in the app or the repo.**
 
 No install-guide screen: Billis installs the PWA on everyone's phone himself.
 
-Loose wireframes of every screen except the counter's + button (layout only, no style) are in [`docs/DESIGN-NOTES.md`](docs/DESIGN-NOTES.md#other-screens-loose-wireframes-9-nov-2026).
+Wireframes of every screen, admin included (layout only, no style), are on the Figma page **"Wireframes – v1 (layout only)"**; what's on it and the open questions are in [`docs/DESIGN-NOTES.md`](docs/DESIGN-NOTES.md).
 
 ### Look & feel
 - **Subtle, minimal visuals; the fun is in the tap.** Clean screens, one accent colour, lots of space. The entertainment comes from the interactions, not decoration.
@@ -245,5 +245,5 @@ Invite codes live only in the Firebase console (`invites` collection), never in 
 - **App name on the home screen and icon.** We'll design them with the screens.
 - **Counter + button design**: a beer mug that clinks and spills (see "Counter screen: where the design stands"). The direction still has to be picked; current favourite is the v12 ink style with rising bubbles. Not blocking development. **Waits for Today's placement** (27 Nov 2026), since both share the counter screen.
 - **Where Today sits on the counter screen**: design it in Figma first, then pick the button.
-- **Wireframes for the other screens** (new, 9 Nov 2026): loose layouts in [`docs/DESIGN-NOTES.md`](docs/DESIGN-NOTES.md#other-screens-loose-wireframes-9-nov-2026). Both of us still need to review them.
+- **Wireframes v1** (28 Nov 2026, replaces the 9 Nov ones): Figma page "Wireframes – v1 (layout only)", with every screen including admin. Both of us still need to review them; the open questions are in [`docs/DESIGN-NOTES.md`](docs/DESIGN-NOTES.md).
 - **What `wipe` deletes**: decide once testing ends. Test taps never mix with 2027 (taps belong to one season), but people and devices are shared across seasons. One idea, not decided: delete the test seasons with their taps and recaps, plus every person and device except a keep-list, so testers who aren't in the group (e.g. a co-developer) disappear without hand removal and anyone can rejoin with the link.

@@ -14,7 +14,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - Packages updated before the deploy (minor/patch only: firebase 13.4, firebase-tools 15.38, vite 8.4, vitest 5.1.2, oxlint 1.96, …). Checked: 24 unit tests, 46 rule tests, lint, build.
 - Seasons in the console: `phone-tests` (the one big test season, 7 Nov 2026 until 00:00 1 Jan 2027 Athens) and `2027` (starts exactly when the test season ends).
 - Still by hand in the console: `people/billis` → `reserved: true` (section 8, "To go live" step 5), if not done yet.
-- **Built 3 Dec, local only, not deployed yet:** slice 1 (counter layout: Today on the right of the number with tops aligned, the number sized by its digit count, no "beers. all of us."), slice 2 (last-day countdown "05:42:17 left") and slice 5 (the "cling" on every tap, `src/cling.ts`). Checked: 25 unit tests, lint, build, and in the browser with fake data (tops aligned, 2/3/4 digits all fill the same 180px box, taps work, no errors). Not checked: how the cling sounds on real phones (that's test F).
+- **Built 3 Dec, local only, not deployed yet:** slice 1 (counter layout: Today on the right of the number with tops aligned, the number sized by its digit count, no "beers. all of us."), slice 2 (last-day countdown "05:42:17 left") and slice 5 (the "cling" on every tap, `src/cling.ts`). Checked: 25 unit tests, lint, build, and in the browser with fake data (tops aligned, 2/3/4 digits all fill the same 180px box, taps work, no errors). Not checked: how the cling sounds on real phones (that's test F). The cling follows the iPhone silent switch (Billis, 3 Dec). **Don't deploy yet:** Billis has something more to fix first (3 Dec); deploy after that.
 - The live app still shows the "recap coming soon" note on the counter after midnight. **Changed 3 Dec:** that moves to the ended season's own screen (README "End of year"), to build with My seasons.
 
 **Tests on real phones** (section 2):
@@ -34,7 +34,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 **Building in small slices** (agreed 3 Dec 2026, so not too much code lands at once): ✅ 1 counter layout, ✅ 2 last-day countdown, ✅ 5 cling (built, not deployed). After the recap wireframe review: 3 My seasons + ended-season screen (and the "recap coming soon" note leaves the live counter), 4 Recap screen + the dot on 👤.
 
 **Next, in order:**
-1. Deploy the 3 Dec build and try it on phones (incl. test F, the cling). Review Recap and Admin wireframes (Joining too).
+1. Billis's pending fix, then deploy the 3 Dec build and try it on phones (incl. test F, the cling). Review Recap and Admin wireframes (Joining too).
 2. iPhone tests A and D (Triantafyllos).
 3. Tests B and C (C = Google sign-in in an installed iPhone app).
 4. Slices 3 and 4; adjust admin mode's code to the agreed wireframes; push notifications (FCM).

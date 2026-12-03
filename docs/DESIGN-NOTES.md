@@ -63,7 +63,7 @@ What Billis said, and why:
   - **The + carries all the app's character, so the other components can be calmer.** Whether the recap entry is as big as the + (R8b) or a normal button in its space (R8a) is still to explore.
   - Open, raised by Claude: since the live counter no longer mentions the old year, how do people notice the recap is ready apart from the push? R9 sketches one idea (a dot on 👤); not discussed yet.
 - **No 06:00 night cutoff.** Days and nights in the stats end at 00:00, as the year does. Go by the plain logic until the test year produces a complaint.
-- **Sound (whole project, not only the wireframes):** ideally a **"cling"** (glass clink) on every tap, and it gets tested on every phone (test F in `PLAN.md`).
+- **Sound (whole project, not only the wireframes):** ideally a **"cling"** (glass clink) on every tap, and it gets tested on every phone (test F in `PLAN.md`). Later the same day: **it follows the iPhone silent switch** (Claude suggested it, Billis agreed: a clink at the bar from a phone on silent would annoy). Built as a synthesized sound, no file.
 
 ### Review round 2: Billis, 3 Dec 2026 (on the R1–R9 frames)
 - **Grid:** the top of the big number and the top of the Today list line up, so they read as a grid. Drawn: the list is moved down to the number's cap height in every live frame.

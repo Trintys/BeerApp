@@ -83,7 +83,7 @@ Added to v1 on 27 Nov 2026 (was a future idea from 13 Nov). The counter screen s
 
 ### Countdown
 - The counter screen shows a small countdown to the end of the season under the total ("57 days left"), so it doesn't clutter the screen.
-- **On the last day it turns into a live countdown** (hours:minutes:seconds, e.g. "05:42:17 left") for drama (decided 3 Dec 2026). Before that it stays "57 days left".
+- **On the last day it turns into a live countdown** (hours:minutes:seconds, e.g. "05:42:17 left") for drama (decided 3 Dec 2026). Before that it stays "57 days left", and "1 day left" with 1 to 2 days to go. (The older in-between steps, "47 hours left" and "90 minutes left", are gone.)
 - Ideas for more drama, not designed yet: a bigger ticking clock in the final hour, a takeover at midnight.
 
 ### End of year
@@ -187,7 +187,7 @@ These are things a home-screen web app can and can't do. Check here before desig
 | Live updates while open | ✅ | ✅ | Use freely |
 | Animations / visual effects | ✅ | ✅ | **Main source of fun** (tap interactions) |
 | Vibration | ⚠️ No `navigator.vibrate`; works via the hidden `<input type="checkbox" switch>` trick (Safari 17.4+). It's a hack and could break | ✅ `navigator.vibrate` | Use on both (e.g. `web-haptics` library), but **nothing may depend on it** |
-| Sound | ⚠️ Muted by the silent switch unless `navigator.audioSession.type = 'playback'`; reported iOS 26 bug where Web Audio in home-screen apps only works on first run | ✅ | **Optional**, but wanted: a "cling" on every tap. **Test F** checks it on every phone (silent switch, installed app, after closing and reopening) |
+| Sound | ⚠️ Muted by the silent switch unless `navigator.audioSession.type = 'playback'`; reported iOS 26 bug where Web Audio in home-screen apps only works on first run | ✅ | **Optional**, but wanted: a "cling" on every tap. **It follows the silent switch** (decided 3 Dec 2026): a muted iPhone stays quiet, so it never clinks at the bar while someone's phone is on silent. **Test F** checks it on every phone (installed app, after closing and reopening) |
 | Push notifications | ⚠️ Only when installed to the home screen, and permission must be asked from a tap | ✅ | Grant during setup; FCM, sent from the Firebase console for now; **test early on an iPhone in the EU** |
 | Sending push from the app itself | ❌ blocked by CORS | ❌ blocked by CORS | Always needs a server holding the key; for now sent from the Firebase console |
 | Scheduled server jobs | n/a | n/a | Need Firebase's paid Blaze plan; not used for now |

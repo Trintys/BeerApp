@@ -89,11 +89,11 @@ If anything gets lost (fewer than 7 taps arrive), note at which step the total d
 
 ---
 
-## Test F: the "cling" sound on every tap (all phones, when built)
+## Test F: the "cling" sound on every tap (all phones)
 
-**Not runnable yet:** the app has no sound yet. **Why:** Billis wants a "cling" (glass clink) on every tap. iPhone can mute web sound (silent switch), and there's a reported iOS 26 bug where sound in home-screen apps only works the first time the app runs. Run it on every phone, iPhone and Android. Steps for when it's built:
+**Built 3 Dec 2026, runnable once that build is deployed** (ask Billis). **Why:** Billis wants a "cling" (glass clink) on every tap. iPhone can mute web sound (silent switch), and there's a reported iOS 26 bug where sound in home-screen apps only works the first time the app runs. Run it on every phone, iPhone and Android:
 1. Installed app, volume up, silent switch **off** (iPhone). Tap + three times. Do you hear a cling each time?
-2. iPhone only: silent switch **on**. Tap + again. Sound or no sound? (Either is useful to know.)
+2. iPhone only: silent switch **on**. Tap + again. **Expected: no sound** (decided: the cling follows the silent switch). A sound here is worth noting.
 3. Close the app fully (swipe it away), reopen it, tap + again. Still a cling? (This checks the iOS 26 "first run only" bug.)
 4. Restart the phone, open the app, tap + once more.
 5. Tap fast, 5 times in a row. One cling per tap, without stutter or delay?

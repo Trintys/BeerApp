@@ -1,8 +1,9 @@
-// Counter (README "Screens"): the shared total, a big + button, a small
-// countdown and Today. Plain on purpose: the design from Figma gets applied
-// once picked (Today's place on the screen is still to be designed).
+// Counter (README "Screens"): the shared total with Today on its right, a big
+// + button, a small countdown. Layout from the Figma wireframes (section
+// "2 · Counter & Today", R1–R6); the + button's design is still to be picked.
 
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
+import { playCling } from '../cling'
 import { backend, useToday, type DayCounts, type Member, type Person, type Season } from '../data'
 import { ADMIN_PERSON_ID } from '../lib/names'
 import { correctedNow } from '../lib/clock'
@@ -35,7 +36,9 @@ export function CounterScreen({ member, season, seasons, people, recapComing, no
     // which matters for a tap in the same second as midnight.
     const tappedAt = correctedNow()
     const tapSeason = findCurrentSeason(seasons, tappedAt)
-    if (tapSeason) backend.tap(member, tapSeason.id, tappedAt)
+    if (!tapSeason) return
+    playCling()
+    backend.tap(member, tapSeason.id, tappedAt)
   }
 
   return (
@@ -48,17 +51,35 @@ export function CounterScreen({ member, season, seasons, people, recapComing, no
           </p>
           {showProfileMenu && <ProfileMenu onOpenAdmin={onOpenAdmin} />}
         </div>
-        <p className="total">{season.total}</p>
-        <p className="muted">beers. all of us.</p>
+        {/* "beers. all of us." is left out on trial (README "Counter screen"). */}
+        <div className="counter__grid">
+          <Total value={season.total} />
+          {today && <Today counts={today} people={people} />}
+        </div>
+        {/* Moves to the ended season's own screen with My seasons (README "End of year"). */}
         {recapComing && <p className="note">{recapComing.id} recap coming soon</p>}
       </header>
 
       <button className="plus-button" type="button" onClick={addBeer} aria-label="Add a beer">
         +
       </button>
-
-      {today && <Today counts={today} people={people} />}
     </main>
+  )
+}
+
+/**
+ * The big shared total. Its size follows the number of digits so it always
+ * fills the same box (max width = the space left of Today, with a max size):
+ * "47" is bigger than "284", and "1284" shrinks instead of crowding Today.
+ */
+function Total({ value }: { value: number }) {
+  const digits = Math.max(2, String(value).length)
+  return (
+    <div className="total-box">
+      <p className="total" style={{ '--digits': digits } as CSSProperties}>
+        {value}
+      </p>
+    </div>
   )
 }
 
@@ -73,12 +94,12 @@ function Today({ counts, people }: { counts: DayCounts; people: Person[] }) {
     <section className="today" aria-label="Today">
       <h2 className="today__title">Today</h2>
       {rows.length === 0 ? (
-        <p className="muted">No beers yet today.</p>
+        <p className="muted today__empty">No beers yet</p>
       ) : (
         <ul className="today__list">
           {rows.map(([personId, count]) => (
             <li key={personId}>
-              <span>{nameOf(personId)}</span> <span className="today__count">{count}</span>
+              <span className="today__name">{nameOf(personId)}</span> <span className="today__count">{count}</span>
             </li>
           ))}
         </ul>

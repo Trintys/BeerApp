@@ -14,14 +14,14 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - Packages updated before the deploy (minor/patch only: firebase 13.4, firebase-tools 15.38, vite 8.4, vitest 5.1.2, oxlint 1.96, …). Checked: 24 unit tests, 46 rule tests, lint, build.
 - Seasons in the console: `phone-tests` (the one big test season, 7 Nov 2026 until 00:00 1 Jan 2027 Athens) and `2027` (starts exactly when the test season ends).
 - Still by hand in the console: `people/billis` → `reserved: true` (section 8, "To go live" step 5), if not done yet.
-- Today's spot on the counter is still the plain placeholder list under the button. **Decided 3 Dec: it goes on the right of the number**; the code follows once the counter wireframes are settled.
+- **Built 3 Dec, local only, not deployed yet:** slice 1 (counter layout: Today on the right of the number with tops aligned, the number sized by its digit count, no "beers. all of us."), slice 2 (last-day countdown "05:42:17 left") and slice 5 (the "cling" on every tap, `src/cling.ts`). Checked: 25 unit tests, lint, build, and in the browser with fake data (tops aligned, 2/3/4 digits all fill the same 180px box, taps work, no errors). Not checked: how the cling sounds on real phones (that's test F).
 - The live app still shows the "recap coming soon" note on the counter after midnight. **Changed 3 Dec:** that moves to the ended season's own screen (README "End of year"), to build with My seasons.
 
 **Tests on real phones** (section 2):
 - ✅ Test D (offline) on Android, ✅ installs on Android and opens full screen (session 2).
 - ⬜ **iPhone tests A and D: Triantafyllos**, with his agent, following [`PHONE-TESTS.md`](PHONE-TESTS.md). Results go in section 2.
 - ⬜ Tests B (push) and C (Google sign-in on iPhone) once those are deployed.
-- ⬜ **Test F (new, 3 Dec): the "cling" sound on every phone.** Needs a sound in the app first.
+- ⬜ **Test F (new, 3 Dec): the "cling" sound on every phone.** Runnable once the 3 Dec build is deployed.
 
 **Design** (Figma, page "Wireframes – v1 (layout only)"):
 - ✅ **Counter screens reviewed by Billis (3 Dec 2026).** Today next to the number, responsive number, no "beers. all of us." (on trial), live countdown on the last day, and a season is live (+) or ended (recap where the + was). All of it is in [`DESIGN-NOTES.md`](DESIGN-NOTES.md) under "Review round 1"; drawn in the new section **"2 · Counter, review round 2"** (R1 to R9).
@@ -31,11 +31,13 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - ⬜ Then pick the + button (v12 ink shapes) with Today in place.
 - Rule: new screens get a wireframe round before code (section 6).
 
+**Building in small slices** (agreed 3 Dec 2026, so not too much code lands at once): ✅ 1 counter layout, ✅ 2 last-day countdown, ✅ 5 cling (built, not deployed). After the recap wireframe review: 3 My seasons + ended-season screen (and the "recap coming soon" note leaves the live counter), 4 Recap screen + the dot on 👤.
+
 **Next, in order:**
-1. Settle the counter wireframes (round 2), then review Joining, Recap and Admin.
+1. Deploy the 3 Dec build and try it on phones (incl. test F, the cling). Review Recap and Admin wireframes (Joining too).
 2. iPhone tests A and D (Triantafyllos).
-3. Tests B and C (C = Google sign-in in an installed iPhone app); test F (sound) once a "cling" is in the app.
-4. Apply the counter layout in code; adjust admin mode's code to the agreed wireframes; then build Recap and My seasons (including the ended-season screen) from their wireframes; push notifications (FCM).
+3. Tests B and C (C = Google sign-in in an installed iPhone app).
+4. Slices 3 and 4; adjust admin mode's code to the agreed wireframes; push notifications (FCM).
 5. `create-season` and `wipe` scripts; install on all 6 phones (by 20 Dec).
 
 **Low priority, noted (3 Dec 2026):** after a deploy, the first open still shows the old version; the new one appears only after closing the app fully and reopening it (the service worker updates in the background, but the open page keeps the old code). Idea: reload automatically when a new version has taken over, only right at startup so it never reloads mid-tap. Changes how the app updates, so agree it before building.
@@ -353,6 +355,7 @@ These are additions, not swaps, and are now listed in the README's stack.
     5. Mark `people/billis` as `reserved: true` in the console (the rules don't let anyone change a person afterwards), so nobody can join as Billis.
 - **3 Dec 2026, deployed Today, corrected time and admin mode:** packages updated (minor/patch only), all checks passed (24 unit tests, 46 rule tests, lint, build), rules then app deployed. Billis signed in with Google on his phone; his account ID (`2SyegCww…`, the phone's existing one, as expected) is now in `adminUid()` and the rules were deployed again. This PC now has Java 21 (Temurin) for the rule tests. Step 5 above (`reserved: true`) is left for Billis to do by hand in the console.
 - **3 Dec 2026, wireframe review (counter screens) by Billis:** Today next to the number (2a); the number is responsive (size follows the digit count inside a max width and height); "beers. all of us." left out on trial; live countdown (hh:mm:ss) on the last day; a season is live (+) or ended (recap where the + was, reached from My seasons), replacing the "recap coming soon" note on the live counter; stats use calendar days ending at 00:00 (the suggested 06:00 night cutoff is rejected); a "cling" sound on every tap, with a new test F. Drawn in Figma as "2 · Counter, review round 2" (R1 to R9); details in [`DESIGN-NOTES.md`](DESIGN-NOTES.md), decisions in the README. Joining, Recap and Admin are not reviewed yet.
+- **3 Dec 2026, later:** rounds 2 and 3 of the counter review (grid alignment, R8a with the button at the bottom, dot on 👤, no back link: My seasons just swaps the season shown). Figma: the reviewed screens are now section "2 · Counter & Today"; replaced and rejected frames moved to a new "Archive" section. **Built slices 1, 2 and 5** (counter layout, last-day countdown, cling), not deployed; see "Where we are".
 
 ---
 

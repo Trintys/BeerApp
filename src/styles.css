@@ -127,13 +127,33 @@ body {
   background: var(--amber);
 }
 
+/* Number and Today side by side, their tops on one line (wireframes R1–R6). */
+.counter__grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+/* The box the number always fills: everything left of Today. */
+.total-box {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* Size from the digit count (--digits, set in CounterScreen): one digit is about
+   0.6em wide, so N digits fill the box at 100cqw / (N × 0.6), capped at 150px. */
 .total {
-  margin: 48px 0 0;
-  font-size: 104px;
+  margin: 0;
+  font-size: min(150px, calc(100cqw / (var(--digits, 3) * 0.6)));
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  /* Trim the space above the digits so the number's top meets Today's top. */
+  text-box: trim-both cap alphabetic;
 }
 
 .plus-button {
@@ -163,17 +183,21 @@ body {
   }
 }
 
-/* Today (plain until its place on the counter screen is designed) */
+/* Today: on the right of the number, everyone with a beer today, no cap (README "Today"). */
 .today {
-  width: 100%;
-  max-width: 20rem;
-  margin-top: 1.5rem;
+  flex: 0 0 8.5rem;
+  min-width: 0;
+  font-size: 15px;
 }
 .today__title {
   margin: 0 0 0.5rem;
-  font-size: 0.9rem;
+  font-size: 13px;
   color: var(--muted);
   font-weight: 600;
+  text-box: trim-start cap alphabetic;
+}
+.today__empty {
+  font-size: 14px;
 }
 .today__list {
   list-style: none;
@@ -183,11 +207,17 @@ body {
 .today__list li {
   display: flex;
   justify-content: space-between;
-  padding: 0.2rem 0;
+  gap: 8px;
+  padding: 0.15rem 0;
+}
+.today__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .today__count {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* ---- Profile menu (👤) */

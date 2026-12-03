@@ -71,6 +71,12 @@ What Billis said, and why:
 - **Ended season: R8a** (a normal button in the +'s spot). R8b (as big as the +) is not chosen. **Maybe a warm picture above the button**: pending, drawn as a dashed box in R8a.
 - **The dot on 👤 is in** (R9): it means you have a revealed recap you haven't opened yet.
 
+### Review round 3: Billis, 3 Dec 2026
+- **R8a layout:** the recap button goes to the bottom with comfortable padding; the (pending) warm picture goes roughly where the + was. R7's "coming soon" moved to the same bottom spot, for consistency (Claude's call, easy to undo).
+- **No "‹ My seasons" back link** on ended seasons. You switch through the 👤 menu. "What clicking on a season does is swap the opened season on the app." An older season just means different buttons and nothing more arriving in the database, "shouldn't be something else for now".
+- **Archive:** abandoned or replaced wireframes go into an **"Archive" section at the bottom of the page**, each with why, so the active sections stay clean. Moved there: 2a, 2b, 2c, 2d, 2f, 2g and R8b. The old section 2 was replaced by the reviewed screens (R1–R9, 2e, R7, R8a), now called "2 · Counter & Today".
+- **Build in small slices** so not too much code lands at once: counter layout, last-day countdown and the cling first (built 3 Dec, see PLAN); My seasons, the ended-season screen, the Recap and the dot after the recap wireframes are reviewed.
+
 Lost decisions: in another Claude Code chat on 3 Dec 2026, Billis decided things about **extra admin wireframes** and answered the 06:00 question, but that chat didn't write them down. The 06:00 answer is recorded above (days end at 00:00). **The admin wireframe decisions still need to be re-told and written here.**
 
 Claude's other suggestions from the same conversation, **not reviewed yet** (they wait for the recap and admin review):

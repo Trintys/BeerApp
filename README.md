@@ -89,6 +89,7 @@ Added to v1 on 27 Nov 2026 (was a future idea from 13 Nov). The counter screen s
 ### End of year
 1. **23:59:59 on 31/12 (Athens):** the season ends and the next one starts automatically. Even offline, the app switches at midnight (using corrected time): the total starts again from 0 for the new year. Taps after midnight count for the new year. There's no way to add a tap to the old year after midnight.
    - **A season is either live or ended, never both** (Billis, 3 Dec 2026). A live season has the + button. An ended season has no + (there's nothing left to tap); **its recap goes where the + was**: "recap coming soon" until the reveal, then a way into the recap. The live counter shows nothing about the old year; ended seasons are reached through **My seasons**. (Replaces the earlier "recap coming soon" note on the live counter.)
+   - **Opening a season in My seasons just swaps which season the app shows** (Billis, 3 Dec 2026). An older season isn't anything more sophisticated: different buttons (no +) and no more taps going to it. No "‹ back" link on the ended season; you switch back the same way, through the 👤 menu.
    - **A dot on the 👤 icon means you have a revealed recap you haven't opened yet** (decided 3 Dec 2026). Together with the push, that's how people notice it.
 2. **Grace period:** offline phones that come back online sync their pre-midnight taps to the old season.
 3. **Reveal:** once everyone has synced (e.g. the morning of 1 January), Billis presses **Reveal** in admin mode (see "Reveal & notification" below). It:
@@ -140,9 +141,9 @@ Whatever is chosen: **no secret key ever goes in the app or the repo.**
 1. **Join**: name field + button (only reachable through the invite link).
 2. **Starts in…**: shown only when no season is running (e.g. if one season ends before the next begins; the test season runs right up to 2027, so in practice it won't show before then). A countdown to the start plus who has joined. No Start button: the season starts on its own.
 3. **Counter**: the main screen, always the live season. Big shared total, a big + button, a small countdown and **Today** on the right of the total. This is 95% of the app.
-   - **Ended season** (same layout, opened from My seasons): the final total, no Today, and the recap where the + was: "recap coming soon" before the reveal, then a **normal button** into the recap (decided 3 Dec 2026, wireframe R8a; not as big as the +, which keeps all the character). Maybe a warm picture above that button: pending.
+   - **Ended season** (same layout, opened from My seasons): the final total, no Today, "2026 · ended" where the countdown was, and the recap at the bottom: "recap coming soon" before the reveal, then a **normal button** into the recap, near the bottom with comfortable padding (decided 3 Dec 2026, wireframe R8a; not as big as the +, which keeps all the character). Maybe a warm picture roughly where the + was: pending.
 4. **Recap**: the Wrapped-style reveal, shown when a season is revealed.
-5. **My seasons**: every ended season (with its recap once revealed), opened from a menu behind a **profile icon (👤)** on the counter (decided 28 Nov 2026: clearer than ☰). Menu vs. tab is to be iterated in Figma; the menu is the working choice.
+5. **My seasons**: the seasons to switch between (the live one and every ended one); picking one swaps the season the app shows. Opened from a menu behind a **profile icon (👤)** on the counter (decided 28 Nov 2026: clearer than ☰). Menu vs. tab is to be iterated in Figma; the menu is the working choice.
 
 **Admin mode** (not a screen of its own for others): an "Admin" item in the same menu, **shown only on phones joined as Billis** (decided 28 Nov 2026; the name is reserved, so friends never see it). Opening it asks for Google sign-in the first time; only Billis's Google account gets admin rights (the rules check the account, not the name). It holds who has joined and Reveal. Billis may be signed in as admin on more than one device. How admins work with multiple groups is decided when that version comes (see "Out of scope").
 
@@ -239,6 +240,7 @@ Invite codes live only in the Firebase console (`invites` collection), never in 
 - `src/lib/`: plain logic with unit tests: `names.ts`, `seasons.ts` (Athens time, which season a moment belongs to), `countdown.ts`, `clock.ts` (corrected time), `days.ts` (Athens days, for Today).
 - `src/screens/`: one file per screen. `src/App.tsx` picks the screen from the state.
 - `src/sw.ts`: the service worker (offline now, push later).
+- `src/cling.ts`: the "cling" on every tap, made with Web Audio (no sound file). Never throws, so a phone without sound taps the same.
 - `scripts/`: local scripts. `seed-emulator.ts` for now; `create-season` and `wipe` come later.
 - `src/config/firebase.ts`: the live project's web config. Public, safe to commit.
 
@@ -254,7 +256,7 @@ Invite codes live only in the Firebase console (`invites` collection), never in 
 - **Reveal & notification mechanism**: a temporary choice is in place (see "Reveal & notification"). The goal of a true one-click is to be revisited later. It doesn't affect screens or data structure.
 - **App name on the home screen and icon.** We'll design them with the screens.
 - **Counter + button design**: a beer mug that clinks and spills (see "Counter screen: where the design stands"). The direction still has to be picked; current favourite is the v12 ink style with rising bubbles. Not blocking development. Today's place is now decided (next to the number), so the button can be picked with it in place.
-- **Wireframes v1** (28 Nov 2026, replaces the 9 Nov ones): Figma page "Wireframes – v1 (layout only)", with every screen including admin. **Counter screens reviewed by Billis on 3 Dec 2026** (new section "2 · Counter, review round 2" on the same page); Joining, Recap and Admin aren't reviewed yet and wait until the counter is settled. Details and open questions in [`docs/DESIGN-NOTES.md`](docs/DESIGN-NOTES.md).
+- **Wireframes v1** (28 Nov 2026, replaces the 9 Nov ones): Figma page "Wireframes – v1 (layout only)", with every screen including admin. **Counter screens reviewed by Billis on 3 Dec 2026** (section "2 · Counter & Today" now holds the reviewed screens); Joining, Recap and Admin aren't reviewed yet and wait until the counter is settled. **Abandoned or replaced wireframes go to the "Archive" section at the bottom of the page** (each title says why), so they don't clutter the active screens. Details and open questions in [`docs/DESIGN-NOTES.md`](docs/DESIGN-NOTES.md).
 - **Ended season's recap entry**: a normal button (R8a, decided 3 Dec 2026). Pending: a warm picture above it, or not.
 - **"beers. all of us."**: keep or drop, after trying the counter without it.
 - **What `wipe` deletes**: decide once testing ends. Test taps never mix with 2027 (taps belong to one season), but people and devices are shared across seasons. One idea, not decided: delete the test seasons with their taps and recaps, plus every person and device except a keep-list, so testers who aren't in the group (e.g. a co-developer) disappear without hand removal and anyone can rejoin with the link.

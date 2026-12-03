@@ -235,7 +235,8 @@ Invite codes live only in the Firebase console (`invites` collection), never in 
 
 ### Firebase project
 - Project ID **`happynewbeeer`** (three e's; it can't be renamed). The app's address stays **`happynewbeeer.web.app`** (decided 7 Nov 2026). The invite link is `happynewbeeer.web.app/j/<code>`; the code itself is kept only in the Firebase console, never in the repo.
-- Placeholders to fill in later: the admin's account ID in `firestore.rules` (`adminUid()`, after Billis's first Google sign-in), and the app name and icon in `vite.config.ts` and `public/icons/`.
+- The admin's account ID is set in `firestore.rules` (`adminUid()`, filled in 3 Dec 2026 after Billis's first Google sign-in).
+- Placeholders to fill in later: the app name and icon in `vite.config.ts` and `public/icons/`.
 
 ---
 

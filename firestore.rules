@@ -12,11 +12,10 @@ service cloud.firestore {
 
     // ---------------------------------------------------------------- helpers
 
-    // Billis's Google account ID (the admin). Not a secret.
-    // TODO: replace after Billis's first Google sign-in (Firebase console →
-    // Security → Authentication → Users → User UID). Until then nobody is admin.
+    // Billis's account ID (the admin), linked to his Google account. Not a secret.
+    // From the Firebase console → Authentication → Users → User UID.
     function adminUid() {
-      return 'ADMIN_UID_NOT_SET';
+      return '2SyegCwwWwhVdXgSXrrFGUmfm752';
     }
 
     function signedIn() {

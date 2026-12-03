@@ -8,6 +8,8 @@ This file is the single source of truth for what we've decided. If you want to c
 
 **Working together:** two of us (and our AI agents) build this in parallel, with no fixed owners: anyone can pick up any part. The repo keeps everyone on the same page: decisions live here, the build plan in [`docs/PLAN.md`](docs/PLAN.md) (**where things stand and what's next: "Where we are" at its top**), and for now we commit straight to `main` (branches and pull requests come later, once many things happen in parallel). **AI agents only commit locally and never push or open pull requests unless told to**; a human reviews and pushes.
 
+**Rule for every chat and every AI (3 Dec 2026): whatever gets decided in a chat is written into the repo right away**, during that chat: decisions here, reasoning in `docs/` (e.g. `docs/DESIGN-NOTES.md`), status in "Where we are". Rejected ideas and suggestions still waiting for review are written down too (marked as such). A chat that can't write to the repo (e.g. the claude.ai project) ends each decision with a short "For the repo" block to paste into a coding session. Nothing should live only in one chat.
+
 ---
 
 ## Stack

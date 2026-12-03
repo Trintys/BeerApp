@@ -65,6 +65,14 @@ What Billis said, and why:
 - **No 06:00 night cutoff.** Days and nights in the stats end at 00:00, as the year does. Go by the plain logic until the test year produces a complaint.
 - **Sound (whole project, not only the wireframes):** ideally a **"cling"** (glass clink) on every tap, and it gets tested on every phone (test F in `PLAN.md`).
 
+### Review round 2: Billis, 3 Dec 2026 (on the R1–R9 frames)
+- **Grid:** the top of the big number and the top of the Today list line up, so they read as a grid. Drawn: the list is moved down to the number's cap height in every live frame.
+- **R4 (all 6 today) is fine.** It's the extreme case and means high activity, "very good". So no cap on the list (answers the 28 Nov "4 names + and 2 more" question).
+- **Ended season: R8a** (a normal button in the +'s spot). R8b (as big as the +) is not chosen. **Maybe a warm picture above the button**: pending, drawn as a dashed box in R8a.
+- **The dot on 👤 is in** (R9): it means you have a revealed recap you haven't opened yet.
+
+Lost decisions: in another Claude Code chat on 3 Dec 2026, Billis decided things about **extra admin wireframes** and answered the 06:00 question, but that chat didn't write them down. The 06:00 answer is recorded above (days end at 00:00). **The admin wireframe decisions still need to be re-told and written here.**
+
 Claude's other suggestions from the same conversation, **not reviewed yet** (they wait for the recap and admin review):
 - **Recap order:** make the leaderboard the climax (together → biggest night → your year → your stats → leaderboard → summary) and drop "#2 of 6" from "your year", so it doesn't give the ranking away. Today's order is leaderboard 3rd, then "your year" repeats the rank.
 - **Recap cards need a version for 0 or 1 beers** (someone joined but never tapped, or tapped once). The test recap is meant to include such extremes.

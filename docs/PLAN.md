@@ -6,16 +6,15 @@
 
 **Scope:** everything here is **v1**: the 2027 season, one friend group, Billis as the only admin, Athens time for everyone. Improvements and next versions get built during 2027 (README "Out of scope for v1").
 
-## Where we are (start here) · updated 28 Nov 2026
+## Where we are (start here) · updated 3 Dec 2026
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
-**Live right now** (https://happynewbeeer.web.app): the 7 Nov build and rules. Join, tap, live total, offline taps. Works; nothing broken.
+**Live right now** (https://happynewbeeer.web.app), deployed 3 Dec 2026: join, tap, live total, offline taps, plus **Today** (day records + rules), **corrected time** (clock offset measured) and **admin mode** (👤 menu, Google sign-in, who has joined, Reveal that freezes every tap into the recap). Billis's account ID is set in `adminUid()`.
+- Packages updated before the deploy (minor/patch only: firebase 13.4, firebase-tools 15.38, vite 8.4, vitest 5.1.2, oxlint 1.96, …). Checked: 24 unit tests, 46 rule tests, lint, build.
 - Seasons in the console: `phone-tests` (the one big test season, 7 Nov 2026 until 00:00 1 Jan 2027 Athens) and `2027` (starts exactly when the test season ends).
-
-**Built and committed, NOT deployed yet** (checked: type check, lint, build, 24 unit tests, 46 rule tests; clicked through in a browser with fake data):
-- **Today** (day records + rules), **corrected time** (clock offset measured), **admin mode** (👤 menu, Google sign-in, who has joined, Reveal that freezes every tap into the recap).
-- Going live is a separate session: follow the checklist in section 8 ("To go live"), and update packages first (`npm outdated`, `npm update`, run the tests). Deploy the **rules before the app**.
+- Still by hand in the console: `people/billis` → `reserved: true` (section 8, "To go live" step 5), if not done yet.
+- Today's spot on the counter is still the plain placeholder list under the button; its real place comes with the Figma review.
 
 **Tests on real phones** (section 2):
 - ✅ Test D (offline) on Android, ✅ installs on Android and opens full screen (session 2).
@@ -30,7 +29,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 **Next, in order:**
 1. Review the wireframes and settle the open questions (both).
 2. iPhone tests A and D (Triantafyllos).
-3. Deploy Today, corrected time and admin mode (checklist in section 8), then tests B and C.
+3. Tests B and C (C = Google sign-in in an installed iPhone app).
 4. Adjust admin mode's code to the agreed wireframes; then build Recap and My seasons from their wireframes; push notifications (FCM).
 5. `create-season` and `wipe` scripts; install on all 6 phones (by 20 Dec).
 
@@ -314,7 +313,7 @@ These are additions, not swaps, and are now listed in the README's stack.
 - **7 Nov, 22:42–22:48: test session 1** on the live app (3 people, 2 iPhones and 1 Android, in the browser). Joining, tapping and the live total all worked. Results and the list of cases still to test are in section 2.
 - **Next (as of 7 Nov):** more test sessions in `phone-tests`. *(Superseded: see "Where we are" at the top.)*
 - **Still missing in the live build** (known, not bugs):
-  - **Admin mode and Google sign-in** aren't live yet (built 28 Nov, not deployed), so the admin account ID in `firestore.rules` is still a placeholder. For now Billis joins through the invite link like everyone else.
+  - ~~**Admin mode and Google sign-in** aren't live yet~~ *(live since 3 Dec 2026, admin ID set.)*
   - **No install prompt.** Install with the browser's "Add to Home Screen". This matches the README (no install-guide screen; Billis installs it on each phone).
 - **27 Nov 2026, decisions and new order of work:**
   - **Today moves into v1** (README "Today"): day records with per-person counts, readable by members only on that day; design its place in Figma before picking the + button.
@@ -343,6 +342,7 @@ These are additions, not swaps, and are now listed in the README's stack.
     3. On Billis's phone: 👤 → Admin → Sign in with Google.
     4. Copy his account ID from the console (Authentication → Users) into `adminUid()` in `firestore.rules`. Because linking keeps the phone's login, it should be the phone's current ID (`2SyegCww…`, the one on his taps). Run `npm run test:rules`, then deploy the rules again. Until then, admin mode says "This Google account isn't the admin account".
     5. Mark `people/billis` as `reserved: true` in the console (the rules don't let anyone change a person afterwards), so nobody can join as Billis.
+- **3 Dec 2026, deployed Today, corrected time and admin mode:** packages updated (minor/patch only), all checks passed (24 unit tests, 46 rule tests, lint, build), rules then app deployed. Billis signed in with Google on his phone; his account ID (`2SyegCww…`, the phone's existing one, as expected) is now in `adminUid()` and the rules were deployed again. This PC now has Java 21 (Temurin) for the rule tests. Step 5 above (`reserved: true`) is left for Billis to do by hand in the console.
 
 ---
 

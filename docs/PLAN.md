@@ -33,6 +33,8 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 4. Adjust admin mode's code to the agreed wireframes; then build Recap and My seasons from their wireframes; push notifications (FCM).
 5. `create-season` and `wipe` scripts; install on all 6 phones (by 20 Dec).
 
+**Low priority, noted (3 Dec 2026):** after a deploy, the first open still shows the old version; the new one appears only after closing the app fully and reopening it (the service worker updates in the background, but the open page keeps the old code). Idea: reload automatically when a new version has taken over, only right at startup so it never reloads mid-tap. Changes how the app updates, so agree it before building.
+
 
 ---
 

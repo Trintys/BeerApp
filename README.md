@@ -57,6 +57,7 @@ Cost: €0 (Firebase Spark plan). Only a Google account is needed. The Firebase 
 - Tap **+** and the shared total goes up by one. Other people's taps show up live.
 - **Personal counts are hidden** until the end-of-year reveal, so the reveal stays a surprise. The one exception is **Today** (below).
 - **No undo.** If someone really insists on fixing a misclick, the admin removes it from the database by hand. That's a rare exception, not a feature.
+- **Sound: ideally a "cling" (a glass clink) on every tap** (Billis, 3 Dec 2026). It has to be tried on every phone (test F in `docs/PLAN.md`), because iPhone can mute it (see "Phone limitations"). The visual pop must still feel complete without it.
 - **Every tap is logged** with who tapped and **when**, because the Wrapped stats depend on it.
 
 ### Today
@@ -65,7 +66,7 @@ Added to v1 on 27 Nov 2026 (was a future idea from 13 Nov). The counter screen s
 - Only today, and it resets at **midnight Athens time**, like the season (one timezone for everyone in v1).
 - One day of numbers out of 365 doesn't give the recap away.
 - **Hidden at the server too, not just in the UI:** each day has its own small record with that day's per-person counts, updated in the same write as every tap. Members can read **only the current day's record**; once the day is over, it's admin-only like the tap log. So nobody can piece together past days from outside the app either. (Details in `docs/PLAN.md`, sections 3 and 4.)
-- Where it sits on the counter screen: **to be designed in Figma first**, without making the screen feel busy. The + button choice waits for this, since both are on the counter screen.
+- Where it sits on the counter screen: **on the right of the big number** (decided 3 Dec 2026, wireframe 2a), so the bottom half holds only the + button. The number gets smaller to make room (see "Counter screen" below).
 
 ### Offline / bad signal
 - Taps work without signal: the number goes up immediately on the phone, and the tap is saved in the phone's storage (not just in memory), then synced silently when the app is open and has signal again.
@@ -80,15 +81,19 @@ Added to v1 on 27 Nov 2026 (was a future idea from 13 Nov). The counter screen s
 
 ### Countdown
 - The counter screen shows a small countdown to the end of the season under the total ("57 days left"), so it doesn't clutter the screen.
-- It gets more dramatic towards the end (hours in the last days, a big ticking clock in the final hour, a takeover at midnight).
+- **On the last day it turns into a live countdown** (hours:minutes:seconds, e.g. "05:42:17 left") for drama (decided 3 Dec 2026). Before that it stays "57 days left".
+- Ideas for more drama, not designed yet: a bigger ticking clock in the final hour, a takeover at midnight.
 
 ### End of year
-1. **23:59:59 on 31/12 (Athens):** the season ends and the next one starts automatically. Even offline, the app switches at midnight (using corrected time): the total starts again from 0 for the new year, and the counter shows a small **"2027 recap coming soon"** note until the reveal. Taps after midnight count for the new year. There's no way to add a tap to the old year after midnight.
+1. **23:59:59 on 31/12 (Athens):** the season ends and the next one starts automatically. Even offline, the app switches at midnight (using corrected time): the total starts again from 0 for the new year. Taps after midnight count for the new year. There's no way to add a tap to the old year after midnight.
+   - **A season is either live or ended, never both** (Billis, 3 Dec 2026). A live season has the + button. An ended season has no + (there's nothing left to tap); **its recap goes where the + was**: "recap coming soon" until the reveal, then a way into the recap. The live counter shows nothing about the old year; ended seasons are reached through **My seasons**. (Replaces the earlier "recap coming soon" note on the live counter.)
+   - Open: how people notice the recap is ready besides the push notification (one idea: a dot on the 👤 icon).
 2. **Grace period:** offline phones that come back online sync their pre-midnight taps to the old season.
 3. **Reveal:** once everyone has synced (e.g. the morning of 1 January), Billis presses **Reveal** in admin mode (see "Reveal & notification" below). It:
    - marks the season as revealed, which is the **hard cutoff**: from then on the server rejects every tap for that season, including late-syncing ones. If your phone was off for that long, too bad.
    - calculates the recap once from the tap log and saves it, so the recap is a **frozen snapshot** that never changes after people have seen it.
    - **What gets frozen (decided 28 Nov 2026): every tap of the season, who and when**, plus the total and everyone's names. The stats themselves (leaderboard, biggest night, streaks, …) are worked out on the phones from that snapshot, so the recap's stats and design can still change during 2027 without touching the frozen data.
+   - **Days and nights in the stats are calendar days ending at 00:00 Athens**, like the year and Today (Billis, 3 Dec 2026). No "night runs until 06:00" rule; we go by the plain logic and only revisit it if the test year brings complaints.
    - is followed by a **push notification** to everyone saying the recap is ready (sent from the Firebase console for now).
 4. The app shows the **Wrapped-style reveal**: final total, leaderboards (always **everyone**, full ranking: no point hiding stats from the group) and personal stats (e.g. biggest night, most active hour, longest streak, first beer of the year).
 5. Afterwards, every past season's recap stays available under **My seasons** (see "Screens"). The counter always shows the current year, so for everyone except the admin there is no overlap between seasons.
@@ -132,9 +137,10 @@ Whatever is chosen: **no secret key ever goes in the app or the repo.**
 
 1. **Join**: name field + button (only reachable through the invite link).
 2. **Starts in…**: shown only when no season is running (e.g. if one season ends before the next begins; the test season runs right up to 2027, so in practice it won't show before then). A countdown to the start plus who has joined. No Start button: the season starts on its own.
-3. **Counter**: the main screen. Big shared total, a big + button, a small countdown and **Today** (placement to be designed). This is 95% of the app. Between midnight on 31/12 and the reveal it also shows a small "recap coming soon" note for the old year.
+3. **Counter**: the main screen, always the live season. Big shared total, a big + button, a small countdown and **Today** on the right of the total. This is 95% of the app.
+   - **Ended season** (same layout, opened from My seasons): the final total, no Today, and the recap where the + was ("recap coming soon" before the reveal, then the way into the recap). Whether that recap entry is as big as the + or a normal button is being explored in Figma.
 4. **Recap**: the Wrapped-style reveal, shown when a season is revealed.
-5. **My seasons**: the recaps of all past seasons, opened from a menu behind a **profile icon (👤)** on the counter (decided 28 Nov 2026: clearer than ☰). Menu vs. tab is to be iterated in Figma; the menu is the working choice.
+5. **My seasons**: every ended season (with its recap once revealed), opened from a menu behind a **profile icon (👤)** on the counter (decided 28 Nov 2026: clearer than ☰). Menu vs. tab is to be iterated in Figma; the menu is the working choice.
 
 **Admin mode** (not a screen of its own for others): an "Admin" item in the same menu, **shown only on phones joined as Billis** (decided 28 Nov 2026; the name is reserved, so friends never see it). Opening it asks for Google sign-in the first time; only Billis's Google account gets admin rights (the rules check the account, not the name). It holds who has joined and Reveal. Billis may be signed in as admin on more than one device. How admins work with multiple groups is decided when that version comes (see "Out of scope").
 
@@ -153,8 +159,9 @@ Wireframes of every screen, admin included (layout only, no style), are on the F
 #### Counter screen: where the design stands (Nov 2026)
 Each Figma page is one round of exploration (`Counter – v2` … `Counter – v9`).
 - **Top half: settled (v6).** The countdown ("● 57 days left", amber dot), the big shared total in Bricolage Grotesque ExtraBold, and "beers. all of us." underneath. It's a Figma component (`Counter / Top half (v6)`) that every later version reuses unchanged.
+  - **Changes from the wireframe review (3 Dec 2026):** Today sits on the right of the number. The number may get smaller for it, but it is **responsive**: its size follows the digit count inside a fixed max width (the space left of Today) and a max height, so "47" is bigger than "284", and "1284" shrinks instead of crowding Today. **"beers. all of us." is left out for now** to see how the screen looks with only the important parts; keep it or drop it after that. Examples use 3-digit totals, the realistic size for now.
 - **The + button: being explored, not decided yet.**
-  - Requirements we've agreed on: minimal (one object, nothing fancy), **yellow/amber in the bottom half**, and it has to feel logical (a big obvious target, feedback on touch-down, the action on release). On release there's a **"clack" sound together with a beer "+1" pop**. The sound is optional on iPhone (see "Phone limitations"), so the visual pop alone must feel complete. Slide your finger off to cancel, and a calmer version for reduced motion.
+  - Requirements we've agreed on: minimal (one object, nothing fancy), **yellow/amber in the bottom half**, and it has to feel logical (a big obvious target, feedback on touch-down, the action on release). On release there's a **"cling" sound (a glass clink) together with a beer "+1" pop** (was "clack"; Billis's wish since 3 Dec 2026, tested on every phone in test F). The sound is optional on iPhone (see "Phone limitations"), so the visual pop alone must feel complete. Slide your finger off to cancel, and a calmer version for reduced motion.
   - v7 tried 8 abstract buttons (keycap, tally clicker, cheers, beer tap, coaster, cap jar, stamp, glass pill). Conclusion: the button should be **the product itself**.
   - v8 tried 8 product buttons (2 each: glass face down, draft tap/lever, glass, can). Favourite: **the beer mug** (v8 Press 6).
   - **v9 (current): 20 variations of the mug**, each a clickable Figma prototype. Press makes the mug sink and squash a little. Release makes it **wiggle left and right, beer drops and foam spill out on both sides onto the ground**, the "+1 🍺" pops up, and it resets. The variations change one or two things each: mug shape, foam, how the + looks, beer colour, what it stands on, how far it wiggles, how many drops spill.
@@ -177,7 +184,7 @@ These are things a home-screen web app can and can't do. Check here before desig
 | Live updates while open | ✅ | ✅ | Use freely |
 | Animations / visual effects | ✅ | ✅ | **Main source of fun** (tap interactions) |
 | Vibration | ⚠️ No `navigator.vibrate`; works via the hidden `<input type="checkbox" switch>` trick (Safari 17.4+). It's a hack and could break | ✅ `navigator.vibrate` | Use on both (e.g. `web-haptics` library), but **nothing may depend on it** |
-| Sound | ⚠️ Muted by the silent switch unless `navigator.audioSession.type = 'playback'`; reported iOS 26 bug where Web Audio in home-screen apps only works on first run | ✅ | **Optional.** Nice-to-have only |
+| Sound | ⚠️ Muted by the silent switch unless `navigator.audioSession.type = 'playback'`; reported iOS 26 bug where Web Audio in home-screen apps only works on first run | ✅ | **Optional**, but wanted: a "cling" on every tap. **Test F** checks it on every phone (silent switch, installed app, after closing and reopening) |
 | Push notifications | ⚠️ Only when installed to the home screen, and permission must be asked from a tap | ✅ | Grant during setup; FCM, sent from the Firebase console for now; **test early on an iPhone in the EU** |
 | Sending push from the app itself | ❌ blocked by CORS | ❌ blocked by CORS | Always needs a server holding the key; for now sent from the Firebase console |
 | Scheduled server jobs | n/a | n/a | Need Firebase's paid Blaze plan; not used for now |
@@ -244,7 +251,8 @@ Invite codes live only in the Firebase console (`invites` collection), never in 
 
 - **Reveal & notification mechanism**: a temporary choice is in place (see "Reveal & notification"). The goal of a true one-click is to be revisited later. It doesn't affect screens or data structure.
 - **App name on the home screen and icon.** We'll design them with the screens.
-- **Counter + button design**: a beer mug that clinks and spills (see "Counter screen: where the design stands"). The direction still has to be picked; current favourite is the v12 ink style with rising bubbles. Not blocking development. **Waits for Today's placement** (27 Nov 2026), since both share the counter screen.
-- **Where Today sits on the counter screen**: design it in Figma first, then pick the button.
-- **Wireframes v1** (28 Nov 2026, replaces the 9 Nov ones): Figma page "Wireframes – v1 (layout only)", with every screen including admin. Both of us still need to review them; the open questions are in [`docs/DESIGN-NOTES.md`](docs/DESIGN-NOTES.md).
+- **Counter + button design**: a beer mug that clinks and spills (see "Counter screen: where the design stands"). The direction still has to be picked; current favourite is the v12 ink style with rising bubbles. Not blocking development. Today's place is now decided (next to the number), so the button can be picked with it in place.
+- **Wireframes v1** (28 Nov 2026, replaces the 9 Nov ones): Figma page "Wireframes – v1 (layout only)", with every screen including admin. **Counter screens reviewed by Billis on 3 Dec 2026** (new section "2 · Counter, review round 2" on the same page); Joining, Recap and Admin aren't reviewed yet and wait until the counter is settled. Details and open questions in [`docs/DESIGN-NOTES.md`](docs/DESIGN-NOTES.md).
+- **Ended season's recap entry**: as big as the + (same spot) or a normal button in that space (wireframes R8a / R8b).
+- **"beers. all of us."**: keep or drop, after trying the counter without it.
 - **What `wipe` deletes**: decide once testing ends. Test taps never mix with 2027 (taps belong to one season), but people and devices are shared across seasons. One idea, not decided: delete the test seasons with their taps and recaps, plus every person and device except a keep-list, so testers who aren't in the group (e.g. a co-developer) disappear without hand removal and anyone can rejoin with the link.

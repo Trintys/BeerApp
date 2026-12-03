@@ -38,17 +38,39 @@ The + button is mandatory. Whatever real-world experience it represents must:
 - Status (8 Nov 2026): Billis is running v12 by the group before picking.
 
 ## Wireframes v1 (Figma page "Wireframes – v1 (layout only)", 28 Nov 2026)
-Layout only, no style: grey dashed boxes are placeholders, black boxes are buttons, every screen has a note underneath. They replace the ASCII wireframes from 9 Nov. **Not reviewed yet.**
+Layout only, no style: grey dashed boxes are placeholders, black boxes are buttons, every screen has a note underneath. They replace the ASCII wireframes from 9 Nov. **Counter (section 2) reviewed by Billis on 3 Dec 2026** (see "Review round 1" below); sections 1, 3 and 4 not reviewed yet.
 1. **Joining & start:** 1a Join · 1b name refused · 1c no invite link · 1d allow notifications · 2 Starts in…
 2. **Counter & Today:** 2a Today next to the total (Billis's idea) · 2b Today as a line of chips under the total · 2c Today folded into one line, tap to open · 2d nobody yet today · 2e profile menu open · 2f after midnight, before the reveal · 2g recap ready
 3. **Recap & My seasons:** 3a to 3f, the six story cards (together, biggest night, leaderboard, your year, your stats, summary) · 3g My seasons · 3h My seasons with nothing yet
 4. **Admin (Billis only)**, its own tinted section: 4a sign in · 4b not the admin account · 4c admin home · 4d Reveal confirm · 4e no signal / stopped halfway · 4f revealed, with the push steps
 
-Questions the wireframes raise (to settle while reviewing):
-- **Today:** 2a, 2b or 2c? With 2a, cap the list (e.g. 4 names + "and 2 more") so it doesn't get taller than the number?
-- **Biggest night** (3b, 3e): a "night" should probably run past midnight (e.g. 18:00 to 06:00) rather than be a calendar day.
-- **Recap cards:** are these the right six, in this order? Is the summary card (3f) for sharing in the group chat?
-- **Admin, compared with the plain build:** the wireframes add "Use another Google account" (4b), "Finish Reveal" for a half-done Reveal (4e), and step-by-step push instructions with a copy button (4f). Once agreed, the code gets adjusted to match.
+Questions the wireframes raised (28 Nov 2026; answers from the 3 Dec review below):
+- ~~**Today:** 2a, 2b or 2c?~~ **2a** (3 Dec). With 2a, cap the list (e.g. 4 names + "and 2 more")? Not answered; R4 in round 2 shows all 6 to judge it.
+- ~~**Biggest night** (3b, 3e): a "night" should probably run past midnight (e.g. 18:00 to 06:00).~~ **Rejected** (3 Dec): this was an agent's suggestion in the 28 Nov wireframe round, not a decision. Days end at 00:00 like the year.
+- **Recap cards:** are these the right six, in this order? Is the summary card (3f) for sharing in the group chat? (Recap not reviewed yet.)
+- **Admin, compared with the plain build:** the wireframes add "Use another Google account" (4b), "Finish Reveal" for a half-done Reveal (4e), and step-by-step push instructions with a copy button (4f). Once agreed, the code gets adjusted to match. (Admin not reviewed yet.)
+
+### Review round 1: Billis, 3 Dec 2026 (counter only)
+Billis reviewed the counter screens (section 2). Joining (1), Recap (3) and Admin (4) wait until the counter is settled. The result is drawn in a new section on the same Figma page, **"2 · Counter, review round 2"** (R1 to R9), next to the original section 2, which stays as it was for history.
+
+What Billis said, and why:
+- **Today goes next to the number (2a).** 2b (chips under the total) and 2c (folded line) are out. A smaller number is fine.
+- **The number is responsive.** Its size follows the digit count: 2 digits bigger than 3, 4 digits smaller. It has a **max width it always fills** (without going past a max height), so the top never gets cluttered. Round 2: R1 (284), R2 (47), R3 (1284).
+- **Use 3-digit totals in examples.** That's the realistic size for now and shows the average number size on screen.
+- **Leave out "beers. all of us."** "What is its point?" It's left out to see how the space looks with only the important parts. Not decided yet whether it comes back.
+- **On the last day, "days left" becomes a live countdown** (hours:minutes:seconds) for drama (R6).
+- **A season is live or ended, never both.** "It doesn't make sense for a season to have both a recap button and a + main button. It's two different states." A live season has the +. An ended season has no + (what's the point of it in a dead season?), and the recap entry takes its place: "recap coming soon" before Reveal (R7), then a way into the recap (R8). You move between seasons through **My seasons** in the 👤 menu. This replaces 2f/2g, where the live counter carried a "recap coming soon" note and a "recap is ready" button.
+  - **The + carries all the app's character, so the other components can be calmer.** Whether the recap entry is as big as the + (R8b) or a normal button in its space (R8a) is still to explore.
+  - Open, raised by Claude: since the live counter no longer mentions the old year, how do people notice the recap is ready apart from the push? R9 sketches one idea (a dot on 👤); not discussed yet.
+- **No 06:00 night cutoff.** Days and nights in the stats end at 00:00, as the year does. Go by the plain logic until the test year produces a complaint.
+- **Sound (whole project, not only the wireframes):** ideally a **"cling"** (glass clink) on every tap, and it gets tested on every phone (test F in `PLAN.md`).
+
+Claude's other suggestions from the same conversation, **not reviewed yet** (they wait for the recap and admin review):
+- **Recap order:** make the leaderboard the climax (together → biggest night → your year → your stats → leaderboard → summary) and drop "#2 of 6" from "your year", so it doesn't give the ranking away. Today's order is leaderboard 3rd, then "your year" repeats the rank.
+- **Recap cards need a version for 0 or 1 beers** (someone joined but never tapped, or tapped once). The test recap is meant to include such extremes.
+- **Summary card (3f): screenshot only in v1**, no share button. Sharing an image from a web app works differently on each phone.
+- **Admin additions (4b, 4e, 4f): accept all three.** 4e matches how Reveal already works (it closes the season first and saves the recap later, and pressing it again finishes the job), so the code change is mostly the button label.
+- **Joining (1c):** if iPhone test A fails, 1c ("No invite link") is where a "paste your invite link" field goes.
 
 Decided (10 Nov 2026, now also in the README):
 - **My seasons** is reached from a menu behind a profile icon (👤) on the counter (28 Nov 2026: a profile icon instead of ☰, clearer) (working choice; tab vs. menu to be iterated in Figma).
@@ -56,5 +78,5 @@ Decided (10 Nov 2026, now also in the README):
 - **Leaderboard** in the recap always shows everyone, full ranking.
 
 ## Next on the counter screen: Today (27 Nov 2026)
-**Today** (who has drunk beers today and how many each, resets at midnight Athens time) is now part of v1; see README "Today". Before picking the + button, design **where Today sits on the counter screen** without making it feel busy (where exactly is open). Then pick the button with Today in place.
+**Today** (who has drunk beers today and how many each, resets at midnight Athens time) is now part of v1; see README "Today". Before picking the + button, design **where Today sits on the counter screen** without making it feel busy. **Decided 3 Dec 2026: on the right of the number (2a)**, see "Review round 1" above. Then pick the button with Today in place.
 - **Billis's first idea (28 Nov 2026, to try in the wireframes, not decided):** Today in the **same row as the big number, on its right**, so the bottom half holds only the + button. (Seen in the plain build: Today under the + button feels like an afterthought.)

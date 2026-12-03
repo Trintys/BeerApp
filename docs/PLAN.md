@@ -14,23 +14,27 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - Packages updated before the deploy (minor/patch only: firebase 13.4, firebase-tools 15.38, vite 8.4, vitest 5.1.2, oxlint 1.96, …). Checked: 24 unit tests, 46 rule tests, lint, build.
 - Seasons in the console: `phone-tests` (the one big test season, 7 Nov 2026 until 00:00 1 Jan 2027 Athens) and `2027` (starts exactly when the test season ends).
 - Still by hand in the console: `people/billis` → `reserved: true` (section 8, "To go live" step 5), if not done yet.
-- Today's spot on the counter is still the plain placeholder list under the button; its real place comes with the Figma review.
+- Today's spot on the counter is still the plain placeholder list under the button. **Decided 3 Dec: it goes on the right of the number**; the code follows once the counter wireframes are settled.
+- The live app still shows the "recap coming soon" note on the counter after midnight. **Changed 3 Dec:** that moves to the ended season's own screen (README "End of year"), to build with My seasons.
 
 **Tests on real phones** (section 2):
 - ✅ Test D (offline) on Android, ✅ installs on Android and opens full screen (session 2).
 - ⬜ **iPhone tests A and D: Triantafyllos**, with his agent, following [`PHONE-TESTS.md`](PHONE-TESTS.md). Results go in section 2.
 - ⬜ Tests B (push) and C (Google sign-in on iPhone) once those are deployed.
+- ⬜ **Test F (new, 3 Dec): the "cling" sound on every phone.** Needs a sound in the app first.
 
-**Design** (Figma):
-- ⬜ **Review the "Wireframes – v1 (layout only)" page** (every screen, admin in its own section). Open questions are in [`DESIGN-NOTES.md`](DESIGN-NOTES.md#wireframes-v1-figma-page-wireframes--v1-layout-only-28-nov-2026), first of all **where Today goes (2a, 2b or 2c)**.
+**Design** (Figma, page "Wireframes – v1 (layout only)"):
+- ✅ **Counter screens reviewed by Billis (3 Dec 2026).** Today next to the number, responsive number, no "beers. all of us." (on trial), live countdown on the last day, and a season is live (+) or ended (recap where the + was). All of it is in [`DESIGN-NOTES.md`](DESIGN-NOTES.md) under "Review round 1"; drawn in the new section **"2 · Counter, review round 2"** (R1 to R9).
+- ⬜ **Billis looks at round 2**: is the responsive number right, does all 6 names next to it (R4) feel cluttered, is the recap entry big (R8b) or calm (R8a), and how do people notice a ready recap (R9 idea: a dot on 👤)?
+- ⬜ Then review Joining, Recap and Admin (they wait for the counter). Claude's suggestions for them are already listed in DESIGN-NOTES, marked "not reviewed yet".
 - ⬜ Then pick the + button (v12 ink shapes) with Today in place.
 - Rule: new screens get a wireframe round before code (section 6).
 
 **Next, in order:**
-1. Review the wireframes and settle the open questions (both).
+1. Settle the counter wireframes (round 2), then review Joining, Recap and Admin.
 2. iPhone tests A and D (Triantafyllos).
-3. Tests B and C (C = Google sign-in in an installed iPhone app).
-4. Adjust admin mode's code to the agreed wireframes; then build Recap and My seasons from their wireframes; push notifications (FCM).
+3. Tests B and C (C = Google sign-in in an installed iPhone app); test F (sound) once a "cling" is in the app.
+4. Apply the counter layout in code; adjust admin mode's code to the agreed wireframes; then build Recap and My seasons (including the ended-season screen) from their wireframes; push notifications (FCM).
 5. `create-season` and `wipe` scripts; install on all 6 phones (by 20 Dec).
 
 **Low priority, noted (3 Dec 2026):** after a deploy, the first open still shows the old version; the new one appears only after closing the app fully and reopening it (the service worker updates in the background, but the open page keeps the old code). Idea: reload automatically when a new version has taken over, only right at startup so it never reloads mid-tap. Changes how the app updates, so agree it before building.
@@ -64,6 +68,7 @@ Each of these could change the design, so test them before building on top of th
 | C | **Google sign-in in the installed iPhone app** | Popup and redirect sign-in are known to be unreliable in home-screen apps. | Try setting `authDomain` to our `*.web.app` address, then discuss other ways to identify the admin |
 | D | **Offline survival on iPhone and Android** | Taps must survive closing the app and restarting the phone with no signal. | Discuss a separate queue of our own in IndexedDB |
 | E | **Security rules in the emulator** | The tap and counter rules in section 3 rely on two writes checking each other. | Rethink how the total is stored |
+| F | **"Cling" sound on every tap, on every phone** (added 3 Dec 2026) | iPhone mutes web sound with the silent switch unless the audio session is set to playback, and there's a reported iOS 26 bug where Web Audio in home-screen apps only works the first time the app runs. | Keep the sound where it works and rely on the visual pop (sound is optional, README "Phone limitations") |
 
 **Results so far**
 - **E: passed (7 Nov).** All 27 rule tests pass in the emulator, so the tap and the +1 checking each other works. Also tried end to end on the emulator: two browsers see each other's taps live, a wrong invite code is refused, and taps made offline show at once and sync on reconnect (desktop Chrome; real phones are test D).
@@ -102,6 +107,7 @@ Keep adding to this list as new cases come up; tick them off in a test session.
 - **B:** push notification on an iPhone in the EU (installed app).
 - **C:** Google sign-in in the installed iPhone app (needs admin mode).
 - **D:** tap offline (airplane mode), close the app, reopen with signal, also after a phone restart. ✅ Android (session 2); iPhone still open.
+- **F:** the "cling" plays on every tap on all 6 phones (iPhone with the silent switch on and off, installed app, after closing and reopening the app). Needs the sound built first.
 - Install on Android and check it opens fullscreen and works the same. ✅ Installs from Chrome's "Install app" popup and works the same and opens full screen (session 2).
 - Two people tapping at the exact same moment (already fine in bursts from one phone; check across phones).
 - Wrong or missing invite code on the live app is refused.
@@ -222,7 +228,7 @@ There's no router. The screen comes from the state:
 |---|---|
 | No device document | Join |
 | No season contains the current (corrected) time | Starts in… (countdown to the next season) |
-| A season contains the current time | Counter, plus a "recap coming soon" note while the previous season isn't revealed yet |
+| A season contains the current time | Counter for that (live) season. *(Changed 3 Dec 2026: no "recap coming soon" note here any more; an ended season shows its recap state where the + was, on its own screen opened from My seasons.)* |
 | A season got revealed that this phone hasn't shown yet | Recap, once; after that it's in the Results tab |
 
 ### Reveal
@@ -345,6 +351,7 @@ These are additions, not swaps, and are now listed in the README's stack.
     4. Copy his account ID from the console (Authentication → Users) into `adminUid()` in `firestore.rules`. Because linking keeps the phone's login, it should be the phone's current ID (`2SyegCww…`, the one on his taps). Run `npm run test:rules`, then deploy the rules again. Until then, admin mode says "This Google account isn't the admin account".
     5. Mark `people/billis` as `reserved: true` in the console (the rules don't let anyone change a person afterwards), so nobody can join as Billis.
 - **3 Dec 2026, deployed Today, corrected time and admin mode:** packages updated (minor/patch only), all checks passed (24 unit tests, 46 rule tests, lint, build), rules then app deployed. Billis signed in with Google on his phone; his account ID (`2SyegCww…`, the phone's existing one, as expected) is now in `adminUid()` and the rules were deployed again. This PC now has Java 21 (Temurin) for the rule tests. Step 5 above (`reserved: true`) is left for Billis to do by hand in the console.
+- **3 Dec 2026, wireframe review (counter screens) by Billis:** Today next to the number (2a); the number is responsive (size follows the digit count inside a max width and height); "beers. all of us." left out on trial; live countdown (hh:mm:ss) on the last day; a season is live (+) or ended (recap where the + was, reached from My seasons), replacing the "recap coming soon" note on the live counter; stats use calendar days ending at 00:00 (the suggested 06:00 night cutoff is rejected); a "cling" sound on every tap, with a new test F. Drawn in Figma as "2 · Counter, review round 2" (R1 to R9); details in [`DESIGN-NOTES.md`](DESIGN-NOTES.md), decisions in the README. Joining, Recap and Admin are not reviewed yet.
 
 ---
 

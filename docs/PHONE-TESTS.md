@@ -89,6 +89,18 @@ If anything gets lost (fewer than 7 taps arrive), note at which step the total d
 
 ---
 
+## Test F: the "cling" sound on every tap (all phones, when built)
+
+**Not runnable yet:** the app has no sound yet. **Why:** Billis wants a "cling" (glass clink) on every tap. iPhone can mute web sound (silent switch), and there's a reported iOS 26 bug where sound in home-screen apps only works the first time the app runs. Run it on every phone, iPhone and Android. Steps for when it's built:
+1. Installed app, volume up, silent switch **off** (iPhone). Tap + three times. Do you hear a cling each time?
+2. iPhone only: silent switch **on**. Tap + again. Sound or no sound? (Either is useful to know.)
+3. Close the app fully (swipe it away), reopen it, tap + again. Still a cling? (This checks the iOS 26 "first run only" bug.)
+4. Restart the phone, open the app, tap + once more.
+5. Tap fast, 5 times in a row. One cling per tap, without stutter or delay?
+6. Note phone model and iOS/Android version with the results. If there's no sound, the visual "+1" must still work normally.
+
+---
+
 ## Test C: Google sign-in in the installed iPhone app (when built)
 
 **Not runnable yet:** admin mode isn't built. Only needed so Billis can do admin from an iPhone; on Android and laptops it's expected to work. Steps for when it is:

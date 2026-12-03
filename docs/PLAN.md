@@ -14,14 +14,14 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - Packages updated before the deploy (minor/patch only: firebase 13.4, firebase-tools 15.38, vite 8.4, vitest 5.1.2, oxlint 1.96, …). Checked: 24 unit tests, 46 rule tests, lint, build.
 - Seasons in the console: `phone-tests` (the one big test season, 7 Nov 2026 until 00:00 1 Jan 2027 Athens) and `2027` (starts exactly when the test season ends).
 - Still by hand in the console: `people/billis` → `reserved: true` (section 8, "To go live" step 5), if not done yet.
-- **Built 3 Dec, local only, not deployed yet:** slice 1 (counter layout: Today on the right of the number with tops aligned, the number sized by its digit count, no "beers. all of us."), slice 2 (last-day countdown "05:42:17 left") and slice 5 (the "cling" on every tap, `src/cling.ts`). Checked: 25 unit tests, lint, build, and in the browser with fake data (tops aligned, 2/3/4 digits all fill the same 180px box, taps work, no errors). Not checked: how the cling sounds on real phones (that's test F). The cling follows the iPhone silent switch (Billis, 3 Dec). **Don't deploy yet:** Billis has something more to fix first (3 Dec); deploy after that.
+- **Deployed 3 Dec (night), app only:** slice 1 (counter layout: Today on the right of the number with tops aligned, the number sized by its digit count, no "beers. all of us."), slice 2 (last-day countdown "05:42:17 left") and slice 5 (the "cling" on every tap, `src/cling.ts`). Checked: 25 unit tests, lint, build, and in the browser with fake data (tops aligned, 2/3/4 digits all fill the same 180px box, taps work, no errors). Not checked: how the cling sounds on real phones (that's test F). The cling follows the iPhone silent switch (Billis, 3 Dec). Billis's pending fix (the Figma wireframe refactor) was done first. To see it on a phone, close the app fully and reopen it once.
 - The live app still shows the "recap coming soon" note on the counter after midnight. **Changed 3 Dec:** that moves to the ended season's own screen (README "End of year"), to build with My seasons.
 
 **Tests on real phones** (section 2):
 - ✅ Test D (offline) on Android, ✅ installs on Android and opens full screen (session 2).
 - ⬜ **iPhone tests A and D: Triantafyllos**, with his agent, following [`PHONE-TESTS.md`](PHONE-TESTS.md). Results go in section 2.
 - ⬜ Tests B (push) and C (Google sign-in on iPhone) once those are deployed.
-- ⬜ **Test F (new, 3 Dec): the "cling" sound on every phone.** Runnable once the 3 Dec build is deployed.
+- ⬜ **Test F (new, 3 Dec): the "cling" sound on every phone.** Runnable now (the 3 Dec build is deployed).
 
 **Design** (Figma, page "Wireframes – v1 (layout only)"):
 - ✅ **Counter screens reviewed by Billis (3 Dec 2026).** Today next to the number, responsive number, no "beers. all of us." (on trial), live countdown on the last day, and a season is live (+) or ended (recap where the + was). All of it is in [`DESIGN-NOTES.md`](DESIGN-NOTES.md) under "Review round 1"; drawn in the new section **"2 · Counter, review round 2"** (R1 to R9).
@@ -32,10 +32,10 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - ⬜ Then pick the + button (v12 ink shapes) with Today in place.
 - Rule: new screens get a wireframe round before code (section 6).
 
-**Building in small slices** (agreed 3 Dec 2026, so not too much code lands at once): ✅ 1 counter layout, ✅ 2 last-day countdown, ✅ 5 cling (built, not deployed). After the recap wireframe review: 3 My seasons + ended-season screen (and the "recap coming soon" note leaves the live counter), 4 Recap screen + the dot on 👤.
+**Building in small slices** (agreed 3 Dec 2026, so not too much code lands at once): ✅ 1 counter layout, ✅ 2 last-day countdown, ✅ 5 cling (all three deployed 3 Dec). After the recap wireframe review: 3 My seasons + ended-season screen (and the "recap coming soon" note leaves the live counter), 4 Recap screen + the dot on 👤.
 
 **Next, in order:**
-1. Billis's pending fix, then deploy the 3 Dec build and try it on phones (incl. test F, the cling). Review Recap and Admin wireframes (Joining too).
+1. ✅ 3 Dec build deployed. Try it on phones (incl. test F, the cling). Review Recap and Admin wireframes (Joining too).
 2. iPhone tests A and D (Triantafyllos).
 3. Tests B and C (C = Google sign-in in an installed iPhone app).
 4. Slices 3 and 4; adjust admin mode's code to the agreed wireframes; push notifications (FCM).
@@ -357,6 +357,7 @@ These are additions, not swaps, and are now listed in the README's stack.
 - **3 Dec 2026, deployed Today, corrected time and admin mode:** packages updated (minor/patch only), all checks passed (24 unit tests, 46 rule tests, lint, build), rules then app deployed. Billis signed in with Google on his phone; his account ID (`2SyegCww…`, the phone's existing one, as expected) is now in `adminUid()` and the rules were deployed again. This PC now has Java 21 (Temurin) for the rule tests. Step 5 above (`reserved: true`) is left for Billis to do by hand in the console.
 - **3 Dec 2026, wireframe review (counter screens) by Billis:** Today next to the number (2a); the number is responsive (size follows the digit count inside a max width and height); "beers. all of us." left out on trial; live countdown (hh:mm:ss) on the last day; a season is live (+) or ended (recap where the + was, reached from My seasons), replacing the "recap coming soon" note on the live counter; stats use calendar days ending at 00:00 (the suggested 06:00 night cutoff is rejected); a "cling" sound on every tap, with a new test F. Drawn in Figma as "2 · Counter, review round 2" (R1 to R9); details in [`DESIGN-NOTES.md`](DESIGN-NOTES.md), decisions in the README. Joining, Recap and Admin are not reviewed yet.
 - **3 Dec 2026, later:** rounds 2 and 3 of the counter review (grid alignment, R8a with the button at the bottom, dot on 👤, no back link: My seasons just swaps the season shown). Figma: the reviewed screens are now section "2 · Counter & Today"; replaced and rejected frames moved to a new "Archive" section. **Built slices 1, 2 and 5** (counter layout, last-day countdown, cling), not deployed; see "Where we are".
+- **3 Dec 2026, night: deployed slices 1, 2 and 5.** Billis's pending fix was the Figma wireframe refactor (components, fixed + spot), done. Checks passed (25 unit tests, lint, build); rules unchanged since the last deploy, so hosting only. Next: try it on the phones (close the app fully and reopen once to get the new version) and run test F.
 
 ---
 

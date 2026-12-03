@@ -26,6 +26,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 **Design** (Figma, page "Wireframes – v1 (layout only)"):
 - ✅ **Counter screens reviewed by Billis (3 Dec 2026).** Today next to the number, responsive number, no "beers. all of us." (on trial), live countdown on the last day, and a season is live (+) or ended (recap where the + was). All of it is in [`DESIGN-NOTES.md`](DESIGN-NOTES.md) under "Review round 1"; drawn in the new section **"2 · Counter, review round 2"** (R1 to R9).
 - ✅ **Round 2 reviewed (3 Dec):** number and Today list top-aligned as a grid, all 6 names is fine, ended season uses a normal recap button (R8a; a warm picture above it is pending), dot on 👤 for an unopened recap.
+- ✅ **Wireframe structure (3 Dec):** the + now has a fixed spot on every counter screen, and the counter screens are built from components (section "0 · Components (wireframe)"), so a change follows everywhere. 2e is up to date again. Details in DESIGN-NOTES, "Wireframe structure". Open: the app pins the + near the bottom, the wireframe in the middle of the lower area; decide with the + design.
 - ✅ **Unrecorded chat closed (3 Dec):** the "extra admin wireframes" from another chat were only offered, never drawn; skipped. Details in DESIGN-NOTES.
 - ⬜ Then review Joining, Recap and Admin (they wait for the counter). Claude's suggestions for them are already listed in DESIGN-NOTES, marked "not reviewed yet".
 - ⬜ Then pick the + button (v12 ink shapes) with Today in place.

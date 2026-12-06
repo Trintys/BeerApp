@@ -80,7 +80,7 @@ What Billis said, and why:
 ### The cling: Billis's feedback, 6 Dec 2026
 - On the 3 Dec build: "is not the one i was intending. i want the ching from cheering 2 glasses of beer together, not the nail on glass cling." Everything else "works great".
 - Why it sounds that way: `src/cling.ts` synthesizes thin, high sine partials (2.3 to 6.9 kHz) that ring up to 0.9 s, which is a wine glass or a struck glass, not two thick beer glasses meeting.
-- **Waiting for Billis's OK (suggested by Claude, 6 Dec):** replace the synthesized sound with a short real recording of two beer glasses clinking, licensed CC0 (no attribution, free to use), picked by Billis by ear from 2 or 3 candidates. Alternative: keep synthesizing but retune it (lower, thicker, shorter, two glasses at slightly different pitches). Nothing changes in code until he picks.
+- **Decided by Billis (6 Dec): a real CC0 recording.** Suggested by Claude: replace the synthesized sound with a short real recording of two beer glasses clinking, licensed CC0 (no attribution, free to use), picked by Billis by ear from 2 or 3 candidates. Rejected alternative: keep synthesizing but retune it (lower, thicker, shorter); a recording is more likely to sound like real beer glasses after the synthesized one missed. Next: Billis picks the recording by ear; source and license confirmed with him before it goes in.
 
 ### Wireframe structure: components and a fixed + (Billis, 3 Dec 2026)
 Billis noticed two things on the wireframes page:

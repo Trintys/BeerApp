@@ -22,7 +22,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - ⬜ **iPhone tests A and D: Triantafyllos**, with his agent, following [`PHONE-TESTS.md`](PHONE-TESTS.md). Results go in section 2.
 - ⬜ Tests B (push) and C (Google sign-in on iPhone) once those are deployed.
 - ⬜ **Test F (new, 3 Dec): the "cling" sound on every phone.** Runnable now (the 3 Dec build is deployed).
-- ⏳ **The cling sounds wrong (Billis, 6 Dec):** "nail on glass" instead of two beer glasses cheering. Proposal waiting for his OK: a real CC0 recording he picks by ear, or a retuned synthesized sound. See DESIGN-NOTES, "The cling".
+- ⏳ **The cling sounds wrong (Billis, 6 Dec):** "nail on glass" instead of two beer glasses cheering. Decided 6 Dec: a real CC0 recording; Billis picks it by ear from 2 or 3 candidates. See DESIGN-NOTES, "The cling".
 
 **Design** (Figma, page "Wireframes – v1 (layout only)"):
 - ✅ **Counter screens reviewed by Billis (3 Dec 2026).** Today next to the number, responsive number, no "beers. all of us." (on trial), live countdown on the last day, and a season is live (+) or ended (recap where the + was). All of it is in [`DESIGN-NOTES.md`](DESIGN-NOTES.md) under "Review round 1"; drawn in the new section **"2 · Counter, review round 2"** (R1 to R9).

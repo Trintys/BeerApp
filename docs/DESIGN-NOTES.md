@@ -77,6 +77,11 @@ What Billis said, and why:
 - **Archive:** abandoned or replaced wireframes go into an **"Archive" section at the bottom of the page**, each with why, so the active sections stay clean. Moved there: 2a, 2b, 2c, 2d, 2f, 2g and R8b. The old section 2 was replaced by the reviewed screens (R1–R9, 2e, R7, R8a), now called "2 · Counter & Today".
 - **Build in small slices** so not too much code lands at once: counter layout, last-day countdown and the cling first (built 3 Dec, see PLAN); My seasons, the ended-season screen, the Recap and the dot after the recap wireframes are reviewed.
 
+### The cling: Billis's feedback, 6 Dec 2026
+- On the 3 Dec build: "is not the one i was intending. i want the ching from cheering 2 glasses of beer together, not the nail on glass cling." Everything else "works great".
+- Why it sounds that way: `src/cling.ts` synthesizes thin, high sine partials (2.3 to 6.9 kHz) that ring up to 0.9 s, which is a wine glass or a struck glass, not two thick beer glasses meeting.
+- **Waiting for Billis's OK (suggested by Claude, 6 Dec):** replace the synthesized sound with a short real recording of two beer glasses clinking, licensed CC0 (no attribution, free to use), picked by Billis by ear from 2 or 3 candidates. Alternative: keep synthesizing but retune it (lower, thicker, shorter, two glasses at slightly different pitches). Nothing changes in code until he picks.
+
 ### Wireframe structure: components and a fixed + (Billis, 3 Dec 2026)
 Billis noticed two things on the wireframes page:
 - **The + moved with the number.** Each phone was a stack with two flexible gaps around the +, so a bigger number or a longer Today list pushed it down (y 407 to 447 across R1–R9). "It shouldn't, it doesn't make sense for it to be affected with such a gap in the middle." Now the counter has **fixed zones**: top bar, counter head (fixed 200 high: number + Today), main slot (the +, always at the same spot, y 422 of 844), bottom slot (52 high: the recap button on ended seasons). The warm picture on R8a uses the +'s spot.

@@ -6,7 +6,7 @@
 
 **Scope:** everything here is **v1**: the 2027 season, one friend group, Billis as the only admin, Athens time for everyone. Improvements and next versions get built during 2027 (README "Out of scope for v1").
 
-## Where we are (start here) · updated 3 Dec 2026
+## Where we are (start here) · updated 6 Dec 2026
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
@@ -29,14 +29,15 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - ✅ **Round 2 reviewed (3 Dec):** number and Today list top-aligned as a grid, all 6 names is fine, ended season uses a normal recap button (R8a; a warm picture above it is pending), dot on 👤 for an unopened recap.
 - ✅ **Wireframe structure (3 Dec):** the + now has a fixed spot on every counter screen, and the counter screens are built from components (section "0 · Components (wireframe)"), so a change follows everywhere. 2e is up to date again. Details in DESIGN-NOTES, "Wireframe structure". Open: the app pins the + near the bottom, the wireframe in the middle of the lower area; decide with the + design.
 - ✅ **Unrecorded chat closed (3 Dec):** the "extra admin wireframes" from another chat were only offered, never drawn; skipped. Details in DESIGN-NOTES.
-- ⬜ Then review Joining, Recap and Admin (they wait for the counter). Claude's suggestions for them are already listed in DESIGN-NOTES, marked "not reviewed yet".
+- ✅ **Recap, My seasons and Admin reviewed (6 Dec).** Recap: new order with 8 cards (total, your cards, then group cards with the leaderboard last; new "beer twin" and "around the clock" cards). My seasons approved as is. Admin approved as a direction, with 4b, 4e, 4f. Details in DESIGN-NOTES, "Review round 4"; order in README "End of year". Figma 3a to 3f still show the old cards.
+- ⬜ Review Joining (Claude's 1c suggestion is in DESIGN-NOTES).
 - ⬜ Then pick the + button (v12 ink shapes) with Today in place.
 - Rule: new screens get a wireframe round before code (section 6).
 
-**Building in small slices** (agreed 3 Dec 2026, so not too much code lands at once): ✅ 1 counter layout, ✅ 2 last-day countdown, ✅ 5 cling (all three deployed 3 Dec). After the recap wireframe review: 3 My seasons + ended-season screen (and the "recap coming soon" note leaves the live counter), 4 Recap screen + the dot on 👤.
+**Building in small slices** (agreed 3 Dec 2026, so not too much code lands at once): ✅ 1 counter layout, ✅ 2 last-day countdown, ✅ 5 cling (all three deployed 3 Dec). Unblocked by the 6 Dec review: 3 My seasons + ended-season screen (and the "recap coming soon" note leaves the live counter), 4 Recap screen + the dot on 👤.
 
 **Next, in order:**
-1. ✅ 3 Dec build deployed. Try it on phones (incl. test F, the cling). Review Recap and Admin wireframes (Joining too).
+1. ✅ 3 Dec build deployed. Try it on phones (incl. test F, the cling). ~~Review Recap and Admin wireframes~~ (done 6 Dec; Joining still open).
 2. iPhone tests A and D (Triantafyllos).
 3. Tests B and C (C = Google sign-in in an installed iPhone app).
 4. Slices 3 and 4; adjust admin mode's code to the agreed wireframes; push notifications (FCM).
@@ -359,6 +360,7 @@ These are additions, not swaps, and are now listed in the README's stack.
 - **3 Dec 2026, wireframe review (counter screens) by Billis:** Today next to the number (2a); the number is responsive (size follows the digit count inside a max width and height); "beers. all of us." left out on trial; live countdown (hh:mm:ss) on the last day; a season is live (+) or ended (recap where the + was, reached from My seasons), replacing the "recap coming soon" note on the live counter; stats use calendar days ending at 00:00 (the suggested 06:00 night cutoff is rejected); a "cling" sound on every tap, with a new test F. Drawn in Figma as "2 · Counter, review round 2" (R1 to R9); details in [`DESIGN-NOTES.md`](DESIGN-NOTES.md), decisions in the README. Joining, Recap and Admin are not reviewed yet.
 - **3 Dec 2026, later:** rounds 2 and 3 of the counter review (grid alignment, R8a with the button at the bottom, dot on 👤, no back link: My seasons just swaps the season shown). Figma: the reviewed screens are now section "2 · Counter & Today"; replaced and rejected frames moved to a new "Archive" section. **Built slices 1, 2 and 5** (counter layout, last-day countdown, cling), not deployed; see "Where we are".
 - **3 Dec 2026, night: deployed slices 1, 2 and 5.** Billis's pending fix was the Figma wireframe refactor (components, fixed + spot), done. Checks passed (25 unit tests, lint, build); rules unchanged since the last deploy, so hosting only. Next: try it on the phones (close the app fully and reopen once to get the new version) and run test F.
+- **6 Dec 2026, wireframe review (Recap, My seasons, Admin) by Billis:** recap order is total, your cards, then group cards with the leaderboard last; two new cards (beer twin, around the clock); 0/1-beer versions and screenshot-only summary accepted; My seasons approved; Admin approved as a direction with 4b, 4e, 4f. Unblocks slices 3 and 4. Details in [`DESIGN-NOTES.md`](DESIGN-NOTES.md), "Review round 4".
 
 ---
 

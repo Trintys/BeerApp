@@ -47,8 +47,8 @@ Layout only, no style: grey dashed boxes are placeholders, black boxes are butto
 Questions the wireframes raised (28 Nov 2026; answers from the 3 Dec review below):
 - ~~**Today:** 2a, 2b or 2c?~~ **2a** (3 Dec). With 2a, cap the list (e.g. 4 names + "and 2 more")? Not answered; R4 in round 2 shows all 6 to judge it.
 - ~~**Biggest night** (3b, 3e): a "night" should probably run past midnight (e.g. 18:00 to 06:00).~~ **Rejected** (3 Dec): this was an agent's suggestion in the 28 Nov wireframe round, not a decision. Days end at 00:00 like the year.
-- **Recap cards:** are these the right six, in this order? Is the summary card (3f) for sharing in the group chat? (Recap not reviewed yet.)
-- **Admin, compared with the plain build:** the wireframes add "Use another Google account" (4b), "Finish Reveal" for a half-done Reveal (4e), and step-by-step push instructions with a copy button (4f). Once agreed, the code gets adjusted to match. (Admin not reviewed yet.)
+- ~~**Recap cards:** are these the right six, in this order?~~ **Answered 6 Dec:** new order with 8 cards, see "Review round 4" below.
+- **Admin, compared with the plain build:** the wireframes add "Use another Google account" (4b), "Finish Reveal" for a half-done Reveal (4e), and step-by-step push instructions with a copy button (4f). Once agreed, the code gets adjusted to match. **Accepted 6 Dec**, see "Review round 4".
 
 ### Review round 1: Billis, 3 Dec 2026 (counter only)
 Billis reviewed the counter screens (section 2). Joining (1), Recap (3) and Admin (4) wait until the counter is settled. The result is drawn in a new section on the same Figma page, **"2 · Counter, review round 2"** (R1 to R9), next to the original section 2, which stays as it was for history.
@@ -77,6 +77,22 @@ What Billis said, and why:
 - **Archive:** abandoned or replaced wireframes go into an **"Archive" section at the bottom of the page**, each with why, so the active sections stay clean. Moved there: 2a, 2b, 2c, 2d, 2f, 2g and R8b. The old section 2 was replaced by the reviewed screens (R1–R9, 2e, R7, R8a), now called "2 · Counter & Today".
 - **Build in small slices** so not too much code lands at once: counter layout, last-day countdown and the cling first (built 3 Dec, see PLAN); My seasons, the ended-season screen, the Recap and the dot after the recap wireframes are reviewed.
 
+### Review round 4: Recap, My seasons, Admin (Billis, 6 Dec 2026)
+- **Recap order:** "the leaderboard should be last. actually all the group stats should be last, apart from the number which is known and shows up first." So: total first, then the personal cards, then the group cards with the leaderboard as the last one before the summary.
+- **More group stats:** "like spotifys twin feature from this years wrapped, we could say 'who drank similarly to you'", and "playing with the timestamps". To settle a first version now and keep improving during the year, Claude proposed and Billis approved ("yes it works"):
+  1. Together (season total)
+  2. Your year (your count, no rank, so the leaderboard stays a surprise)
+  3. Your stats (biggest night, most active hour, longest streak, first beer of the year)
+  4. **Your beer twin (new):** the person you shared the most drinking days with ("You and Nikos drank on the same 47 days"). Chosen over a hidden similarity score because it's easy to explain and to check.
+  5. The group's biggest night (date, total, who was there)
+  6. **Around the clock (new):** who opened the year (first beer after 00:00 on 1/1), the latest beer of any night (e.g. 04:12), the busiest month, the group's favourite hour
+  7. Leaderboard (everyone, full ranking)
+  8. Summary (screenshot card)
+  - 0 beers: skip the cards that need beers. 1 beer: simpler wording. Days are calendar days ending at 00:00 Athens (README).
+  - Figma's 3a to 3f still show the old six cards in the old order; to be redrawn.
+- **My seasons:** "simple, nothing crazy there, its ok". Approved as is (3g, 3h).
+- **Admin:** "a bit too detaily, i have to see them in action to understand how they feel and look, but its low risk as these are to assist me... better to cover all use cases with a simple approach for now than forgetting at all smth. and we can make them better later." Approved as a direction, including 4b, 4e and 4f (he had seemed to accept those on 3 Dec too, in a chat that didn't write them down). Refine after using it.
+
 ### The cling: Billis's feedback, 6 Dec 2026
 - On the 3 Dec build: "is not the one i was intending. i want the ching from cheering 2 glasses of beer together, not the nail on glass cling." Everything else "works great".
 - Why it sounds that way: `src/cling.ts` synthesizes thin, high sine partials (2.3 to 6.9 kHz) that ring up to 0.9 s, which is a wine glass or a struck glass, not two thick beer glasses meeting.
@@ -91,12 +107,12 @@ Billis noticed two things on the wireframes page:
 
 Unrecorded chat, closed: another Claude Code chat on 3 Dec 2026 offered **extra admin wireframes** and discussed the 06:00 question without writing anything down. The 06:00 answer is recorded above (days end at 00:00). No extra admin frames were ever drawn (Figma still has only 4a–4f), and Billis isn't sure what was meant, so it's **skipped**. If extra admin screens come up again, they start as a new idea. This is why the "write every decision down right away" rule exists (CLAUDE.md, README).
 
-Claude's other suggestions from the same conversation, **not reviewed yet** (they wait for the recap and admin review):
-- **Recap order:** make the leaderboard the climax (together → biggest night → your year → your stats → leaderboard → summary) and drop "#2 of 6" from "your year", so it doesn't give the ranking away. Today's order is leaderboard 3rd, then "your year" repeats the rank.
-- **Recap cards need a version for 0 or 1 beers** (someone joined but never tapped, or tapped once). The test recap is meant to include such extremes.
-- **Summary card (3f): screenshot only in v1**, no share button. Sharing an image from a web app works differently on each phone.
-- **Admin additions (4b, 4e, 4f): accept all three.** 4e matches how Reveal already works (it closes the season first and saves the recap later, and pressing it again finishes the job), so the code change is mostly the button label.
-- **Joining (1c):** if iPhone test A fails, 1c ("No invite link") is where a "paste your invite link" field goes.
+Claude's other suggestions from the same conversation (recap and admin ones settled on 6 Dec, see "Review round 4"; Joining still not reviewed):
+- ~~**Recap order:**~~ *(replaced by round 4)* make the leaderboard the climax (together → biggest night → your year → your stats → leaderboard → summary) and drop "#2 of 6" from "your year", so it doesn't give the ranking away. Today's order is leaderboard 3rd, then "your year" repeats the rank.
+- **Recap cards need a version for 0 or 1 beers** *(accepted 6 Dec)* (someone joined but never tapped, or tapped once). The test recap is meant to include such extremes.
+- **Summary card (3f): screenshot only in v1** *(accepted 6 Dec)*, no share button. Sharing an image from a web app works differently on each phone.
+- **Admin additions (4b, 4e, 4f): accept all three.** *(accepted 6 Dec)* 4e matches how Reveal already works (it closes the season first and saves the recap later, and pressing it again finishes the job), so the code change is mostly the button label.
+- **Joining (1c)** *(not reviewed yet)*: if iPhone test A fails, 1c ("No invite link") is where a "paste your invite link" field goes.
 
 Decided (10 Nov 2026, now also in the README):
 - **My seasons** is reached from a menu behind a profile icon (👤) on the counter (28 Nov 2026: a profile icon instead of ☰, clearer) (working choice; tab vs. menu to be iterated in Figma).

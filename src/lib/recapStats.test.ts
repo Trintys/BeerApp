@@ -30,10 +30,10 @@ const year = snapshot([
   ['billis', at(2, 22)],
   ['billis', at(2, 22, 30)],
   ['maria', at(2, 23)],
-  ['nikos', at(3, 4, 12)], // latest of any night (04:12)
+  ['nikos', at(3, 4, 12)], // early, not late: days run 00:00 to 23:59
   ['billis', at(3, 20)],
   ['nikos', at(3, 21)],
-  ['billis', at(5, 23, 50)],
+  ['billis', at(5, 23, 50)], // the latest clock time of any day
 ])
 
 describe('personal stats', () => {
@@ -110,7 +110,7 @@ describe('group stats', () => {
 
   test('around the clock', () => {
     expect(group.openedYear).toEqual({ personId: 'nikos', at: at(1, 0, 1) })
-    expect(group.latestBeer).toEqual({ personId: 'nikos', at: at(3, 4, 12) })
+    expect(group.latestBeer).toEqual({ personId: 'billis', at: at(5, 23, 50) })
     expect(group.busiestMonth).toEqual({ year: 2027, month: 3, count: 11 })
     expect(group.groupHour).toBe(22)
   })

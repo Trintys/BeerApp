@@ -199,7 +199,7 @@ function buildCards({ me, group, year, name }: CardInput): { key: string; body: 
         title="Around the clock"
         items={[
           ['Opened the year', `${name(openedYear.personId)} · ${formatDay(openedYear.at, false)}, ${formatTime(openedYear.at)}`],
-          ['Latest beer of any night', `${name(latestBeer.personId)} · ${formatTime(latestBeer.at)}`],
+          ['Latest beer of any day', `${name(latestBeer.personId)} · ${formatTime(latestBeer.at)}`],
           ['Busiest month', `${monthName(busiestMonth.month)} · ${formatNumber(busiestMonth.count)} ${beers(busiestMonth.count)}`],
           ["The group's hour", hourRange(group.groupHour)],
         ]}

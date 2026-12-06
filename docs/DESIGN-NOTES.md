@@ -95,7 +95,7 @@ What Billis said, and why:
 
 ### Building the recap and My seasons (6 Dec 2026)
 - **My seasons follows the README, not 3g's older note.** 3g's note said "one row per revealed season; tapping opens that recap from card 1; the current year isn't listed". The 3 Dec decision (README "End of year") says picking a season swaps what the app shows, and the live season is listed too. Billis confirmed on 6 Dec that the 3 Dec decision stands, and 3g was redrawn to match.
-- **Latest beer of any night** *(Claude's choice, not reviewed yet)*: to say which beer was "latest" (the wireframe example is 04:12), clock times from 00:00 to 05:59 count as later than 23:59. This only orders that one stat; days and nights in every other stat still end at 00:00 (README). Easy to change if it reads wrong in the test recap.
+- ~~**Latest beer of any night:** clock times from 00:00 to 05:59 count as later than 23:59.~~ **Rejected by Billis (6 Dec):** "there are no 'nights'. never were. a day is starting from 00:00 and ends at 23:59 as all days do… just normal dated counting." It was Claude's choice and brought back the rejected 06:00 idea in another form. Now the card says **"Latest beer of any day"**: the beer with the latest plain clock time, so 23:50 beats 04:12. Rule for every stat: days are calendar days, 00:00 to 23:59, nothing shifted.
 - **Small wording choices** *(not reviewed yet)*: 0 beers says "You drank 0 · No beers from you in 2026. Next year, maybe."; 1 beer replaces the stats card with "Your one beer of 2026 · Sat 14 Mar · at 21:00"; a tied beer twin says "Your beer twins · Nikos and Maria"; the summary leaves out "biggest night" for 1 beer. The test season's recap is titled with its year ("2026 recap").
 
 ### The cling: Billis's feedback, 6 Dec 2026

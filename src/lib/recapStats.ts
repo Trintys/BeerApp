@@ -11,13 +11,6 @@ import type { RecapSnapshot } from './recap'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/**
- * Only for "latest beer of any night": a beer at 04:12 is later in the night
- * than one at 23:50, so clock times before this hour count as the end of the
- * previous night. Days themselves still end at 00:00.
- */
-export const LATEST_BEER_CUTOFF_HOUR = 6
-
 export interface Moment {
   personId: string
   at: number
@@ -61,7 +54,7 @@ export interface GroupStats {
   }
   /** The season's first beer. */
   openedYear?: Moment
-  /** The beer latest in the night (see LATEST_BEER_CUTOFF_HOUR). */
+  /** The beer with the latest clock time of any day (a day runs 00:00 to 23:59). */
   latestBeer?: Moment
   /** `month` is 1 to 12 (Athens). */
   busiestMonth?: { year: number; month: number; count: number }
@@ -177,11 +170,9 @@ export function groupStats(snapshot: RecapSnapshot): GroupStats {
   // Taps are oldest first in the snapshot.
   stats.openedYear = { personId: taps[0].personId, at: taps[0].at }
 
-  const nightOrder = (tap: Tap) => {
-    const { hour, minute } = athensClock(tap.at)
-    return (((hour - LATEST_BEER_CUTOFF_HOUR + 24) % 24) * 60 + minute) * 60_000 + (tap.at % 60_000)
-  }
-  const latest = taps.reduce((a, b) => (nightOrder(b) > nightOrder(a) ? b : a))
+  // Plain clock time within the day: 23:50 is later than 04:12.
+  const timeOfDay = (tap: Tap) => tap.at - tap.dayStart
+  const latest = taps.reduce((a, b) => (timeOfDay(b) > timeOfDay(a) ? b : a))
   stats.latestBeer = { personId: latest.personId, at: latest.at }
 
   const byMonth = new Map<string, { year: number; month: number; count: number }>()

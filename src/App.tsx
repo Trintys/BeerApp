@@ -2,7 +2,8 @@
 // docs/PLAN.md "Screen selection".
 
 import { useState } from 'react'
-import { useClockSync, useNow, usePeople, useSeasons, useSession } from './data'
+import { useClockSync, useNow, usePeople, usePush, useSeasons, useSession } from './data'
+import { notificationsDismissed } from './lib/notificationsPrompt'
 import { hasSeenRecap, markRecapSeen } from './lib/recapSeen'
 import { findCurrentSeason, findNextSeason } from './lib/seasons'
 import { AdminScreen } from './screens/AdminScreen'
@@ -10,6 +11,7 @@ import { CounterScreen } from './screens/CounterScreen'
 import { JoinScreen } from './screens/JoinScreen'
 import { MessageScreen } from './screens/MessageScreen'
 import { MySeasonsScreen } from './screens/MySeasonsScreen'
+import { NotificationsScreen } from './screens/NotificationsScreen'
 import { RecapScreen } from './screens/RecapScreen'
 import { StartsInScreen } from './screens/StartsInScreen'
 
@@ -22,6 +24,7 @@ export function App() {
   const people = usePeople(isMember)
   const now = useNow()
   useClockSync(isMember)
+  const [push, setPush] = usePush(isMember ? session : null)
   // The push notification can link straight to a recap: /?recap=<seasonId>.
   const [overlay, setOverlay] = useState<Overlay>(overlayFromUrl)
   // An ended season picked in My seasons; undefined = the live season.
@@ -34,6 +37,12 @@ export function App() {
   if (!seasons) return <MessageScreen title="Loading…" />
 
   const close = () => setOverlay({ kind: 'none' })
+
+  // Right after joining (and once on phones that joined before this existed):
+  // ask for notifications, where this phone can get them (wireframe 1d).
+  if (push === 'ask' && !notificationsDismissed()) {
+    return <NotificationsScreen member={session} onDone={setPush} />
+  }
 
   if (overlay.kind === 'admin') {
     return <AdminScreen member={session} seasons={seasons} people={people ?? []} now={now} onBack={close} />

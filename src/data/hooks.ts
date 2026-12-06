@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { correctedNow } from '../lib/clock'
 import { athensDay } from '../lib/days'
 import { backend } from './backend'
-import type { AdminView, DayCounts, Person, Season, Session, Unsubscribe } from './types'
+import type { AdminView, DayCounts, Member, Person, PushStatus, Season, Session, Unsubscribe } from './types'
 
 /** Keeps a value in sync with a backend subscription while `enabled`. */
 function useSubscription<T>(
@@ -82,4 +82,28 @@ export function useClockSync(enabled: boolean): void {
 /** Admin mode's view (who has joined), or loading. Only Billis's Google account gets `admin`. */
 export function useAdminView(enabled: boolean): AdminView {
   return useSubscription(backend.watchAdmin, enabled) ?? { state: 'loading' }
+}
+
+/**
+ * Whether this phone gets "recap ready" notifications (null while checking).
+ * Also re-saves the push address when the app opens, in case it changed.
+ */
+export function usePush(member: Member | null): [PushStatus | null, (status: PushStatus) => void] {
+  const [status, setStatus] = useState<PushStatus | null>(null)
+  const uid = member?.uid
+  useEffect(() => {
+    if (!member) return
+    let cancelled = false
+    void backend.pushStatus().then((value) => {
+      if (cancelled) return
+      setStatus(value)
+      if (value === 'on') void backend.refreshPush(member)
+    })
+    return () => {
+      cancelled = true
+    }
+    // Once per login on this phone, not on every new session object.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid])
+  return [status, setStatus]
 }

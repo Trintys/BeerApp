@@ -37,12 +37,12 @@ import {
   type FirestoreError,
   type Unsubscribe,
 } from 'firebase/firestore'
-import { EMULATOR_PORTS, EMULATOR_PROJECT_ID, firebaseConfig } from '../config/firebase'
+import { EMULATOR_PORTS, EMULATOR_PROJECT_ID, FCM_VAPID_KEY, firebaseConfig } from '../config/firebase'
 import { offsetFromRoundTrip, saveClockOffsetMs } from '../lib/clock'
 import { athensDay } from '../lib/days'
 import { buildRecap, type RecapSnapshot } from '../lib/recap'
 import { tidyName, toPersonId } from '../lib/names'
-import type { AdminView, Backend, DayCounts, Device, Person, Season } from './types'
+import type { AdminView, Backend, DayCounts, Device, Member, Person, PushStatus, Season } from './types'
 
 /** A clock measurement slower than this is too imprecise to keep. */
 const MAX_CLOCK_ROUND_TRIP_MS = 5_000
@@ -82,6 +82,23 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       // No signal or a hiccup: keep the last saved offset and try next time.
       console.warn('[clock] could not measure the offset', error)
     }
+  }
+
+  /** This phone's push address (FCM token), or null if push can't work here. */
+  async function pushToken(): Promise<string | null> {
+    // The messaging code is only loaded on phones that use it.
+    const { getMessaging, getToken } = await import('firebase/messaging')
+    const registration = await serviceWorkerReady()
+    if (!registration) return null
+    return getToken(getMessaging(app), { vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: registration })
+  }
+
+  /** Saves the push address on this phone's device record (the rules allow only that field). */
+  async function savePushToken(member: Member, token: string): Promise<void> {
+    const saved = `${member.uid} ${token}`
+    if (localStorage.getItem(PUSH_TOKEN_KEY) === saved) return
+    await updateDoc(doc(db, 'devices', member.uid), { fcmToken: token })
+    localStorage.setItem(PUSH_TOKEN_KEY, saved)
   }
 
   // Linking this phone's login to Google doesn't change who is signed in, so
@@ -254,6 +271,36 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       return { total: data.total, people: data.people, taps: data.taps } as RecapSnapshot
     },
 
+    async pushStatus(): Promise<PushStatus> {
+      // The Emulator's demo project has no push, and without the key nothing can subscribe.
+      if (useEmulators || !FCM_VAPID_KEY || !('Notification' in window)) return 'unsupported'
+      const { isSupported } = await import('firebase/messaging')
+      if (!(await isSupported())) return 'unsupported'
+      if (Notification.permission === 'granted') return 'on'
+      if (Notification.permission === 'denied') return 'blocked'
+      return 'ask'
+    },
+
+    async enablePush(member) {
+      // Ask first, straight from the tap: iPhone refuses a prompt that comes later.
+      const permission = await Notification.requestPermission()
+      if (permission !== 'granted') return permission === 'denied' ? 'blocked' : 'ask'
+      const token = await pushToken()
+      if (!token) return 'unsupported'
+      await savePushToken(member, token)
+      return 'on'
+    },
+
+    async refreshPush(member) {
+      try {
+        if ((await this.pushStatus()) !== 'on') return
+        const token = await pushToken()
+        if (token) await savePushToken(member, token)
+      } catch (error) {
+        console.warn('[push] could not refresh the push address', error)
+      }
+    },
+
     async join(name, inviteCode) {
       const user = auth.currentUser ?? (await signInAnonymously(auth)).user
       // The first clock measurement happens while joining, which is always online.
@@ -300,6 +347,16 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
 }
 
 const LISTEN_RETRY_MS = 2000
+
+/** The last push address saved for this phone, so it's only written when it changes. */
+const PUSH_TOKEN_KEY = 'happy-new-beer:push-token'
+
+/** The app's service worker (src/sw.ts), or null if it isn't running (e.g. `npm run dev`). */
+async function serviceWorkerReady(): Promise<ServiceWorkerRegistration | null> {
+  if (!('serviceWorker' in navigator)) return null
+  const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 10_000))
+  return Promise.race([navigator.serviceWorker.ready, timeout])
+}
 
 /**
  * A Firestore listener that starts again after an error instead of stopping for

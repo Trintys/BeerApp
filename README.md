@@ -242,10 +242,10 @@ Invite codes live only in the Firebase console (`invites` collection), never in 
 - `src/data/`: the data layer. Screens only talk to `backend` and the hooks (`useSession`, `useSeasons`, `usePeople`, `useNow`). `firebaseBackend.ts` is the real one, `fakeBackend.ts` the fake one, `backend.ts` picks one.
 - `src/lib/`: plain logic with unit tests: `names.ts`, `seasons.ts` (Athens time, which season a moment belongs to, season names), `countdown.ts`, `clock.ts` (corrected time), `days.ts` (Athens days, for Today), `recap.ts` (the snapshot Reveal freezes), `recapStats.ts` (the Wrapped stats, worked out from the snapshot), `recapSeen.ts` (which recaps this phone has opened, for the dot on 👤).
 - `src/screens/`: one file per screen. `src/App.tsx` picks the screen from the state.
-- `src/sw.ts`: the service worker (offline now, push later).
+- `src/sw.ts`: the service worker: offline, and the "recap ready" push (FCM). A notification with the custom data `recap = <seasonId>` opens that recap directly.
 - `src/cling.ts`: the "cling" on every tap, the recording in `src/assets/cheers.wav` (0.45 s, CC0, see "Tapping") played through Web Audio and cached for offline. Never throws, so a phone without sound taps the same.
 - `scripts/`: local scripts. `seed-emulator.ts` for now; `create-season` and `wipe` come later.
-- `src/config/firebase.ts`: the live project's web config. Public, safe to commit.
+- `src/config/firebase.ts`: the live project's web config and the public web-push key (`FCM_VAPID_KEY`). Public, safe to commit. While the push key is empty, the app doesn't offer notifications.
 
 ### Firebase project
 - Project ID **`happynewbeeer`** (three e's; it can't be renamed). The app's address stays **`happynewbeeer.web.app`** (decided 7 Nov 2026). The invite link is `happynewbeeer.web.app/j/<code>`; the code itself is kept only in the Firebase console, never in the repo.

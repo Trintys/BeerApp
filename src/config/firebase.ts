@@ -13,6 +13,14 @@ export const firebaseConfig = {
 }
 
 /**
+ * Public key for web push (FCM), from the Firebase console: Project settings →
+ * Cloud Messaging → Web configuration → Web Push certificates → Generate key
+ * pair. Public, safe to commit (the private half stays with Google). While it's
+ * empty, the app doesn't offer notifications at all.
+ */
+export const FCM_VAPID_KEY = ''
+
+/**
  * Project ID used with the local Emulator. The "demo-" prefix means Firebase
  * treats it as offline-only, so nothing can ever reach the real project.
  */

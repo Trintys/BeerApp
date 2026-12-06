@@ -7,7 +7,7 @@ import { athensDay } from '../lib/days'
 import { buildRecap, type RecapSnapshot } from '../lib/recap'
 import { athensMidnight, calendarYearSeason, findCurrentSeason } from '../lib/seasons'
 import { tidyName, toPersonId } from '../lib/names'
-import type { AdminView, Backend, DayCounts, Person, Season, Session } from './types'
+import type { AdminView, Backend, DayCounts, Person, PushStatus, Season, Session } from './types'
 import { ADMIN_PERSON_ID } from '../lib/names'
 
 const FRIEND_TAP_INTERVAL_MS = 7_000
@@ -34,6 +34,7 @@ export function createFakeBackend(): Backend {
   }
 
   let session: Session = { state: 'guest' }
+  let fakePush: PushStatus = 'ask'
   let people: Person[] = [
     { id: 'billis', displayName: 'Billis' },
     { id: 'nikos', displayName: 'Nikos' },
@@ -143,6 +144,18 @@ export function createFakeBackend(): Backend {
       if (!recap) throw new Error(`No recap saved for ${seasonId} yet.`)
       return recap
     },
+
+    // The fake pretends notifications can be turned on, so the prompt can be tried.
+    async pushStatus() {
+      return fakePush
+    },
+
+    async enablePush() {
+      fakePush = 'on'
+      return fakePush
+    },
+
+    async refreshPush() {},
 
     async join(name) {
       const personId = toPersonId(name)

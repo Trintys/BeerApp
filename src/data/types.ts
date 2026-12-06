@@ -55,6 +55,13 @@ export type DayCounts = Record<string, number>
 export type Unsubscribe = () => void
 
 /**
+ * Push notifications on this phone ("recap ready"): `unsupported` (e.g. an
+ * iPhone browser tab instead of the installed app, or no push key set yet),
+ * `ask` (not asked yet), `on`, or `blocked` (the person said no).
+ */
+export type PushStatus = 'unsupported' | 'ask' | 'on' | 'blocked'
+
+/**
  * Everything the screens need from the backend. There's a real version
  * (Firebase, live or Emulator) and a fake in-memory one for building screens
  * without Firebase. Pick one in src/data/index.ts.
@@ -100,6 +107,19 @@ export interface Backend {
    * load, so it opens offline too.
    */
   loadRecap(seasonId: string): Promise<RecapSnapshot>
+  /** Whether this phone can get notifications and whether it already does. */
+  pushStatus(): Promise<PushStatus>
+  /**
+   * Asks for notification permission and saves this phone's push address on
+   * its device record, so the Firebase console can reach it. Must be called
+   * straight from a tap (iPhone only allows asking then). Resolves to the new status.
+   */
+  enablePush(member: Member): Promise<PushStatus>
+  /**
+   * When notifications are on, re-saves this phone's push address if it
+   * changed (they can rotate). Call when the app opens. Never throws.
+   */
+  refreshPush(member: Member): Promise<void>
   /** Joins with an invite code; resolves once this phone is a member. */
   join(name: string, inviteCode: string): Promise<void>
   /**

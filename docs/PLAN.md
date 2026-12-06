@@ -40,7 +40,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 1. ✅ 3 Dec build deployed. Try it on phones (incl. test F, the cling). ~~Review Recap and Admin wireframes~~ (done 6 Dec; Joining still open).
 2. iPhone tests A and D (Triantafyllos).
 3. Tests B and C (C = Google sign-in in an installed iPhone app).
-4. Slices 3 and 4; adjust admin mode's code to the agreed wireframes; push notifications (FCM).
+4. ~~Slices 3 and 4; adjust admin mode's code to the agreed wireframes; push notifications (FCM).~~ Built 6 Dec (section 8). Push needs the web-push key from the console before it does anything; then deploy and run test B.
 5. `create-season` and `wipe` scripts; install on all 6 phones (by 20 Dec).
 
 **Low priority, noted (3 Dec 2026):** after a deploy, the first open still shows the old version; the new one appears only after closing the app fully and reopening it (the service worker updates in the background, but the open page keeps the old code). Idea: reload automatically when a new version has taken over, only right at startup so it never reloads mid-tap. Changes how the app updates, so agree it before building.
@@ -376,6 +376,12 @@ These are additions, not swaps, and are now listed in the README's stack.
   - 4d confirm on its own view, with the three bullets; type "test season" (or the year) to enable **Reveal now**.
   - 4e a closed season (stopped halfway) shows **Finish Reveal**; no signal says "No signal. Reveal needs to be online."
   - 4f the latest revealed season shows the push steps for the Firebase console and **Copy notification text**.
+- **6 Dec 2026, push notifications (FCM) built (local commit, not deployed, needs the push key first):**
+  - **Allow notifications** screen (wireframe 1d; Joining isn't reviewed yet, so this follows the unreviewed wireframe): shown once right after joining, and once on phones that joined before it existed, only where push can work (Android, the installed app on an iPhone, desktop Chrome). "Allow notifications" asks the phone straight from the tap; "Not now" hides it for good on that phone.
+  - The phone's push address (FCM token) is saved as `fcmToken` on its device record (the rules already allowed exactly that) and re-saved when it changes, checked each time the app opens.
+  - `src/sw.ts` now includes Firebase Messaging, so notifications show while the app is closed. Tapping one opens the app; with custom data `recap = <seasonId>` it opens that recap directly.
+  - Uses `getToken` (marked deprecated in the Firebase SDK in favour of `register`/`onRegistered`, a newer ID-based flow). Chosen because the console's "Send test message" takes exactly this token, which makes test B easy to debug. Switch later if Firebase drops it.
+  - **To go live:** (1) Firebase console → Project settings → Cloud Messaging → Web configuration → Web Push certificates → **Generate key pair**; (2) paste the public key into `FCM_VAPID_KEY` in `src/config/firebase.ts`; (3) build and deploy the app (no rule changes). Then test B: on each phone open the app once, allow notifications, and send a test from Messaging.
 
 ---
 

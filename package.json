@@ -8,6 +8,7 @@
     "dev:fake": "vite --mode fake",
     "emulators": "firebase emulators:start --project demo-happy-new-beer",
     "emulators:seed": "tsx scripts/seed-emulator.ts",
+    "create-season": "tsx scripts/create-season.ts",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",

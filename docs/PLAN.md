@@ -41,7 +41,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 2. iPhone tests A and D (Triantafyllos).
 3. Tests B and C (C = Google sign-in in an installed iPhone app).
 4. ~~Slices 3 and 4; adjust admin mode's code to the agreed wireframes; push notifications (FCM).~~ Built 6 Dec (section 8). Push needs the web-push key from the console before it does anything; then deploy and run test B.
-5. `create-season` and `wipe` scripts; install on all 6 phones (by 20 Dec).
+5. ✅ `create-season` built 6 Dec (run it once with the key). `wipe` waits for the decision on what it deletes. Install on all 6 phones (by 20 Dec).
 
 **Low priority, noted (3 Dec 2026):** after a deploy, the first open still shows the old version; the new one appears only after closing the app fully and reopening it (the service worker updates in the background, but the open page keeps the old code). Idea: reload automatically when a new version has taken over, only right at startup so it never reloads mid-tap. Changes how the app updates, so agree it before building.
 
@@ -382,6 +382,7 @@ These are additions, not swaps, and are now listed in the README's stack.
   - `src/sw.ts` now includes Firebase Messaging, so notifications show while the app is closed. Tapping one opens the app; with custom data `recap = <seasonId>` it opens that recap directly.
   - Uses `getToken` (marked deprecated in the Firebase SDK in favour of `register`/`onRegistered`, a newer ID-based flow). Chosen because the console's "Send test message" takes exactly this token, which makes test B easy to debug. Switch later if Firebase drops it.
   - **To go live:** (1) Firebase console → Project settings → Cloud Messaging → Web configuration → Web Push certificates → **Generate key pair**; (2) paste the public key into `FCM_VAPID_KEY` in `src/config/firebase.ts`; (3) build and deploy the app (no rule changes). Then test B: on each phone open the app once, allow notifications, and send a test from Messaging.
+- **6 Dec 2026, `create-season` built (local commit):** `npm run create-season -- --until 2031 --key <key.json>` lists the yearly seasons it would create (from the year after the last calendar season), and `--yes` writes them. It never overwrites (it skips existing years and any year that would overlap another season, like `phone-tests`). Tried on the Emulator (dry run, create, rerun skips). Billis runs it once on his laptop with the service-account key; 2027 already exists, so the first real run creates 2028 onwards. **`wipe` is not built:** what it deletes is still an open decision (README), to settle once testing ends.
 
 ---
 

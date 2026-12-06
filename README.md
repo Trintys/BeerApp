@@ -227,6 +227,7 @@ These are things a home-screen web app can and can't do. Check here before desig
 | `npm run test:rules` | Security-rule tests. Starts the Firestore emulator by itself, runs `tests/rules`, stops it. |
 | `npm run build` | Type-checks and builds the installable app into `dist/` (talks to the **live** project). |
 | `npm run lint` | Lint. |
+| `npm run create-season -- --until 2031 --key <key.json>` | Shows which yearly seasons it would create (the years after the last one, up to 2031); add `--yes` to create them. Never changes an existing season. The key is the service-account key from the Firebase console (Project settings → Service accounts), kept on the laptop only. `--emulator` runs it against the local Emulator instead. |
 
 The emulator uses a demo project (`demo-happy-new-beer`), so local work can never touch the live data.
 
@@ -244,7 +245,7 @@ Invite codes live only in the Firebase console (`invites` collection), never in 
 - `src/screens/`: one file per screen. `src/App.tsx` picks the screen from the state.
 - `src/sw.ts`: the service worker: offline, and the "recap ready" push (FCM). A notification with the custom data `recap = <seasonId>` opens that recap directly.
 - `src/cling.ts`: the "cling" on every tap, the recording in `src/assets/cheers.wav` (0.45 s, CC0, see "Tapping") played through Web Audio and cached for offline. Never throws, so a phone without sound taps the same.
-- `scripts/`: local scripts. `seed-emulator.ts` for now; `create-season` and `wipe` come later.
+- `scripts/`: local scripts. `seed-emulator.ts`, `create-season.ts` (its plan logic is `src/lib/seasonPlan.ts`, unit tested); `wipe` waits until we decide what it deletes (see "Open decisions").
 - `src/config/firebase.ts`: the live project's web config and the public web-push key (`FCM_VAPID_KEY`). Public, safe to commit. While the push key is empty, the app doesn't offer notifications.
 
 ### Firebase project

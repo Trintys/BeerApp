@@ -28,7 +28,8 @@ export default defineConfig({
         ],
       },
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // wav: the cheers sound (src/cling.ts), so it clinks offline too.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,wav}'],
       },
     }),
   ],

@@ -59,7 +59,7 @@ Cost: €0 (Firebase Spark plan). Only a Google account is needed. The Firebase 
 - Tap **+** and the shared total goes up by one. Other people's taps show up live.
 - **Personal counts are hidden** until the end-of-year reveal, so the reveal stays a surprise. The one exception is **Today** (below).
 - **No undo.** If someone really insists on fixing a misclick, the admin removes it from the database by hand. That's a rare exception, not a feature.
-- **Sound: ideally a "cling" (a glass clink) on every tap** (Billis, 3 Dec 2026). It has to be tried on every phone (test F in `docs/PLAN.md`), because iPhone can mute it (see "Phone limitations"). The visual pop must still feel complete without it.
+- **Sound: ideally a "cling" (a glass clink) on every tap** (Billis, 3 Dec 2026). **It's the "ching" of two beer glasses in a cheers, from a real recording** (decided 6 Dec 2026, replacing the synthesized clink that sounded like "nail on glass"): the last clink of ["Glasses Clank" by HogantheLogan](https://freesound.org/s/466776/) on Freesound, **CC0** (public domain, no credit needed), picked by Billis by ear. It has to be tried on every phone (test F in `docs/PLAN.md`), because iPhone can mute it (see "Phone limitations"). The visual pop must still feel complete without it.
 - **Every tap is logged** with who tapped and **when**, because the Wrapped stats depend on it.
 
 ### Today
@@ -240,7 +240,7 @@ Invite codes live only in the Firebase console (`invites` collection), never in 
 - `src/lib/`: plain logic with unit tests: `names.ts`, `seasons.ts` (Athens time, which season a moment belongs to), `countdown.ts`, `clock.ts` (corrected time), `days.ts` (Athens days, for Today).
 - `src/screens/`: one file per screen. `src/App.tsx` picks the screen from the state.
 - `src/sw.ts`: the service worker (offline now, push later).
-- `src/cling.ts`: the "cling" on every tap, made with Web Audio (no sound file). Never throws, so a phone without sound taps the same.
+- `src/cling.ts`: the "cling" on every tap, the recording in `src/assets/cheers.wav` (0.45 s, CC0, see "Tapping") played through Web Audio and cached for offline. Never throws, so a phone without sound taps the same.
 - `scripts/`: local scripts. `seed-emulator.ts` for now; `create-season` and `wipe` come later.
 - `src/config/firebase.ts`: the live project's web config. Public, safe to commit.
 

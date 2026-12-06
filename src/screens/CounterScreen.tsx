@@ -2,8 +2,8 @@
 // + button, a small countdown. Layout from the Figma wireframes (section
 // "2 · Counter & Today", R1–R6); the + button's design is still to be picked.
 
-import { useState, type CSSProperties } from 'react'
-import { playCling } from '../cling'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { playCling, preloadCling } from '../cling'
 import { backend, useToday, type DayCounts, type Member, type Person, type Season } from '../data'
 import { ADMIN_PERSON_ID } from '../lib/names'
 import { correctedNow } from '../lib/clock'
@@ -30,6 +30,8 @@ export function CounterScreen({ member, season, seasons, people, recapComing, no
   // My seasons joins it later for everyone (README "Screens").
   const showProfileMenu = member.personId === ADMIN_PERSON_ID
   const today = useToday(season.id, now)
+  // Load the cheers sound now, so the first tap already clinks.
+  useEffect(preloadCling, [])
 
   function addBeer() {
     // A tap belongs to the season containing its tap time (README "Seasons"),

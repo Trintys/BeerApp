@@ -18,7 +18,8 @@ export const firebaseConfig = {
  * pair. Public, safe to commit (the private half stays with Google). While it's
  * empty, the app doesn't offer notifications at all.
  */
-export const FCM_VAPID_KEY = ''
+export const FCM_VAPID_KEY =
+  "BGTReNxYmqR8PPT8YMo1-k4bW5wkLEWo-ImUyqn0X1v3gY5DCuzOk--23rN7TNOgkUdSmwJhfvFkExxatCyWjZw";
 
 /**
  * Project ID used with the local Emulator. The "demo-" prefix means Firebase

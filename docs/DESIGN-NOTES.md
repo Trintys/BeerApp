@@ -84,8 +84,8 @@ What Billis said, and why:
   2. Your year (your count, no rank, so the leaderboard stays a surprise)
   3. Your stats (biggest night, most active hour, longest streak, first beer of the year)
   4. **Your beer twin (new):** the person you shared the most drinking days with ("You and Nikos drank on the same 47 days"). Chosen over a hidden similarity score because it's easy to explain and to check.
-  5. The group's biggest night (date, total, who was there)
-  6. **Around the clock (new):** who opened the year (first beer after 00:00 on 1/1), the latest beer of any night (e.g. 04:12), the busiest month, the group's favourite hour
+  5. The group's biggest day (date, total, who was there)
+  6. **Around the clock (new):** who opened the year (first beer after 00:00 on 1/1), the latest beer of any day by plain clock time (e.g. 23:52), the busiest month, the group's favourite hour
   7. Leaderboard (everyone, full ranking)
   8. Summary (screenshot card)
   - 0 beers: skip the cards that need beers. 1 beer: simpler wording. Days are calendar days ending at 00:00 Athens (README).

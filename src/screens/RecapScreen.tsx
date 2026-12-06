@@ -151,7 +151,7 @@ function buildCards({ me, group, year, name }: CardInput): { key: string; body: 
       <List
         title={`Your ${year} in numbers`}
         items={[
-          me.biggestNight && ['Biggest night', `${formatDay(me.biggestNight.startsAt)} · ${me.biggestNight.count}`],
+          me.biggestNight && ['Biggest day', `${formatDay(me.biggestNight.startsAt)} · ${me.biggestNight.count}`],
           me.favouriteHour !== undefined && ['Favourite hour', hourRange(me.favouriteHour)],
           ['Longest streak', me.longestStreak === 1 ? '1 day' : `${me.longestStreak} days in a row`],
           me.firstBeer !== undefined && ['First beer', `${formatDay(me.firstBeer, false)} · ${formatTime(me.firstBeer)}`],
@@ -174,13 +174,13 @@ function buildCards({ me, group, year, name }: CardInput): { key: string; body: 
     )
   }
 
-  // 5 · The group's biggest night
+  // 5 · The group's biggest day
   const night = group.biggestNight
   if (night) {
     add(
       'night',
       <div className="recap__content">
-        <p className="recap__lead">The group&apos;s biggest night</p>
+        <p className="recap__lead">The group&apos;s biggest day</p>
         <p className="recap__value recap__value--medium">{formatDay(night.startsAt, true, true)}</p>
         <p className="muted">
           {night.count} {beers(night.count)} · {joinNames(night.who.map((w) => name(w.personId)))}
@@ -234,7 +234,7 @@ function buildCards({ me, group, year, name }: CardInput): { key: string; body: 
         <SummaryLine label="Together" value={`${formatNumber(group.total)} ${beers(group.total)}`} />
         <SummaryLine label="You" value={`${formatNumber(me.count)} ${beers(me.count)} · #${me.rank} of ${rows.length}`} />
         {me.biggestNight && me.count > 1 && (
-          <SummaryLine label="Your biggest night" value={`${formatDay(me.biggestNight.startsAt)} · ${me.biggestNight.count}`} />
+          <SummaryLine label="Your biggest day" value={`${formatDay(me.biggestNight.startsAt)} · ${me.biggestNight.count}`} />
         )}
         {me.twin && <SummaryLine label="Your beer twin" value={joinNames(me.twin.personIds.map(name))} />}
       </div>
@@ -281,7 +281,7 @@ function SummaryLine({ label, value }: { label: string; value: string }) {
   )
 }
 
-/** Beers per hour on the group's biggest night, 00 to 23. */
+/** Beers per hour on the group's biggest day, 00 to 23. */
 function HourChart({ perHour }: { perHour: number[] }) {
   const max = Math.max(1, ...perHour)
   return (

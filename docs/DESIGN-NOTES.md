@@ -90,7 +90,7 @@ What Billis said, and why:
   8. Summary (screenshot card)
   - 0 beers: skip the cards that need beers. 1 beer: simpler wording. Days are calendar days ending at 00:00 Athens (README).
   - **Redrawn in Figma (6 Dec):** section "3 · Recap & My seasons" now holds frames 3.1 to 3.8 in this order (layout only, like the rest of the page), then 3g and 3h. The old 3a to 3f moved to the Archive section, marked "replaced 6 Dec". Billis wants Figma and the app kept aligned, so either can be used for testing.
-- **My seasons:** "simple, nothing crazy there, its ok". Approved as is (3g, 3h).
+- **My seasons:** "simple, nothing crazy there, its ok". Approved as is (3g, 3h). Then Claude spotted that 3g (drawn 28 Nov) predated the 3 Dec decision, and Billis chose to update it: 3g now lists the live season first, then the ended ones, and picking one swaps the season the app shows (not "open the recap at card 1").
 - **Admin:** "a bit too detaily, i have to see them in action to understand how they feel and look, but its low risk as these are to assist me... better to cover all use cases with a simple approach for now than forgetting at all smth. and we can make them better later." Approved as a direction, including 4b, 4e and 4f (he had seemed to accept those on 3 Dec too, in a chat that didn't write them down). Refine after using it.
 
 ### The cling: Billis's feedback, 6 Dec 2026

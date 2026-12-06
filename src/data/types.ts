@@ -1,3 +1,5 @@
+import type { RecapSnapshot } from '../lib/recap'
+
 // Shapes the screens work with. Times are milliseconds since the epoch (UTC).
 // How these are stored in Firestore: docs/PLAN.md section 3.
 
@@ -87,6 +89,12 @@ export interface Backend {
    * stopped halfway. Needs signal.
    */
   reveal(seasonId: string): Promise<void>
+  /**
+   * The frozen recap of a revealed season (src/lib/recap.ts). Members can read
+   * it once the season is revealed. Kept in the phone's cache after the first
+   * load, so it opens offline too.
+   */
+  loadRecap(seasonId: string): Promise<RecapSnapshot>
   /** Joins with an invite code; resolves once this phone is a member. */
   join(name: string, inviteCode: string): Promise<void>
   /**

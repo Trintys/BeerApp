@@ -219,7 +219,7 @@ These are things a home-screen web app can and can't do. Check here before desig
 
 | Command | What it does |
 |---|---|
-| `npm run dev:fake` | App with fake in-memory data, no Firebase at all. Friends "tap" every few seconds. Quickest way to work on screens. Open `http://localhost:5173/j/anything`. |
+| `npm run dev:fake` | App with fake in-memory data, no Firebase at all. Friends "tap" every few seconds. Quickest way to work on screens. Open `http://localhost:5173/j/anything`. It also has last year already revealed (to try the recap and the dot on 👤; join as Eleni for 0 beers, Pavlos for 1) and a season that ended, waiting for Reveal. |
 | `npm run emulators` | Starts a local Firebase (Auth + Firestore) on your laptop. UI at `http://localhost:4000`. Leave it running. |
 | `npm run emulators:seed` | With the emulators running: adds an invite code (`dev-invite`), a season running now, the 2027 season and Billis as the reserved admin. |
 | `npm run dev` | App against the local emulators. Join at `http://localhost:5173/j/dev-invite`. A phone on the same Wi-Fi can open `http://<laptop-ip>:5173/…` too. |
@@ -240,7 +240,7 @@ Invite codes live only in the Firebase console (`invites` collection), never in 
 ### Where things are
 - `firestore.rules`: all security. Every rule has a test in `tests/rules/`.
 - `src/data/`: the data layer. Screens only talk to `backend` and the hooks (`useSession`, `useSeasons`, `usePeople`, `useNow`). `firebaseBackend.ts` is the real one, `fakeBackend.ts` the fake one, `backend.ts` picks one.
-- `src/lib/`: plain logic with unit tests: `names.ts`, `seasons.ts` (Athens time, which season a moment belongs to), `countdown.ts`, `clock.ts` (corrected time), `days.ts` (Athens days, for Today).
+- `src/lib/`: plain logic with unit tests: `names.ts`, `seasons.ts` (Athens time, which season a moment belongs to, season names), `countdown.ts`, `clock.ts` (corrected time), `days.ts` (Athens days, for Today), `recap.ts` (the snapshot Reveal freezes), `recapStats.ts` (the Wrapped stats, worked out from the snapshot), `recapSeen.ts` (which recaps this phone has opened, for the dot on 👤).
 - `src/screens/`: one file per screen. `src/App.tsx` picks the screen from the state.
 - `src/sw.ts`: the service worker (offline now, push later).
 - `src/cling.ts`: the "cling" on every tap, the recording in `src/assets/cheers.wav` (0.45 s, CC0, see "Tapping") played through Web Audio and cached for offline. Never throws, so a phone without sound taps the same.

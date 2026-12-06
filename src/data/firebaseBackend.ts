@@ -39,7 +39,7 @@ import {
 import { EMULATOR_PORTS, EMULATOR_PROJECT_ID, firebaseConfig } from '../config/firebase'
 import { offsetFromRoundTrip, saveClockOffsetMs } from '../lib/clock'
 import { athensDay } from '../lib/days'
-import { buildRecap } from '../lib/recap'
+import { buildRecap, type RecapSnapshot } from '../lib/recap'
 import { tidyName, toPersonId } from '../lib/names'
 import type { AdminView, Backend, DayCounts, Device, Person, Season } from './types'
 
@@ -233,6 +233,14 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       batch.set(doc(seasonRef, 'recap', 'final'), { ...recap, revealedAt: serverTimestamp() })
       batch.update(seasonRef, { status: 'revealed' })
       await batch.commit()
+    },
+
+    async loadRecap(seasonId) {
+      // getDoc asks the server and falls back to the phone's cache offline.
+      const snapshot = await getDoc(doc(db, 'seasons', seasonId, 'recap', 'final'))
+      if (!snapshot.exists()) throw new Error(`No recap saved for ${seasonId} yet.`)
+      const data = snapshot.data()
+      return { total: data.total, people: data.people, taps: data.taps } as RecapSnapshot
     },
 
     async join(name, inviteCode) {

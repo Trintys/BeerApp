@@ -11,9 +11,12 @@ export interface SeasonWindow {
   endsAt: number
 }
 
+// Made once and reused: the recap works out the time of every tap of a year.
+let athensFormat: Intl.DateTimeFormat | undefined
+
 /** How far Athens is ahead of UTC at a given moment, in milliseconds (2 or 3 hours). */
 export function athensOffsetMs(instant: number): number {
-  const parts = new Intl.DateTimeFormat('en-US', {
+  athensFormat ??= new Intl.DateTimeFormat('en-US', {
     timeZone: SEASON_TIME_ZONE,
     hourCycle: 'h23',
     year: 'numeric',
@@ -22,7 +25,8 @@ export function athensOffsetMs(instant: number): number {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
-  }).formatToParts(instant)
+  })
+  const parts = athensFormat.formatToParts(instant)
   const get = (type: string) => Number(parts.find((part) => part.type === type)?.value)
   const asIfUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'))
   return asIfUtc - Math.floor(instant / 1000) * 1000
@@ -60,4 +64,19 @@ export function findPreviousSeason<T extends SeasonWindow>(seasons: readonly T[]
   return seasons
     .filter((season) => season.endsAt <= now)
     .reduce<T | undefined>((latest, season) => (!latest || season.endsAt > latest.endsAt ? season : latest), undefined)
+}
+
+/** The calendar year (Athens) a season starts in, e.g. 2026 for the test season. */
+export function seasonYear(season: SeasonWindow): number {
+  return new Date(season.startsAt + athensOffsetMs(season.startsAt)).getUTCFullYear()
+}
+
+/** A calendar-year season's ID is its year ("2027"); anything else is a test season ("phone-tests"). */
+export function isTestSeason(season: { id: string }): boolean {
+  return !/^\d{4}$/.test(season.id)
+}
+
+/** How a season is named on screen: "2027", or "2026 · test season". */
+export function seasonName(season: SeasonWindow & { id: string }): string {
+  return isTestSeason(season) ? `${seasonYear(season)} · test season` : season.id
 }

@@ -3,12 +3,17 @@
 
 import { useState } from 'react'
 import { useClockSync, useNow, usePeople, useSeasons, useSession } from './data'
-import { findCurrentSeason, findNextSeason, findPreviousSeason } from './lib/seasons'
+import { hasSeenRecap, markRecapSeen } from './lib/recapSeen'
+import { findCurrentSeason, findNextSeason } from './lib/seasons'
 import { AdminScreen } from './screens/AdminScreen'
 import { CounterScreen } from './screens/CounterScreen'
 import { JoinScreen } from './screens/JoinScreen'
 import { MessageScreen } from './screens/MessageScreen'
+import { MySeasonsScreen } from './screens/MySeasonsScreen'
+import { RecapScreen } from './screens/RecapScreen'
 import { StartsInScreen } from './screens/StartsInScreen'
+
+type Overlay = { kind: 'none' } | { kind: 'seasons' } | { kind: 'admin' } | { kind: 'recap'; seasonId: string }
 
 export function App() {
   const session = useSession()
@@ -17,32 +22,69 @@ export function App() {
   const people = usePeople(isMember)
   const now = useNow()
   useClockSync(isMember)
-  const [showAdmin, setShowAdmin] = useState(false)
+  // The push notification can link straight to a recap: /?recap=<seasonId>.
+  const [overlay, setOverlay] = useState<Overlay>(overlayFromUrl)
+  // An ended season picked in My seasons; undefined = the live season.
+  const [pickedSeasonId, setPickedSeasonId] = useState<string>()
+  // Bumped when a recap gets opened, so the dot on 👤 updates.
+  const [, setSeenCount] = useState(0)
 
   if (session.state === 'loading') return <MessageScreen title="Loading…" />
   if (session.state === 'guest') return <JoinScreen inviteCode={inviteCodeFromUrl()} />
   if (!seasons) return <MessageScreen title="Loading…" />
 
-  if (showAdmin) {
-    return (
-      <AdminScreen member={session} seasons={seasons} people={people ?? []} now={now} onBack={() => setShowAdmin(false)} />
-    )
+  const close = () => setOverlay({ kind: 'none' })
+
+  if (overlay.kind === 'admin') {
+    return <AdminScreen member={session} seasons={seasons} people={people ?? []} now={now} onBack={close} />
+  }
+
+  if (overlay.kind === 'recap') {
+    const season = seasons.find((s) => s.id === overlay.seasonId)
+    // Only a revealed season has a recap; anything else (an old link) goes back.
+    if (season?.status === 'revealed') {
+      const onOpened = () => {
+        markRecapSeen(season.id)
+        setSeenCount((n) => n + 1)
+      }
+      return <RecapScreen season={season} member={session} onOpened={onOpened} onClose={close} />
+    }
   }
 
   const current = findCurrentSeason(seasons, now)
-  if (!current) return <StartsInScreen nextSeason={findNextSeason(seasons, now)} now={now} />
+  // A picked season that is running again (or never ended) is just the live one.
+  const picked = seasons.find((s) => s.id === pickedSeasonId && s.endsAt <= now)
+  const shown = picked ?? current
 
-  const previous = findPreviousSeason(seasons, now)
-  const recapComing = previous && previous.status !== 'revealed' ? previous : undefined
+  if (overlay.kind === 'seasons') {
+    return (
+      <MySeasonsScreen
+        seasons={seasons}
+        shownSeasonId={shown?.id}
+        now={now}
+        onPick={(season) => {
+          setPickedSeasonId(season.endsAt <= now ? season.id : undefined)
+          close()
+        }}
+        onBack={close}
+      />
+    )
+  }
+
+  if (!shown) return <StartsInScreen nextSeason={findNextSeason(seasons, now)} now={now} />
+
   return (
     <CounterScreen
       member={session}
-      season={current}
+      season={shown}
+      live={shown === current}
       seasons={seasons}
       people={people ?? []}
-      recapComing={recapComing}
       now={now}
-      onOpenAdmin={() => setShowAdmin(true)}
+      unseenRecap={seasons.some((s) => s.status === 'revealed' && !hasSeenRecap(s.id))}
+      onOpenSeasons={() => setOverlay({ kind: 'seasons' })}
+      onOpenAdmin={() => setOverlay({ kind: 'admin' })}
+      onOpenRecap={(seasonId) => setOverlay({ kind: 'recap', seasonId })}
     />
   )
 }
@@ -52,3 +94,14 @@ function inviteCodeFromUrl(): string | null {
   const shortLink = location.pathname.match(/^\/j\/([A-Za-z0-9-]+)\/?$/)
   return shortLink?.[1] ?? new URLSearchParams(location.search).get('code')
 }
+
+/**
+ * `/?recap=<seasonId>` (a link in the "recap ready" notification) opens that
+ * recap. Read once when the app starts, then removed from the address.
+ */
+const overlayFromUrl: Overlay = (() => {
+  const seasonId = new URLSearchParams(location.search).get('recap')
+  if (!seasonId) return { kind: 'none' }
+  history.replaceState(null, '', location.pathname)
+  return { kind: 'recap', seasonId }
+})()

@@ -93,6 +93,11 @@ What Billis said, and why:
 - **My seasons:** "simple, nothing crazy there, its ok". Approved as is (3g, 3h). Then Claude spotted that 3g (drawn 28 Nov) predated the 3 Dec decision, and Billis chose to update it: 3g now lists the live season first, then the ended ones, and picking one swaps the season the app shows (not "open the recap at card 1").
 - **Admin:** "a bit too detaily, i have to see them in action to understand how they feel and look, but its low risk as these are to assist me... better to cover all use cases with a simple approach for now than forgetting at all smth. and we can make them better later." Approved as a direction, including 4b, 4e and 4f (he had seemed to accept those on 3 Dec too, in a chat that didn't write them down). Refine after using it.
 
+### Building the recap and My seasons (6 Dec 2026)
+- **My seasons follows the README, not 3g's older note.** 3g's note said "one row per revealed season; tapping opens that recap from card 1; the current year isn't listed". The 3 Dec decision (README "End of year") says picking a season swaps what the app shows, and the live season is listed too. Billis confirmed on 6 Dec that the 3 Dec decision stands, and 3g is being redrawn to match.
+- **Latest beer of any night** *(Claude's choice, not reviewed yet)*: to say which beer was "latest" (the wireframe example is 04:12), clock times from 00:00 to 05:59 count as later than 23:59. This only orders that one stat; days and nights in every other stat still end at 00:00 (README). Easy to change if it reads wrong in the test recap.
+- **Small wording choices** *(not reviewed yet)*: 0 beers says "You drank 0 · No beers from you in 2026. Next year, maybe."; 1 beer replaces the stats card with "Your one beer of 2026 · Sat 14 Mar · at 21:00"; a tied beer twin says "Your beer twins · Nikos and Maria"; the summary leaves out "biggest night" for 1 beer. The test season's recap is titled with its year ("2026 recap").
+
 ### The cling: Billis's feedback, 6 Dec 2026
 - On the 3 Dec build: "is not the one i was intending. i want the ching from cheering 2 glasses of beer together, not the nail on glass cling." Everything else "works great".
 - Why it sounds that way: `src/cling.ts` synthesizes thin, high sine partials (2.3 to 6.9 kHz) that ring up to 0.9 s, which is a wine glass or a struck glass, not two thick beer glasses meeting.

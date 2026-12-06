@@ -4,6 +4,7 @@
 // total moves.
 
 import { athensDay } from '../lib/days'
+import { buildRecap, type RecapSnapshot } from '../lib/recap'
 import { athensMidnight, calendarYearSeason, findCurrentSeason } from '../lib/seasons'
 import { tidyName, toPersonId } from '../lib/names'
 import type { AdminView, Backend, DayCounts, Person, Season, Session } from './types'
@@ -33,12 +34,21 @@ export function createFakeBackend(): Backend {
   }
 
   let session: Session = { state: 'guest' }
-  let seasons: Season[] = [endedSeason, runningSeason, { ...nextYear, status: 'open', total: 0 }]
   let people: Person[] = [
     { id: 'billis', displayName: 'Billis' },
     { id: 'nikos', displayName: 'Nikos' },
     { id: 'maria', displayName: 'Maria' },
+    { id: 'kostas', displayName: 'Kostas' },
+    { id: 'eleni', displayName: 'Eleni' },
+    { id: 'pavlos', displayName: 'Pavlos' },
   ]
+  // A whole year that's already revealed, so the recap and the dot on 👤 can be
+  // tried straight away. Eleni never tapped and Pavlos tapped once (the 0 and
+  // 1 beer versions of the recap).
+  const lastYear = calendarYearSeason(today.getFullYear() - 1)
+  const recaps = new Map<string, RecapSnapshot>([[lastYear.id, fakeRecap(lastYear, people)]])
+  const revealedSeason: Season = { ...lastYear, status: 'revealed', total: recaps.get(lastYear.id)!.total }
+  let seasons: Season[] = [revealedSeason, endedSeason, runningSeason, { ...nextYear, status: 'open', total: 0 }]
 
   // Today's counts per "seasonId/dayId".
   const days = new Map<string, DayCounts>([
@@ -115,8 +125,18 @@ export function createFakeBackend(): Backend {
     },
 
     async reveal(seasonId) {
-      seasons = seasons.map((season) => (season.id === seasonId ? { ...season, status: 'revealed' } : season))
+      const season = seasons.find((s) => s.id === seasonId)
+      if (season) recaps.set(seasonId, fakeRecap(season, people))
+      seasons = seasons.map((s) =>
+        s.id === seasonId ? { ...s, status: 'revealed', total: recaps.get(seasonId)!.total } : s,
+      )
       emit()
+    },
+
+    async loadRecap(seasonId) {
+      const recap = recaps.get(seasonId)
+      if (!recap) throw new Error(`No recap saved for ${seasonId} yet.`)
+      return recap
     },
 
     async join(name) {
@@ -132,4 +152,39 @@ export function createFakeBackend(): Backend {
       addOne(seasonId, member.personId, tappedAt)
     },
   }
+}
+
+/**
+ * A made-up recap: beers on random nights across the season, mostly in the
+ * evening, with one huge night and a few small-hours beers.
+ */
+function fakeRecap(season: { startsAt: number; endsAt: number }, people: Person[]): RecapSnapshot {
+  let seed = 42
+  const random = () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
+  const HOUR = 60 * 60 * 1000
+  const drinkers = people.filter((person) => person.id !== 'eleni' && person.id !== 'pavlos')
+  const days = Math.floor((season.endsAt - season.startsAt) / DAY_MS)
+  const taps: { personId: string; tappedAt: number }[] = []
+  for (let day = 0; day < days; day++) {
+    if (random() > 0.35) continue
+    const big = day === Math.floor(days / 2)
+    for (const person of drinkers) {
+      if (!big && random() > 0.6) continue
+      const beers = big ? 6 + Math.floor(random() * 8) : 1 + Math.floor(random() * 4)
+      for (let i = 0; i < beers; i++) {
+        // 19:00 to 05:00, as minutes from 19:00.
+        const offset = (19 + random() * 10) * HOUR
+        taps.push({ personId: person.id, tappedAt: Math.min(season.endsAt - 1, season.startsAt + day * DAY_MS + offset) })
+      }
+    }
+  }
+  const pavlos = people.find((person) => person.id === 'pavlos')
+  if (pavlos) taps.push({ personId: pavlos.id, tappedAt: season.startsAt + 40 * DAY_MS + 21 * HOUR })
+  return buildRecap(
+    taps.filter((tap) => tap.tappedAt < season.endsAt),
+    people,
+  )
 }

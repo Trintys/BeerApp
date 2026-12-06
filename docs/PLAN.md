@@ -34,7 +34,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - ⬜ Then pick the + button (v12 ink shapes) with Today in place.
 - Rule: new screens get a wireframe round before code (section 6).
 
-**Building in small slices** (agreed 3 Dec 2026, so not too much code lands at once): ✅ 1 counter layout, ✅ 2 last-day countdown, ✅ 5 cling (all three deployed 3 Dec). Unblocked by the 6 Dec review: 3 My seasons + ended-season screen (and the "recap coming soon" note leaves the live counter), 4 Recap screen + the dot on 👤.
+**Building in small slices** (agreed 3 Dec 2026, so not too much code lands at once): ✅ 1 counter layout, ✅ 2 last-day countdown, ✅ 5 cling (all three deployed 3 Dec). ✅ **3 My seasons + ended-season screen** and ✅ **4 Recap screen + the dot on 👤** (built 6 Dec, not deployed; see section 8).
 
 **Next, in order:**
 1. ✅ 3 Dec build deployed. Try it on phones (incl. test F, the cling). ~~Review Recap and Admin wireframes~~ (done 6 Dec; Joining still open).
@@ -235,7 +235,8 @@ There's no router. The screen comes from the state:
 | No device document | Join |
 | No season contains the current (corrected) time | Starts in… (countdown to the next season) |
 | A season contains the current time | Counter for that (live) season. *(Changed 3 Dec 2026: no "recap coming soon" note here any more; an ended season shows its recap state where the + was, on its own screen opened from My seasons.)* |
-| A season got revealed that this phone hasn't shown yet | Recap, once; after that it's in the Results tab |
+| A season got revealed that this phone hasn't shown yet | *(Changed 3 Dec 2026, built 6 Dec.)* The live counter as usual, with a **dot on 👤**. The recap opens from the ended season's button (My seasons) or from the notification's link (`/?recap=<seasonId>`); opening it clears the dot. |
+| An ended season picked in My seasons | The same counter layout for that season: final total, no Today, "2026 · ended", and "recap coming soon" or the recap button where the + was (R7, R8a) |
 
 ### Reveal
 
@@ -361,6 +362,14 @@ These are additions, not swaps, and are now listed in the README's stack.
 - **3 Dec 2026, later:** rounds 2 and 3 of the counter review (grid alignment, R8a with the button at the bottom, dot on 👤, no back link: My seasons just swaps the season shown). Figma: the reviewed screens are now section "2 · Counter & Today"; replaced and rejected frames moved to a new "Archive" section. **Built slices 1, 2 and 5** (counter layout, last-day countdown, cling), not deployed; see "Where we are".
 - **3 Dec 2026, night: deployed slices 1, 2 and 5.** Billis's pending fix was the Figma wireframe refactor (components, fixed + spot), done. Checks passed (25 unit tests, lint, build); rules unchanged since the last deploy, so hosting only. Next: try it on the phones (close the app fully and reopen once to get the new version) and run test F.
 - **6 Dec 2026, wireframe review (Recap, My seasons, Admin) by Billis:** recap order is total, your cards, then group cards with the leaderboard last; two new cards (beer twin, around the clock); 0/1-beer versions and screenshot-only summary accepted; My seasons approved; Admin approved as a direction with 4b, 4e, 4f. Unblocks slices 3 and 4. Details in [`DESIGN-NOTES.md`](DESIGN-NOTES.md), "Review round 4".
+- **6 Dec 2026, slices 3 and 4 built (local commits, not deployed):**
+  - **My seasons** (`src/screens/MySeasonsScreen.tsx`, wireframes 3g/3h): in the 👤 menu for everyone (Admin stays Billis-only). Lists the live season and every ended one, newest first, with beers and "now / ended / recap ready". Picking a row swaps the season the app shows (README "End of year"; Billis confirmed on 6 Dec that this 3 Dec decision stands over 3g's older note). Seasons that haven't started aren't listed. With nothing ended yet it says "No recaps yet. Your first one arrives on 1 January."
+  - **Ended season** (`CounterScreen`, R7/R8a): same layout, final total, no Today, "2026 · ended" (a test season shows "2026 · test season · ended"), and "2026 recap coming soon" or "Open the 2026 recap ›" where the + was. The old "recap coming soon" note is gone from the live counter.
+  - **Recap** (`src/screens/RecapScreen.tsx`, 3.1 to 3.8): the 8 cards in the agreed order, tap right for next, left third for back, ✕ to close, arrow keys on a laptop. Leaderboard rows appear from the bottom up, #1 last. 0 beers: "You drank 0", then straight to the group cards. 1 beer: "Your one beer of 2026" instead of the stats card. The beer twin card is skipped when nobody drank on any of your days; a tie shows every name. Summary is screenshot-only with Done.
+  - **Stats** (`src/lib/recapStats.ts`, 13 unit tests): all from the frozen snapshot, in Athens time, days ending at 00:00. "Latest beer of any night" needs an order for clock times, so it counts 00:00 to 05:59 as later than 23:59 (04:12 beats 23:50). That's only for ranking this one stat; days still end at 00:00. *(Claude's choice, waiting for Billis's OK.)*
+  - **Dot on 👤** when a revealed recap hasn't been opened on this phone (`src/lib/recapSeen.ts`, kept in the phone's storage). The notification can link straight to a recap with `/?recap=<seasonId>`.
+  - The recap is read once from `seasons/{id}/recap/final` and stays in the phone's cache, so it opens offline afterwards. No rule changes (members could already read a revealed recap).
+  - Checked: 40 unit tests, type check, lint; in a browser with fake data (all screens, the dot clearing, 0 and 1 beer versions, no console errors).
 
 ---
 

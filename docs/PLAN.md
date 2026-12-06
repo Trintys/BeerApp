@@ -370,6 +370,12 @@ These are additions, not swaps, and are now listed in the README's stack.
   - **Dot on 👤** when a revealed recap hasn't been opened on this phone (`src/lib/recapSeen.ts`, kept in the phone's storage). The notification can link straight to a recap with `/?recap=<seasonId>`.
   - The recap is read once from `seasons/{id}/recap/final` and stays in the phone's cache, so it opens offline afterwards. No rule changes (members could already read a revealed recap).
   - Checked: 40 unit tests, type check, lint; in a browser with fake data (all screens, the dot clearing, 0 and 1 beer versions, no console errors).
+- **6 Dec 2026, admin mode matched to the approved wireframes 4a to 4f (local commit, not deployed):**
+  - 4a sign-in near the bottom; 4b "This Google account isn't the admin account" with **Use another Google account** (unlinks that Google account from this phone's login, keeping its taps and name, and asks again).
+  - 4c seasons first as cards ("Ended 31 Dec · 214 beers · waiting for Reveal", "Running · 12 beers · 364 days left", "Starts 1 Jan", "Revealed · 214 beers"), then who has joined with phones per person. An "ADMIN" badge next to the title.
+  - 4d confirm on its own view, with the three bullets; type "test season" (or the year) to enable **Reveal now**.
+  - 4e a closed season (stopped halfway) shows **Finish Reveal**; no signal says "No signal. Reveal needs to be online."
+  - 4f the latest revealed season shows the push steps for the Firebase console and **Copy notification text**.
 
 ---
 

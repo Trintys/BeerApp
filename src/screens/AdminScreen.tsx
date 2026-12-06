@@ -1,10 +1,15 @@
-// Admin mode (README "Screens" and "Reveal & notification"): Google sign-in,
-// who has joined and Reveal. Only reachable from the profile menu on phones
+// Admin mode (README "Screens" and "Reveal & notification"), following the
+// wireframes 4a to 4f (approved as a direction on 6 Dec 2026; polished once
+// Billis uses it): Google sign-in, "use another Google account", the seasons
+// with Reveal (confirm, "Finish Reveal" after a stop halfway, then the push
+// steps), and who has joined. Only reachable from the profile menu on phones
 // joined as Billis; only Billis's Google account gets admin rights (the rules
 // check the account, not the name). Plain until it gets a design.
 
 import { useState, type FormEvent } from 'react'
 import { backend, useAdminView, type Member, type Person, type Season } from '../data'
+import { timeLeftText } from '../lib/countdown'
+import { isTestSeason, SEASON_TIME_ZONE, seasonName } from '../lib/seasons'
 
 interface Props {
   member: Member
@@ -14,16 +19,23 @@ interface Props {
   onBack: () => void
 }
 
+/** The text Billis sends from the Firebase console after Reveal. */
+export const RECAP_NOTIFICATION_TEXT = 'Your recap is ready 🍺'
+
 export function AdminScreen({ member, seasons, people, now, onBack }: Props) {
   const view = useAdminView(member.google)
+  // The season whose Reveal is being confirmed (4d), if any.
+  const [confirming, setConfirming] = useState<Season | null>(null)
 
   return (
     <main className="screen admin">
-      <div className="admin__bar">
-        <button className="text-button" type="button" onClick={onBack}>
-          ← Back
+      <div className="screen__bar">
+        <button className="text-button" type="button" onClick={confirming ? () => setConfirming(null) : onBack}>
+          ‹ Back
         </button>
-        <h1 className="title">Admin</h1>
+        <h1 className="title">
+          Admin <span className="badge">admin</span>
+        </h1>
       </div>
 
       {!member.google ? (
@@ -31,10 +43,12 @@ export function AdminScreen({ member, seasons, people, now, onBack }: Props) {
       ) : view.state === 'loading' ? (
         <p className="muted">Loading…</p>
       ) : view.state === 'not-admin' ? (
-        <p className="error">This Google account isn&apos;t the admin account.</p>
+        <NotAdmin />
+      ) : confirming ? (
+        <ConfirmReveal season={confirming} onDone={() => setConfirming(null)} />
       ) : (
         <>
-          <Seasons seasons={seasons} now={now} />
+          <Seasons seasons={seasons} now={now} onReveal={setConfirming} />
           <Joined people={people} deviceCounts={countDevices(view.devices.map((d) => d.personId))} />
         </>
       )}
@@ -42,6 +56,7 @@ export function AdminScreen({ member, seasons, people, now, onBack }: Props) {
   )
 }
 
+/** 4a: first time only, per phone. Links this phone's login to Google. */
 function GoogleSignIn() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -60,7 +75,7 @@ function GoogleSignIn() {
   }
 
   return (
-    <section className="admin__section">
+    <section className="admin__section admin__section--bottom">
       <p>Sign in with your Google account to use admin mode. This phone keeps its taps and name.</p>
       {error && <p className="error">{error}</p>}
       <button className="primary-button" type="button" onClick={signIn} disabled={busy}>
@@ -70,15 +85,52 @@ function GoogleSignIn() {
   )
 }
 
-function Seasons({ seasons, now }: { seasons: Season[]; now: number }) {
+/** 4b: signed in with a Google account that isn't Billis's. */
+function NotAdmin() {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function switchAccount() {
+    setBusy(true)
+    setError(null)
+    try {
+      await backend.switchGoogleAccount()
+    } catch (switchError) {
+      console.warn('[admin] switching Google account failed', switchError)
+      setError("Couldn't switch accounts. Try again, or use a normal browser tab.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="admin__section admin__section--bottom">
+      <p className="error">This Google account isn&apos;t the admin account.</p>
+      {error && <p className="error">{error}</p>}
+      <button className="secondary-button" type="button" onClick={switchAccount} disabled={busy}>
+        {busy ? 'Switching…' : 'Use another Google account'}
+      </button>
+    </section>
+  )
+}
+
+/** 4c: seasons first (the only action lives there). */
+function Seasons({ seasons, now, onReveal }: { seasons: Season[]; now: number; onReveal: (season: Season) => void }) {
   const sorted = [...seasons].sort((a, b) => a.startsAt - b.startsAt)
+  // The push steps only matter right after a Reveal: show them on the latest revealed season.
+  const latestRevealed = sorted.filter((season) => season.status === 'revealed').at(-1)
   return (
     <section className="admin__section">
       <h2 className="admin__heading">Seasons</h2>
       <ul className="admin__list">
         {sorted.map((season) => (
           <li key={season.id}>
-            <SeasonRow season={season} now={now} />
+            <SeasonCard
+              season={season}
+              now={now}
+              showPushSteps={season === latestRevealed}
+              onReveal={() => onReveal(season)}
+            />
           </li>
         ))}
       </ul>
@@ -86,75 +138,167 @@ function Seasons({ seasons, now }: { seasons: Season[]; now: number }) {
   )
 }
 
-function seasonState(season: Season, now: number): string {
-  if (season.status === 'revealed') return 'revealed'
-  if (season.status === 'closed') return 'closed, recap not saved yet: press Reveal again'
-  if (now < season.startsAt) return 'not started'
-  if (now < season.endsAt) return 'running'
-  return 'ended, waiting for Reveal'
+const dayFormat = new Intl.DateTimeFormat('en-GB', { timeZone: SEASON_TIME_ZONE, day: 'numeric', month: 'short' })
+
+function seasonLine(season: Season, now: number): string {
+  const beers = `${season.total.toLocaleString('en-US')} ${season.total === 1 ? 'beer' : 'beers'}`
+  if (season.status === 'revealed') return `Revealed · ${beers}`
+  if (season.status === 'closed') return 'Closed · recap not saved yet'
+  if (now < season.startsAt) return `Starts ${dayFormat.format(season.startsAt)}`
+  if (now < season.endsAt) return `Running · ${beers} · ${timeLeftText(season.endsAt - now)}`
+  // The last day is the one just before endsAt (00:00 on 1 January).
+  return `Ended ${dayFormat.format(season.endsAt - 1)} · ${beers} · waiting for Reveal`
 }
 
-function SeasonRow({ season, now }: { season: Season; now: number }) {
-  const [confirming, setConfirming] = useState(false)
+/** What Billis types to confirm a Reveal: "test season" or the year. */
+function confirmWord(season: Season): string {
+  return isTestSeason(season) ? 'test season' : season.id
+}
+
+interface SeasonCardProps {
+  season: Season
+  now: number
+  showPushSteps: boolean
+  onReveal: () => void
+}
+
+function SeasonCard({ season, now, showPushSteps, onReveal }: SeasonCardProps) {
+  const ended = now >= season.endsAt
+  return (
+    <div className="admin__card">
+      <p>
+        <strong>{seasonName(season)}</strong>
+      </p>
+      <p className="muted small">{seasonLine(season, now)}</p>
+      {ended && season.status === 'open' && (
+        <button className="primary-button" type="button" onClick={onReveal}>
+          Reveal {confirmWord(season)}
+        </button>
+      )}
+      {season.status === 'closed' && <FinishReveal season={season} />}
+      {showPushSteps && <PushSteps season={season} />}
+    </div>
+  )
+}
+
+/** Reveal with its errors in plain words (4e: no signal, stopped halfway). */
+async function runReveal(seasonId: string): Promise<string | null> {
+  if (!navigator.onLine) return 'No signal. Reveal needs to be online.'
+  try {
+    await backend.reveal(seasonId)
+    return null
+  } catch (error) {
+    console.warn('[admin] reveal failed', error)
+    return error instanceof Error && error.message
+      ? `Reveal stopped: ${error.message} Press it again to finish.`
+      : "Reveal didn't finish. Press it again to finish."
+  }
+}
+
+/** 4d: irreversible, so it says exactly what happens and needs the name typed. */
+function ConfirmReveal({ season, onDone }: { season: Season; onDone: () => void }) {
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [done, setDone] = useState(false)
-  const canReveal = season.status !== 'revealed' && now >= season.endsAt
+  const word = confirmWord(season)
 
   async function reveal(event: FormEvent) {
     event.preventDefault()
     setBusy(true)
     setError(null)
+    const problem = await runReveal(season.id)
+    setBusy(false)
+    // On an error, stay here with the message; Back shows the season card,
+    // which offers "Finish Reveal" if the cutoff already happened (4e).
+    if (problem) setError(problem)
+    else onDone()
+  }
+
+  return (
+    <form className="admin__section" onSubmit={reveal}>
+      <h2 className="admin__heading">Reveal {seasonName(season)}</h2>
+      <p>
+        <strong>This can&apos;t be undone:</strong>
+      </p>
+      <ul className="admin__bullets">
+        <li>No more taps count for {seasonName(season)}, also late ones from phones that were offline.</li>
+        <li>The recap is saved for good and everyone can open it.</li>
+        <li>Then send the notification from the Firebase console.</li>
+      </ul>
+      <label className="muted small" htmlFor="reveal-confirm">
+        Type &quot;{word}&quot; to confirm
+      </label>
+      <input
+        id="reveal-confirm"
+        className="text-input"
+        value={typed}
+        onChange={(event) => setTyped(event.target.value)}
+        autoCapitalize="off"
+        autoComplete="off"
+      />
+      {error && <p className="error">{error}</p>}
+      <button className="primary-button" type="submit" disabled={busy || typed.trim().toLowerCase() !== word}>
+        {busy ? 'Revealing…' : 'Reveal now'}
+      </button>
+      <button className="text-button" type="button" onClick={onDone} disabled={busy}>
+        Cancel
+      </button>
+    </form>
+  )
+}
+
+/** 4e: the cutoff happened but the recap wasn't saved. The same job finishes it. */
+function FinishReveal({ season }: { season: Season }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function finish() {
+    setBusy(true)
+    setError(null)
+    setError(await runReveal(season.id))
+    setBusy(false)
+  }
+
+  return (
+    <>
+      {error && <p className="error">{error}</p>}
+      <button className="primary-button" type="button" onClick={finish} disabled={busy}>
+        {busy ? 'Finishing…' : 'Finish Reveal'}
+      </button>
+    </>
+  )
+}
+
+/** 4f: the one manual step left, the push from the Firebase console. */
+function PushSteps({ season }: { season: Season }) {
+  const [copied, setCopied] = useState<string | null>(null)
+
+  async function copy(label: string, text: string) {
     try {
-      await backend.reveal(season.id)
-      setDone(true)
-      setConfirming(false)
-    } catch (revealError) {
-      console.warn('[admin] reveal failed', revealError)
-      setError(revealError instanceof Error ? revealError.message : "Reveal didn't finish. Press it again.")
-    } finally {
-      setBusy(false)
+      await navigator.clipboard.writeText(text)
+      setCopied(label)
+    } catch {
+      setCopied(null)
     }
   }
 
   return (
-    <div className="admin__season">
+    <div className="admin__steps">
       <p>
-        <strong>{season.id}</strong> · {season.total} beers · {seasonState(season, now)}
+        <strong>Recap saved. Last step: send the notification.</strong>
       </p>
-      {canReveal && !confirming && (
-        <button className="primary-button" type="button" onClick={() => setConfirming(true)}>
-          Reveal {season.id}
-        </button>
-      )}
-      {canReveal && confirming && (
-        <form className="admin__confirm" onSubmit={reveal}>
-          <p>
-            This can&apos;t be undone. From now on, no more taps count for <strong>{season.id}</strong>, and the
-            recap is saved for good. Type <strong>{season.id}</strong> to confirm.
-          </p>
-          <input
-            className="text-input"
-            value={typed}
-            onChange={(event) => setTyped(event.target.value)}
-            autoCapitalize="off"
-            autoComplete="off"
-          />
-          {error && <p className="error">{error}</p>}
-          <button className="primary-button" type="submit" disabled={busy || typed.trim() !== season.id}>
-            {busy ? 'Revealing…' : `Reveal ${season.id} now`}
-          </button>
-          <button className="text-button" type="button" onClick={() => setConfirming(false)} disabled={busy}>
-            Cancel
-          </button>
-        </form>
-      )}
-      {done && (
-        <p className="note">
-          Revealed. Now send &quot;Your recap is ready 🍺&quot; from the Firebase console (Messaging).
-        </p>
-      )}
+      <ol>
+        <li>Open the Firebase console → Messaging.</li>
+        <li>New campaign → Notifications.</li>
+        <li>Title &quot;{RECAP_NOTIFICATION_TEXT}&quot;, target the web app, send now.</li>
+        <li>
+          Optional, so it opens the recap directly: Additional options → Custom data, key <code>recap</code>, value{' '}
+          <code>{season.id}</code>.
+        </li>
+      </ol>
+      <button className="secondary-button" type="button" onClick={() => copy('text', RECAP_NOTIFICATION_TEXT)}>
+        {copied === 'text' ? 'Copied ✓' : 'Copy notification text'}
+      </button>
     </div>
   )
 }
@@ -170,12 +314,12 @@ function Joined({ people, deviceCounts }: { people: Person[]; deviceCounts: Reco
   return (
     <section className="admin__section">
       <h2 className="admin__heading">Who has joined ({people.length})</h2>
-      <ul className="admin__list">
+      <ul className="admin__people">
         {sorted.map((person) => (
           <li key={person.id}>
-            {person.displayName}{' '}
+            <span>{person.displayName}</span>
             <span className="muted small">
-              · {deviceCounts[person.id] ?? 0} {deviceCounts[person.id] === 1 ? 'phone' : 'phones'}
+              {deviceCounts[person.id] ?? 0} {deviceCounts[person.id] === 1 ? 'phone' : 'phones'}
             </span>
           </li>
         ))}

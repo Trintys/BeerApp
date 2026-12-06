@@ -11,6 +11,7 @@ import {
   signInAnonymously,
   signInWithCredential,
   signInWithPopup,
+  unlink,
   type User,
 } from 'firebase/auth'
 import {
@@ -187,6 +188,16 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       }
       await auth.currentUser?.reload()
       sessionRefreshers.forEach((refresh) => refresh())
+    },
+
+    async switchGoogleAccount() {
+      const user = auth.currentUser
+      if (user?.providerData.some((provider) => provider.providerId === GoogleAuthProvider.PROVIDER_ID)) {
+        // The phone's login stays (with its taps and name); only Google is detached.
+        await unlink(user, GoogleAuthProvider.PROVIDER_ID)
+        sessionRefreshers.forEach((refresh) => refresh())
+      }
+      await this.signInWithGoogle()
     },
 
     watchAdmin(onChange) {

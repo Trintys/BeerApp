@@ -81,6 +81,11 @@ export interface Backend {
    * a login, it gets linked to the Google account, so it keeps its taps and name.
    */
   signInWithGoogle(): Promise<void>
+  /**
+   * Admin mode, "Use another Google account" (wireframe 4b): unlinks the
+   * Google account this phone signed in with, then asks for one again.
+   */
+  switchGoogleAccount(): Promise<void>
   /** Admin mode: who has joined, on which phones. Says `not-admin` for anyone else. */
   watchAdmin(onChange: (view: AdminView) => void): Unsubscribe
   /**

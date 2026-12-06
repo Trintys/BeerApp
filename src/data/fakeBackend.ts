@@ -111,6 +111,11 @@ export function createFakeBackend(): Backend {
       emit()
     },
 
+    async switchGoogleAccount() {
+      // The fake has only one "Google account"; signing in again is the same.
+      await this.signInWithGoogle()
+    },
+
     watchAdmin(onChange) {
       const send = () => {
         const isAdmin = session.state === 'member' && session.google && session.personId === ADMIN_PERSON_ID

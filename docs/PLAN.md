@@ -6,7 +6,7 @@
 
 **Scope:** everything here is **v1**: the 2027 season, one friend group, Billis as the only admin, Athens time for everyone. Improvements and next versions get built during 2027 (README "Out of scope for v1").
 
-## Where we are (start here) · updated 6 Dec 2026
+## Where we are (start here) · updated 11 Dec 2026
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
@@ -18,6 +18,8 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - The live app still shows the "recap coming soon" note on the counter after midnight. **Changed 3 Dec:** that moves to the ended season's own screen (README "End of year"), to build with My seasons.
 
 **Built 6 Dec 2026, deployed 6 Dec 03:22 Athens (hosting only, commit 30506c5; rules unchanged)** (details in section 8): My seasons + the ended-season screen, the Recap (8 cards) + the dot on 👤, admin mode matched to wireframes 4a to 4f, push notifications (FCM, with the Allow notifications screen 1d), and the `create-season` script. Checked: 43 unit tests, 46 rule tests, lint, build, and every screen in a browser with fake data. Next: close the app fully on each phone and reopen it, then test B (push) and test F (cling) again. Waiting for Billis's OK: small recap wordings (DESIGN-NOTES, "Building the recap and My seasons"). The Allow notifications screen (1d) is fine as built (Billis, 6 Dec). The web-push key is in `src/config/firebase.ts` (Billis, 6 Dec).
+
+**Built 11 Dec 2026, not deployed: the + button is the beer bottle** (v13 Bottle 1 · Tall & slim, decided 10 Dec; details in section 8). `src/components/BeerButton.tsx`, drawn from the Figma paths with the prototype's motion (press, clink with the cling, cap flies off, spill, "+1", settle). Checked: lint, 43 unit tests, build, and in a browser with fake data (each state against Figma, a tap counts once on release, sliding off cancels, 5 fast taps = 5 beers, keyboard, reduced motion, 390×844 and 320×568). Not checked on real phones: deploy (app only, no rules change), then try the feel and rerun test F (the cling now plays 110 ms after release, when the bottle tips).
 
 **Tests on real phones** (section 2):
 - ✅ Test D (offline) on Android, ✅ installs on Android and opens full screen (session 2).
@@ -33,7 +35,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - ✅ **Unrecorded chat closed (3 Dec):** the "extra admin wireframes" from another chat were only offered, never drawn; skipped. Details in DESIGN-NOTES.
 - ✅ **Recap, My seasons and Admin reviewed (6 Dec).** Recap: new order with 8 cards (total, your cards, then group cards with the leaderboard last; new "beer twin" and "around the clock" cards). My seasons approved as is. Admin approved as a direction, with 4b, 4e, 4f. Details in DESIGN-NOTES, "Review round 4"; order in README "End of year". Figma redrawn the same day (frames 3.1 to 3.8; old 3a to 3f archived).
 - ⬜ Review Joining (Claude's 1c suggestion is in DESIGN-NOTES).
-- ⬜ Then pick the + button (v12 ink shapes) with Today in place.
+- ✅ + button picked (10 Dec): v13 Bottle 1 · Tall & slim. Built 11 Dec (see above).
 - Rule: new screens get a wireframe round before code (section 6).
 
 **Building in small slices** (agreed 3 Dec 2026, so not too much code lands at once): ✅ 1 counter layout, ✅ 2 last-day countdown, ✅ 5 cling (all three deployed 3 Dec). ✅ **3 My seasons + ended-season screen** and ✅ **4 Recap screen + the dot on 👤** (built 6 Dec, not deployed; see section 8).
@@ -386,6 +388,13 @@ These are additions, not swaps, and are now listed in the README's stack.
   - **To go live:** (done by Billis 6 Dec: the key is in the code) (1) Firebase console → Project settings → Cloud Messaging → Web configuration → Web Push certificates → **Generate key pair**; (2) paste the public key into `FCM_VAPID_KEY` in `src/config/firebase.ts`; (3) build and deploy the app (no rule changes). Then test B: on each phone open the app once, allow notifications, and send a test from Messaging.
 - **6 Dec 2026, `create-season` built (local commit):** `npm run create-season -- --until 2031 --key <key.json>` lists the yearly seasons it would create (from the year after the last calendar season), and `--yes` writes them. It never overwrites (it skips existing years and any year that would overlap another season, like `phone-tests`). Tried on the Emulator (dry run, create, rerun skips). Billis runs it once on his laptop with the service-account key; 2027 already exists, so the first real run creates 2028 onwards. **`wipe` is not built:** what it deletes is still an open decision (README), to settle once testing ends.
 - **6 Dec 2026, 03:22 Athens: deployed** the 6 Dec build (My seasons, Recap, admin 4a to 4f, push with the web-push key, plain clock-time stats, "day" labels). Hosting only, commit `30506c5`; rules unchanged. Tests, lint and build passed on Billis's laptop first.
+- **11 Dec 2026, the + button built (commit on `main`, not deployed):**
+  - `src/components/BeerButton.tsx` replaces the plain round "+". The ink outline, amber fill, label with the hand-drawn +, crown cap, bubbles, foam drops, ground line and the `Beer pop / Ink` "+1" are Figma's own SVG paths (144:721 and 73:9), inline and unchanged, so the line weights are as drawn.
+  - Motion from the Figma prototype with the Web Animations API, no library: touch-down → Pressed (80 ms, squash and sink), release → Clink (110 ms, tips left 9°, foam flies) → Rebound (160 ms, swings right 6°, cap flies off up and right, "+1" pops) → Spill (380 ms, ease-out-back: upright, foam and cap land on both sides, "+1" higher) → hold 450 ms → Settle (350 ms, everything fades, a new cap fades in) → Rest. Each part's position per state is worked out from the Figma frames. Bubbles rise inside the bottle all the time (CSS loop).
+  - The tap counts on release (`addBeer` as before); sliding the finger off cancels; a new tap during the animation counts and restarts it; holding Enter is one beer. The cling (`playCling(delay)`, new optional delay) is scheduled for the Clink moment, 110 ms after release, still started inside the tap so iPhone allows it. A 12 ms vibration where the phone supports it (Android), never required.
+  - Reduced motion: a small press and a fading "+1", nothing tips or flies, no bubble loop.
+  - Placement: still the last thing on the counter, so it stays in the same spot whatever the number or Today shows; 300×300 on a 390×844 screen lands exactly where Figma's screen 144:932 has it (x 45, y 500), and it shrinks to fit narrower screens. `aria-label="Add a beer"`.
+  - Not built: the "Press the beer" hint on the Figma screen (it's on the exploration frame only, not in the wireframes or README); add it if wanted.
 
 ---
 

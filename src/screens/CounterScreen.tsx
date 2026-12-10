@@ -1,13 +1,13 @@
-// Counter (README "Screens"): the shared total with Today on its right, a big
-// + button, a small countdown. Layout from the Figma wireframes (section
-// "2 · Counter & Today", R1–R6); the + button's design is still to be picked.
+// Counter (README "Screens"): the shared total with Today on its right, the
+// + button (the beer bottle, src/components/BeerButton.tsx), a small countdown.
+// Layout from the Figma wireframes (section "2 · Counter & Today", R1–R6).
 //
 // The same screen shows an ended season, opened from My seasons (R7, R8a):
 // the final total, no Today, "2026 · ended" where the countdown was, and the
 // recap where the + was ("recap coming soon", then a button into the recap).
 
-import { useEffect, useState, type CSSProperties } from 'react'
-import { playCling, preloadCling } from '../cling'
+import { useState, type CSSProperties } from 'react'
+import { BeerButton } from '../components/BeerButton'
 import { backend, useToday, type DayCounts, type Member, type Person, type Season } from '../data'
 import { ADMIN_PERSON_ID } from '../lib/names'
 import { correctedNow } from '../lib/clock'
@@ -36,8 +36,6 @@ interface Props {
 export function CounterScreen(props: Props) {
   const { member, season, live, seasons, people, now, unseenRecap } = props
   const today = useToday(live ? season.id : undefined, now)
-  // Load the cheers sound now, so the first tap already clinks.
-  useEffect(preloadCling, [])
 
   function addBeer() {
     // A tap belongs to the season containing its tap time (README "Seasons"),
@@ -45,7 +43,6 @@ export function CounterScreen(props: Props) {
     const tappedAt = correctedNow()
     const tapSeason = findCurrentSeason(seasons, tappedAt)
     if (!tapSeason) return
-    playCling()
     backend.tap(member, tapSeason.id, tappedAt)
   }
 
@@ -78,9 +75,7 @@ export function CounterScreen(props: Props) {
       </header>
 
       {live ? (
-        <button className="plus-button" type="button" onClick={addBeer} aria-label="Add a beer">
-          +
-        </button>
+        <BeerButton onTap={addBeer} />
       ) : season.status === 'revealed' ? (
         <button className="recap-button" type="button" onClick={() => props.onOpenRecap(season.id)}>
           Open the {year} recap ›

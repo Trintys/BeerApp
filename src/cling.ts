@@ -42,8 +42,11 @@ export function preloadCling(): void {
   }
 }
 
-/** Plays one clink. Never throws: sound must never get in the way of a tap. */
-export function playCling(): void {
+/**
+ * Plays one clink, after `delay` seconds (so it can land on the bottle's clink).
+ * Never throws: sound must never get in the way of a tap.
+ */
+export function playCling(delay = 0): void {
   try {
     const ctx = audio()
     if (!ctx) return
@@ -58,7 +61,7 @@ export function playCling(): void {
       const gain = ctx.createGain()
       gain.gain.value = 0.8
       source.connect(gain).connect(ctx.destination)
-      source.start()
+      source.start(ctx.currentTime + delay)
     })
   } catch {
     // No sound on this phone: fine, the visual feedback carries the tap.

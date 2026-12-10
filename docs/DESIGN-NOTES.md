@@ -42,6 +42,9 @@ The + button is mandatory. Whatever real-world experience it represents must:
 - Same ink style, states and motion as Ink 5 (clink, crown cap flies off, spill, +1); only the bottle's proportions change: 1 Tall & slim, 2 Big bottle (+20%), 3 Stubby, 4 Extra-long neck, 5 Round belly, 6 Chunky, 7 Skinny, 8 Big label (+ 50% bigger).
 - Not its own page because the Figma file is on the Starter plan, which allows no new pages.
 - **Pick (Triantafyllos, 10 Dec 2026): Bottle 1 · Tall & slim.** In their words: "i think its the best and the animations are on point". Billis agreed the same evening, so it's the final + button (10 Dec 2026).
+- **Built 11 Dec 2026** (`src/components/BeerButton.tsx`): Figma's own paths (component set 144:721, `Beer pop / Ink` 73:9) and the prototype's states, timings and easings, worked out layer by layer from the frames. Two small additions the Figma prototype doesn't show: the bubbles rise all the time (a slow loop), and in Settle a new cap fades in on the bottle while the old one fades on the ground (Figma just snaps back to Rest). The cling is timed for the Clink pose (110 ms after release).
+- **Approved (Triantafyllos and Billis, 11 Dec 2026):** Triantafyllos tried it in the browser: "good work i like it"; Billis wants it as well.
+- **Open, waiting for review:** the "Press the beer" hint above the bottle on the Figma screen (144:932) isn't built, because it's only on that exploration frame (not in the wireframes or README). Add it or not.
 
 ## Wireframes v1 (Figma page "Wireframes – v1 (layout only)", 28 Nov 2026)
 Layout only, no style: grey dashed boxes are placeholders, black boxes are buttons, every screen has a note underneath. They replace the ASCII wireframes from 9 Nov. **Counter (section 2) reviewed by Billis on 3 Dec 2026** (see "Review round 1" below); sections 1, 3 and 4 not reviewed yet.

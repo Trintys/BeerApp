@@ -19,7 +19,11 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **Built 6 Dec 2026, deployed 6 Dec 03:22 Athens (hosting only, commit 30506c5; rules unchanged)** (details in section 8): My seasons + the ended-season screen, the Recap (8 cards) + the dot on 👤, admin mode matched to wireframes 4a to 4f, push notifications (FCM, with the Allow notifications screen 1d), and the `create-season` script. Checked: 43 unit tests, 46 rule tests, lint, build, and every screen in a browser with fake data. Next: close the app fully on each phone and reopen it, then test B (push) and test F (cling) again. Waiting for Billis's OK: small recap wordings (DESIGN-NOTES, "Building the recap and My seasons"). The Allow notifications screen (1d) is fine as built (Billis, 6 Dec). The web-push key is in `src/config/firebase.ts` (Billis, 6 Dec).
 
-**Built 11 Dec 2026, not deployed: the + button is the beer bottle** (v13 Bottle 1 · Tall & slim, decided 10 Dec; details in section 8). `src/components/BeerButton.tsx`, drawn from the Figma paths with the prototype's motion (press, clink with the cling, cap flies off, spill, "+1", settle). Checked: lint, 43 unit tests, build, and in a browser with fake data (each state against Figma, a tap counts once on release, sliding off cancels, 5 fast taps = 5 beers, keyboard, reduced motion, 390×844 and 320×568). Not checked on real phones: deploy (app only, no rules change), then try the feel and rerun test F (the cling now plays 110 ms after release, when the bottle tips).
+**Built 11 Dec 2026, approved by Triantafyllos and Billis the same day, not deployed yet: the + button is the beer bottle** (v13 Bottle 1 · Tall & slim, decided 10 Dec; details in section 8, commit `ee358d8`). `src/components/BeerButton.tsx`, drawn from the Figma paths with the prototype's motion (press, clink with the cling, cap flies off, spill, "+1", settle). Checked: lint, 43 unit tests, build, and in a browser with fake data (each state against Figma, a tap counts once on release, sliding off cancels, 5 fast taps = 5 beers, keyboard, reduced motion, 390×844 and 320×568). Not checked on real phones: deploy (app only, no rules change), then try the feel and rerun test F (the cling now plays 110 ms after release, when the bottle tips).
+- **How Triantafyllos tries it on his iPhone** (11 Dec, he'll do it later):
+  - **Quick look now, same Wi-Fi:** `npm run dev:fake` on the laptop, then Safari on the iPhone at `http://<laptop-ip>:5173/j/anything` (the dev server already accepts the network, `host: true`). Fake data, normal Safari tab, can't be installed (plain HTTP). If it doesn't load, allow Node.js through Windows Firewall on private networks.
+  - **Real test, installed app:** needs a deploy. Triantafyllos's laptop isn't logged in to Firebase (the project is under Billis's Google account), so either **Billis deploys** (`git pull`, `npm run build`, `npx firebase deploy --only hosting`) or Billis adds Triantafyllos's Google account to the project (Project settings → Users and permissions) and he runs `npx firebase login` and deploys.
+  - **Suggestion, not decided:** a Firebase preview link (`npx firebase hosting:channel:deploy bottle`, a separate HTTPS address that expires after 7 days) to install and try it without changing the live app for everyone. Uses the real database, so taps count in `phone-tests`. Same login needed.
 
 **Tests on real phones** (section 2):
 - ✅ Test D (offline) on Android, ✅ installs on Android and opens full screen (session 2).
@@ -42,10 +46,11 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **Next, in order:**
 1. ✅ 3 Dec build deployed. Try it on phones (incl. test F, the cling). ~~Review Recap and Admin wireframes~~ (done 6 Dec; Joining still open).
-2. iPhone tests A and D (Triantafyllos).
-3. Tests B and C (C = Google sign-in in an installed iPhone app).
-4. ~~Slices 3 and 4; adjust admin mode's code to the agreed wireframes; push notifications (FCM).~~ Built 6 Dec (section 8). Push needs the web-push key from the console before it does anything; then deploy and run test B.
-5. ✅ `create-season` built 6 Dec (run it once with the key). `wipe` waits for the decision on what it deletes. Install on all 6 phones (by 20 Dec).
+2. **Deploy the + button (11 Dec build, hosting only)**: Billis, or Triantafyllos once he has project access. Then everyone closes and reopens the app, tries the bottle and reruns test F.
+3. iPhone tests A and D (Triantafyllos).
+4. Tests B and C (C = Google sign-in in an installed iPhone app).
+5. ~~Slices 3 and 4; adjust admin mode's code to the agreed wireframes; push notifications (FCM).~~ Built 6 Dec (section 8). Push needs the web-push key from the console before it does anything; then deploy and run test B.
+6. ✅ `create-season` built 6 Dec (run it once with the key). `wipe` waits for the decision on what it deletes. Install on all 6 phones (by 20 Dec).
 
 **Low priority, noted (3 Dec 2026):** after a deploy, the first open still shows the old version; the new one appears only after closing the app fully and reopening it (the service worker updates in the background, but the open page keeps the old code). Idea: reload automatically when a new version has taken over, only right at startup so it never reloads mid-tap. Changes how the app updates, so agree it before building.
 
@@ -395,6 +400,7 @@ These are additions, not swaps, and are now listed in the README's stack.
   - Reduced motion: a small press and a fading "+1", nothing tips or flies, no bubble loop.
   - Placement: still the last thing on the counter, so it stays in the same spot whatever the number or Today shows; 300×300 on a 390×844 screen lands exactly where Figma's screen 144:932 has it (x 45, y 500), and it shrinks to fit narrower screens. `aria-label="Add a beer"`.
   - Not built: the "Press the beer" hint on the Figma screen (it's on the exploration frame only, not in the wireframes or README); add it if wanted.
+  - **Approved the same day** by Triantafyllos (tried it in the browser with fake data) and Billis. Next: deploy, then try it on the phones (see "Where we are").
 
 ---
 

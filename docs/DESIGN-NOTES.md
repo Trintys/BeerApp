@@ -41,7 +41,7 @@ The + button is mandatory. Whatever real-world experience it represents must:
 - Triantafyllos liked Ink 5 (the longneck bottle) and asked for 8 versions with small differences: bigger, larger, thinner and other ideas (10 Dec 2026).
 - Same ink style, states and motion as Ink 5 (clink, crown cap flies off, spill, +1); only the bottle's proportions change: 1 Tall & slim, 2 Big bottle (+20%), 3 Stubby, 4 Extra-long neck, 5 Round belly, 6 Chunky, 7 Skinny, 8 Big label (+ 50% bigger).
 - Not its own page because the Figma file is on the Starter plan, which allows no new pages.
-- Status: waiting for a pick.
+- **Pick (Triantafyllos, 10 Dec 2026): Bottle 1 · Tall & slim.** In his words: "i think its the best and the animations are on point". Waiting for Billis's OK before it becomes the final + button.
 
 ## Wireframes v1 (Figma page "Wireframes – v1 (layout only)", 28 Nov 2026)
 Layout only, no style: grey dashed boxes are placeholders, black boxes are buttons, every screen has a note underneath. They replace the ASCII wireframes from 9 Nov. **Counter (section 2) reviewed by Billis on 3 Dec 2026** (see "Review round 1" below); sections 1, 3 and 4 not reviewed yet.

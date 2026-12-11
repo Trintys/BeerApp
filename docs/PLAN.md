@@ -466,6 +466,8 @@ Gaps (Claude, 11 Dec, waiting for review):
 2. **The link can travel with the home-screen icon, so nobody types the code.** If the app starts at the page it was installed from (drop `start_url: '/'` in the manifest), adding it to the home screen from the invite link keeps the code in the icon. Recommended together with 1: the code field is the fallback for icons added from the plain address.
 3. **A second group needs the data move first.** Today there's one set of seasons/people/taps at the top of the database and one admin hard-coded in the rules (`adminUid()`). A second group with Triantafyllos as admin means moving everything under `groups/{id}` and per-group admin rules (the proposal below). That's the big piece, not the opening page.
 
+**Decided (Triantafyllos, 11 Dec 2026): the admin screen shows the group's invite code (and link) to share.** His words: "the only addition can be having the unique code on the admins screen to share it". Note: today no client can read `invites/`, so the rules must let a group's admin (only) read their own group's code; a small rules change with its own tests.
+
 Suggested order: (a) the opening page (code + name, code filled from the link) and the manifest change: small, fixes the iPhone bug, no data change; (b) the move under `groups/`, then Triantafyllos's group.
 
 ### Proposal (Claude, 11 Dec 2026, waiting for review)

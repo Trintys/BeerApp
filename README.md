@@ -202,7 +202,7 @@ These are things a home-screen web app can and can't do. Check here before desig
 ## Out of scope for v1 (future ideas)
 
 - Each person's year ends at their own local midnight, with results once everyone has passed midnight
-- Multiple friend groups / rooms ("clusters"); if this happens, revisit auth and how each group gets its admin
+- Multiple friend groups / rooms ("clusters"); if this happens, revisit auth and how each group gets its admin *(Being reconsidered 11 Dec 2026, Triantafyllos: groups and admins made from inside the app, with a log-in page. Under discussion in `docs/PLAN.md` section 11; not decided.)*
 - Real logins
 - Undo
 - Home-screen widget

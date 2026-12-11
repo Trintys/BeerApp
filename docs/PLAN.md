@@ -55,6 +55,8 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **Found 11 Dec 2026 (Triantafyllos, iPhone): installing from the invite link doesn't work on iPhone.** Opening `/j/<code>` in Safari works, but the home-screen app opens `/` (the manifest's `start_url`), without the code, so it waits on "Open the invite link". On iPhone the installed app also has its own storage, separate from Safari, so joining in Safari first doesn't carry over (Android shares it, which is why Android installs worked). **Chosen direction (Triantafyllos, 11 Dec): a log-in landing page**, so the app works on both iPhone and Android whatever address it opens at; this is idea 2 in section 10 and gets a wireframe round before code (section 6). Options considered: (a) drop `start_url` so the app starts at the page it was installed from, the invite link; installed phones just reopen fine because members never need the code again; iPhones re-add it from the invite link; (b) let the Join screen accept a pasted invite link or code when opened without one (a Join screen change, fits idea 2 in section 10); (c) both.
 
+**Under discussion (11 Dec 2026): log-in page, more groups and more admins, made from inside the app.** Triantafyllos's requirements and Claude's proposal (waiting for review) are in section 11. Nothing decided or built yet.
+
 **Ideas list (11 Dec 2026):** Triantafyllos's running list of things to look into is in section 10, "Ideas to look into". Ideas only, nothing decided or built.
 
 **Low priority, noted (3 Dec 2026):** after a deploy, the first open still shows the old version; the new one appears only after closing the app fully and reopening it (the service worker updates in the background, but the open page keeps the old code). Idea: reload automatically when a new version has taken over, only right at startup so it never reloads mid-tap. Changes how the app updates, so agree it before building.
@@ -430,4 +432,53 @@ Triantafyllos's running list (started 11 Dec 2026). **These are ideas, not decis
 2. **Figure out the join (log in) page (11 Dec 2026).** Now also the fix for the iPhone home-screen bug ("Where we are", 11 Dec): a landing page that works when the app opens without the invite code, on both iPhone and Android. Joining hasn't had its wireframe review yet ("Where we are", Design; Claude's 1c suggestion is in DESIGN-NOTES).
 3. **Change the app's style to match the icon (11 Dec 2026).** The app name and icon are still an open decision (README "Open decisions").
 4. **Check whether the recap UI is in the deployed app (11 Dec 2026).** From the repo: yes. The Recap screen (`src/screens/RecapScreen.tsx`) was first deployed on 6 Dec (commit `30506c5`), and the current live build (`dd78505`, the + button) still includes it. It only appears once a season is revealed, and none is yet (the first is `phone-tests`, in early January), so on the live app nobody can open it today; `npm run dev:fake` shows it with a revealed fake season. Not checked on the live site itself (the agent's sandbox can't reach it).
+
+---
+
+## 11. Log in, groups and admins (under discussion, 11 Dec 2026)
+
+**Status: requirements from Triantafyllos; the proposal below is Claude's and is waiting for review.** Nothing here is decided or built. Once agreed, the decisions move into the README (which still lists multiple groups as out of scope for v1).
+
+### Why it came up
+On 11 Dec Triantafyllos found that on iPhone the home-screen app opens without the invite code and can't join ("Where we are"). The chosen fix is a log-in landing page. That led to the wider question.
+
+### Requirements (Triantafyllos, 11 Dec 2026, his words)
+> "we need to decide on the apps infrastructure without increasing the complexity of the first version of the app. even tho the plan was to run the first year with only one group, it will be more flexible to make a login page. this means that we need to be able to make more admins and groups from the app without dealing with the db. that said we should be tight with the additional screens of the app so it doesnt increase the clicks someone has to make for all these new features"
+
+In short:
+- A log-in page that works on iPhone and Android, whatever address the app opens at.
+- **More groups** and **more admins**, created from inside the app, with no work in the Firebase console or database.
+- v1 stays simple: as few new screens and extra taps as possible. The everyday path (open app, tap the bottle) must not get longer.
+
+### Proposal (Claude, 11 Dec 2026, waiting for review)
+
+**Screens: one new screen, the rest are additions to existing ones.**
+1. **Log in (replaces Join).** Two fields, *invite code* and *name*, and one button. Opening an invite link fills the code in, so friends still only type their name. The home-screen app on iPhone (no code in the address) shows the empty code field: paste the link or type the code. Same name = same person, as today. Under the button, a small link **"Start a new group"**.
+2. **Start a new group** (from that link, no extra screen if possible): sign in with Google, type the group's name, done. You're its admin and the app shows the counter with a **Share invite link** in the 👤 menu.
+3. **Admin screen** (exists): each person in "who has joined" gets **Make admin**. The new admin signs in with Google the next time they open Admin, which locks their name to their Google account (like Billis today, so nobody can become admin by typing a name).
+4. Everything else stays as it is. A phone is in **one group at a time**; switching groups (a row in the 👤 menu) waits until someone actually needs it.
+
+Clicks for an ordinary member: unchanged after joining (open app, tap). Joining: type name (+ paste code on iPhone home-screen app).
+
+**Data model: everything moves one level down, under the group.**
+```
+groups/{groupId}                     name, admins: [uid…], inviteCode (readable only by its admins)
+groups/{groupId}/people/{personId}
+groups/{groupId}/seasons/{seasonId}  (+ taps, days, recap as now)
+invites/{code}                       groupId; can be fetched by exact code only, never listed
+devices/{uid}                        groupId, personId, fcmToken
+```
+- The rules check "member of *this* group" and "admin of *this* group" instead of the single `adminUid()`.
+- **Seasons are created by the app**, not the `create-season` script: when a group is created (and when an admin opens Admin near the year's end), the next years' seasons are written; the rules check that a season is exactly 1 Jan to 1 Jan Athens for its year, so nobody can bend the dates. Athens time stays for every group in v1.
+- Reveal, Today, the recap, push: unchanged, just per group.
+
+**What it costs and the risk.**
+- It's a rewrite of `firestore.rules` and their tests, plus the data layer, plus moving the live data (`phone-tests`, `2027`, people, devices, taps) under Billis's group with a one-off script and his key.
+- 2027 starts in 3 weeks and the plan is to install on all 6 phones by 20 Dec. Moving data inside a live season is riskier than before it.
+- **Suggested order:** (1) now: the log-in page with the code field (fixes the iPhone bug, small, no data change); (2) before 1 Jan, only if it can be finished and tested by ~27 Dec: the move under `groups/` with one group; (3) during 2027: "Start a new group" and "Make admin". If step 2 doesn't fit, it happens after the test recap in January, before many 2027 taps pile up.
+
+**Questions for Triantafyllos and Billis:**
+- Who may start a group: anyone with a Google account, or only people an existing admin allows?
+- Is "one group per phone" enough for now?
+- Order above, or everything before 1 January?
 

@@ -456,7 +456,9 @@ In short:
 - **One group per phone for this season (2027).** Being a member of one group and the admin of another, or switching between groups, is **next version**. For now, someone already in a group can't start another group on the same phone.
 - His words: "in each group for now can only have the initial admin, no more so we dont need a button there … this might be too much for the first version maybe we should keep it to one group per phone for this season. and do the revisions for the next version."
 
-Still open: who may start a group (anyone with a Google account, or only people allowed), and the order of work below. Points in the proposal that clash with the decisions above (Make admin) are struck through.
+- **Only Triantafyllos and Billis can start a group** (Triantafyllos, 11 Dec 2026: "only me and him just reserved names"). Both names are reserved, so nobody can join as them by typing the name. The rules check their Google account IDs (an allow-list next to `adminUid()`), not the names; Triantafyllos's account ID gets added after his first Google sign-in, like Billis's on 3 Dec.
+
+Still open: the order of work below. Points in the proposal that clash with the decisions above (Make admin) are struck through.
 
 ### Plan from here (Triantafyllos, 11 Dec 2026) and the gaps Claude found
 His words: "all we need is to make another group with me as an admin where i will be able to send invites. for now lets just fix the opening page to be able to direct to a user's group without needing a link."
@@ -498,7 +500,7 @@ devices/{uid}                        groupId, personId, fcmToken
 - **Suggested order:** (1) now: the log-in page with the code field (fixes the iPhone bug, small, no data change); (2) before 1 Jan, only if it can be finished and tested by ~27 Dec: the move under `groups/` with one group; (3) during 2027: "Start a new group" ~~and "Make admin"~~ (dropped 11 Dec). If step 2 doesn't fit, it happens after the test recap in January, before many 2027 taps pile up.
 
 **Questions for Triantafyllos and Billis:**
-- Who may start a group: anyone with a Google account, or only people an existing admin allows?
+- ~~Who may start a group?~~ Only Triantafyllos and Billis (decided 11 Dec).
 - ~~Is "one group per phone" enough for now?~~ Yes, for 2027 (decided 11 Dec).
 - Order above, or everything before 1 January?
 

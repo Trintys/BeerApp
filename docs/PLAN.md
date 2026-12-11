@@ -55,7 +55,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **Found 11 Dec 2026 (Triantafyllos, iPhone): installing from the invite link doesn't work on iPhone.** Opening `/j/<code>` in Safari works, but the home-screen app opens `/` (the manifest's `start_url`), without the code, so it waits on "Open the invite link". On iPhone the installed app also has its own storage, separate from Safari, so joining in Safari first doesn't carry over (Android shares it, which is why Android installs worked). **Chosen direction (Triantafyllos, 11 Dec): a log-in landing page**, so the app works on both iPhone and Android whatever address it opens at; this is idea 2 in section 10 and gets a wireframe round before code (section 6). Options considered: (a) drop `start_url` so the app starts at the page it was installed from, the invite link; installed phones just reopen fine because members never need the code again; iPhones re-add it from the invite link; (b) let the Join screen accept a pasted invite link or code when opened without one (a Join screen change, fits idea 2 in section 10); (c) both.
 
-**Under discussion (11 Dec 2026): log-in page, more groups and more admins, made from inside the app.** Triantafyllos's requirements and Claude's proposal (waiting for review) are in section 11. Nothing decided or built yet.
+**Under discussion (11 Dec 2026): log-in page and groups made from inside the app.** Decided so far (Triantafyllos): one admin per group (its creator, via Google sign-in), creating a group is the only way to become admin, one group per phone for 2027. Still open and the proposal: section 11. Nothing built yet.
 
 **Ideas list (11 Dec 2026):** Triantafyllos's running list of things to look into is in section 10, "Ideas to look into". Ideas only, nothing decided or built.
 
@@ -450,12 +450,20 @@ In short:
 - **More groups** and **more admins**, created from inside the app, with no work in the Firebase console or database.
 - v1 stays simple: as few new screens and extra taps as possible. The everyday path (open app, tap the bottle) must not get longer.
 
+### Decided (Triantafyllos, 11 Dec 2026)
+- **Admin is per group, and each group has exactly one admin: the person who created it.** No "Make admin" button; there's no other way to become admin. A group can have many seasons, as now.
+- **Creating a group is the only way to become an admin**, and it needs a **Google sign-in**: the admin is tied to that Google account (like Billis today). Regular members only type a name (and the invite code), no account.
+- **One group per phone for this season (2027).** Being a member of one group and the admin of another, or switching between groups, is **next version**. For now, someone already in a group can't start another group on the same phone.
+- His words: "in each group for now can only have the initial admin, no more so we dont need a button there … this might be too much for the first version maybe we should keep it to one group per phone for this season. and do the revisions for the next version."
+
+Still open: who may start a group (anyone with a Google account, or only people allowed), and the order of work below. Points in the proposal that clash with the decisions above (Make admin) are struck through.
+
 ### Proposal (Claude, 11 Dec 2026, waiting for review)
 
 **Screens: one new screen, the rest are additions to existing ones.**
 1. **Log in (replaces Join).** Two fields, *invite code* and *name*, and one button. Opening an invite link fills the code in, so friends still only type their name. The home-screen app on iPhone (no code in the address) shows the empty code field: paste the link or type the code. Same name = same person, as today. Under the button, a small link **"Start a new group"**.
 2. **Start a new group** (from that link, no extra screen if possible): sign in with Google, type the group's name, done. You're its admin and the app shows the counter with a **Share invite link** in the 👤 menu.
-3. **Admin screen** (exists): each person in "who has joined" gets **Make admin**. The new admin signs in with Google the next time they open Admin, which locks their name to their Google account (like Billis today, so nobody can become admin by typing a name).
+3. ~~**Admin screen** (exists): each person in "who has joined" gets **Make admin**.~~ Dropped 11 Dec: one admin per group, the creator.
 4. Everything else stays as it is. A phone is in **one group at a time**; switching groups (a row in the 👤 menu) waits until someone actually needs it.
 
 Clicks for an ordinary member: unchanged after joining (open app, tap). Joining: type name (+ paste code on iPhone home-screen app).
@@ -475,10 +483,10 @@ devices/{uid}                        groupId, personId, fcmToken
 **What it costs and the risk.**
 - It's a rewrite of `firestore.rules` and their tests, plus the data layer, plus moving the live data (`phone-tests`, `2027`, people, devices, taps) under Billis's group with a one-off script and his key.
 - 2027 starts in 3 weeks and the plan is to install on all 6 phones by 20 Dec. Moving data inside a live season is riskier than before it.
-- **Suggested order:** (1) now: the log-in page with the code field (fixes the iPhone bug, small, no data change); (2) before 1 Jan, only if it can be finished and tested by ~27 Dec: the move under `groups/` with one group; (3) during 2027: "Start a new group" and "Make admin". If step 2 doesn't fit, it happens after the test recap in January, before many 2027 taps pile up.
+- **Suggested order:** (1) now: the log-in page with the code field (fixes the iPhone bug, small, no data change); (2) before 1 Jan, only if it can be finished and tested by ~27 Dec: the move under `groups/` with one group; (3) during 2027: "Start a new group" ~~and "Make admin"~~ (dropped 11 Dec). If step 2 doesn't fit, it happens after the test recap in January, before many 2027 taps pile up.
 
 **Questions for Triantafyllos and Billis:**
 - Who may start a group: anyone with a Google account, or only people an existing admin allows?
-- Is "one group per phone" enough for now?
+- ~~Is "one group per phone" enough for now?~~ Yes, for 2027 (decided 11 Dec).
 - Order above, or everything before 1 January?
 

@@ -458,6 +458,16 @@ In short:
 
 Still open: who may start a group (anyone with a Google account, or only people allowed), and the order of work below. Points in the proposal that clash with the decisions above (Make admin) are struck through.
 
+### Plan from here (Triantafyllos, 11 Dec 2026) and the gaps Claude found
+His words: "all we need is to make another group with me as an admin where i will be able to send invites. for now lets just fix the opening page to be able to direct to a user's group without needing a link."
+
+Gaps (Claude, 11 Dec, waiting for review):
+1. **A name alone can't find the group, and can't be the key.** On iPhone the home-screen app starts with empty storage (separate from Safari), so the app knows nothing about the person. The same name can exist in two groups, and the invite code is the only thing stopping a stranger from joining or taking over a name (README "Joining"). So the opening page needs the **invite code once** (typed, or pasted as the link), plus the name. After that the phone remembers it and never asks again.
+2. **The link can travel with the home-screen icon, so nobody types the code.** If the app starts at the page it was installed from (drop `start_url: '/'` in the manifest), adding it to the home screen from the invite link keeps the code in the icon. Recommended together with 1: the code field is the fallback for icons added from the plain address.
+3. **A second group needs the data move first.** Today there's one set of seasons/people/taps at the top of the database and one admin hard-coded in the rules (`adminUid()`). A second group with Triantafyllos as admin means moving everything under `groups/{id}` and per-group admin rules (the proposal below). That's the big piece, not the opening page.
+
+Suggested order: (a) the opening page (code + name, code filled from the link) and the manifest change: small, fixes the iPhone bug, no data change; (b) the move under `groups/`, then Triantafyllos's group.
+
 ### Proposal (Claude, 11 Dec 2026, waiting for review)
 
 **Screens: one new screen, the rest are additions to existing ones.**

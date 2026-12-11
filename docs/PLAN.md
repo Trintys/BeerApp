@@ -403,6 +403,7 @@ These are additions, not swaps, and are now listed in the README's stack.
   - Not built: the "Press the beer" hint on the Figma screen (it's on the exploration frame only, not in the wireframes or README); add it if wanted.
   - **Approved the same day** by Triantafyllos (tried it in the browser with fake data, then on his iPhone over Wi-Fi) and Billis.
 - **Night of 11–12 Dec 2026: deployed** the + button. Hosting only, from Triantafyllos's laptop (his Google account has project access), commit `dd78505`; rules unchanged. Lint, 43 unit tests and build passed first; checked that the live site serves the new build. Phones: close the app fully and reopen it once to get it.
+  - Same night, Triantafyllos joined the live app on his PC through the invite link. Noted for next time: the plain address only says "Open the invite link you were sent to join"; you need `…/j/<code>`, typed or pasted with no space after it. The live invite is the **10-character** document in `invites` (note "short link"; Billis's phone joined with it). The 20-character one is the old long-link invite from 7 Nov. **Suggestion, waiting for Billis:** delete the old one so there's only one way in.
 
 ---
 

@@ -53,6 +53,8 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 5. ~~Slices 3 and 4; adjust admin mode's code to the agreed wireframes; push notifications (FCM).~~ Built 6 Dec (section 8). Push needs the web-push key from the console before it does anything; then deploy and run test B.
 6. ✅ `create-season` built 6 Dec (run it once with the key). `wipe` waits for the decision on what it deletes. Install on all 6 phones (by 20 Dec).
 
+**Ideas list (11 Dec 2026):** Triantafyllos's running list of things to look into is in section 10, "Ideas to look into". Ideas only, nothing decided or built.
+
 **Low priority, noted (3 Dec 2026):** after a deploy, the first open still shows the old version; the new one appears only after closing the app fully and reopening it (the service worker updates in the background, but the open page keeps the old code). Idea: reload automatically when a new version has taken over, only right at startup so it never reloads mid-tap. Changes how the app updates, so agree it before building.
 
 
@@ -415,3 +417,15 @@ These are additions, not swaps, and are now listed in the README's stack.
 - **Removing a person by hand takes several edits.** Delete their taps, devices and person document, and lower `total` by their number of taps. If they still have the invite link, change the invite code.
 - **Billis has to sign in with Google on the device he taps from** so his taps and admin rights share one account. On Android and laptops this is expected to work. On an iPhone it depends on test C; the fallback is admin in a Safari tab (decided 27 Nov 2026).
 - **Free-plan reads.** Each open phone uses one read per tap by anyone, which is nowhere near the daily limit. The recap's full read happens only at Reveal.
+
+---
+
+## 10. Ideas to look into
+
+Triantafyllos's running list (started 11 Dec 2026). **These are ideas, not decisions:** each one gets discussed (and a wireframe round for anything on screen, section 6) before it's built, and anything agreed moves into the README. New ideas are added at the bottom.
+
+1. **Today's list on the right of the number (11 Dec 2026).** It feels ugly next to the total, which is the main point of the app. Explore other UI: maybe a button that opens the list, maybe another place on the screen. (Today's current spot was decided on 3 Dec, wireframe 2a; README "Today".)
+2. **Figure out the join (log in) page (11 Dec 2026).** Joining hasn't had its wireframe review yet ("Where we are", Design; Claude's 1c suggestion is in DESIGN-NOTES).
+3. **Change the app's style to match the icon (11 Dec 2026).** The app name and icon are still an open decision (README "Open decisions").
+4. **Check whether the recap UI is in the deployed app (11 Dec 2026).** From the repo: yes. The Recap screen (`src/screens/RecapScreen.tsx`) was first deployed on 6 Dec (commit `30506c5`), and the current live build (`dd78505`, the + button) still includes it. It only appears once a season is revealed, and none is yet (the first is `phone-tests`, in early January), so on the live app nobody can open it today; `npm run dev:fake` shows it with a revealed fake season. Not checked on the live site itself (the agent's sandbox can't reach it).
+

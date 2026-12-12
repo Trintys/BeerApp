@@ -296,7 +296,7 @@ Dates are only there to keep track of the next big things; they move whenever ne
 | 14 to 20 Dec | **Install on all 6 phones**, apply the picked designs | Everyone has the app on the home screen and taps in the test season |
 | 21 to 31 Dec | **Polish:** fixes from real use in the test season | The app is ready for 2027 |
 | 1 Jan 2027 | **Real season starts by itself** at midnight; the test season ends at the same moment | |
-| Early January 2027 | **Reveal the test season:** tests Reveal, the recap with its outliers and extremes, and the push. Then `wipe` | Everyone has seen the test recap; test data is cleaned up |
+| ~~Early January 2027~~ **Mid December 2026** (changed 12 Dec, Billis) | **Reveal the test season** before the real users join: tests Reveal, the recap with its outliers and extremes, and the push. Then the group build replaces it (no `wipe`: the data stays for stats) | Everyone in the test season has seen the test recap |
 
 **If we fall behind, cut in this order:** recap extras, then animations, then countdown drama. Don't cut offline sync, corrected time or the lock, because the test season exists to prove them.
 
@@ -542,6 +542,11 @@ devices/{uid}                        groupId, personId, fcmToken
 **Decided (Billis, 12 Dec 2026): fix the gaps first, then make Triantafyllos an admin.** "i think it is better to fix these gaps first to have the infra ready. i agree with the direction on all, and honestly i dont mind ditching all old devices and having to go over the new process for all, even for pavlos." So:
 - Fixes 1 to 6 and 8 to 11 above are agreed as proposed.
 - **Fix 7 changes: no migration script.** Every phone, Pavlos's included, goes through the new install and log-in once and joins its group fresh. Old device records stay in the database with the test season, unused.
-- Still open: who sees the test recap (fix 8), and where people tap between rejoining and 1 January (asked 12 Dec; Claude recommends tapping on in the test season, so its midnight test still happens).
+- **The test season ends before the real users join** (Billis, 12 Dec 2026): "there shouldnt be the test seaon no more when we start sharing the app with the actual users. so we should keep the test one for the next few days, make the test recap to see how it looks and then kill it. the test recap can be visible to anyone who is in the test season, no problem. but yeah, the actual users should see just the waiting screen till new year." So:
+  - The test season keeps running on today's build for a few more days. Then Billis presses **Reveal** on it (the live app can already do this), and everyone in the test season sees the test recap. That replaces the "Reveal the test season in early January" milestone (section 5).
+  - Then it's **killed**: the group build never reads the top-level test data, so it disappears from every phone that rejoins. The data stays in the database for stats.
+  - **Real users see only the Starts in… screen (2) until 00:00 on 1 January 2027**: each group's first season is its `2027`, so there's nothing to tap in December. No December test season for the groups.
+  - So the test season's rules stay as they are (it's revealed before the group build goes live), and fix 8's open question is answered.
+
 
 **Suggested order:** (a) Triantafyllos as test-season admin (small, now); (b) the group build together with the log-in page and Install screens, before the 20 Dec installs, so people install and join once, straight into their group; (c) before 1 January: delete the top-level `2027`, run the group list script, `create-season` per group, check every phone has the new build.

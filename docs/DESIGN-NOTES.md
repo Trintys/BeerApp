@@ -177,6 +177,7 @@ Billis noticed the joining wireframes didn't show what was decided on 11 Dec (th
   6. **Fields:** focus draws the marker line under the text from left to right; a refused name gives the outline a small shake.
   7. **Moving between screens** (install, log in, notifications, counter): a short crossfade, no sliding.
   8. **The recap dot on 👤:** pops in once.
+- **Paused 12 Dec (Billis):** the Figma Starter plan's monthly limit on AI edits was reached after the counter screens. Done and left to do: see "Where we are" in `PLAN.md`.
 - **The app will need, once agreed** (not changed yet): load Bricolage Grotesque in the app (it uses the system font today), the colour and line tokens in `src/styles.css` (today `--amber #f2a900`, `--ink #1a1714`), hand-drawn outlines for buttons and fields (SVG), the ink 👤 icon, and the press feel on every control.
 
 ## Next on the counter screen: Today (27 Nov 2026)

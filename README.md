@@ -44,15 +44,16 @@ Cost: €0 (Firebase Spark plan). Only a Google account is needed. The Firebase 
 
 ### Joining
 - Joining requires a **secret invite link** (`happynewbeeer.web.app/j/<code>`, a random 10-character code). Without the code you can't join. The **server checks the code** (via security rules), not just the UI.
+  - **Each group has its own invite code, and the code decides which group you join** (12 Dec 2026, two groups). One group per phone: a phone that joined a group stays in it.
 - On join you type your name. Nothing else.
 - **The home-screen icon keeps the invite link** (Billis, 12 Dec 2026): the manifest has no fixed `start_url`, so an app added to the home screen from `/j/<code>` opens there, with the code filled in on the log-in page, and an iPhone friend only types their name. Once joined, the phone remembers the person, so reopening it at that address just shows the counter. An app added from the plain address opens the log-in page with an empty code field (paste the link or code once).
 - **Rejoining / new phone:** open the invite link again and type the same name, and you're logged in as your existing user, so your stats don't split.
   - **Names use Latin letters only** (the Join screen refuses Greek or other scripts), so "Nikos" and "Νίκος" can't become two people.
   - Names are normalised before comparing (trimmed, case-insensitive), so "Nikos", "nikos" and "Nikos " are the same person.
   - Known trade-off: anyone with the link who types an existing name becomes that person. That's acceptable for a private group of friends.
-- The admin can see who has joined (in admin mode).
+- The group's admin can see who has joined their group (in admin mode).
 - **Removing a person is not an app feature.** In the rare case it's needed (e.g. a stranger got the link), the admin does it by hand in the Firebase console and **removes everything that comes with them**: the person, their devices and all their taps, and lowers the total to match. If they still have the invite link, change the invite code too.
-- The admin (Billis) signs in with Google in admin mode; his account can't be reclaimed by typing his name.
+- The admin (Billis) signs in with Google in admin mode; his account can't be reclaimed by typing his name. *(Since the 12 Dec group build: each group's admin, Billis in his group and Triantafyllos in his; the admin's name is reserved inside their own group.)*
   - **Admin works on any device** (decided 27 Nov 2026): Android, iPhone or a laptop. Google sign-in is known to be unreliable inside an installed iPhone app (test C); if it fails there, admin on an iPhone is done in a normal Safari tab instead.
 - No real auth (passwords/accounts) for now.
 
@@ -149,7 +150,7 @@ Whatever is chosen: **no secret key ever goes in the app or the repo.**
 4. **Recap**: the Wrapped-style reveal, shown when a season is revealed.
 5. **My seasons**: the seasons to switch between (the live one and every ended one); picking one swaps the season the app shows. Opened from a menu behind a **profile icon (👤)** on the counter (decided 28 Nov 2026: clearer than ☰). Menu vs. tab is to be iterated in Figma; the menu is the working choice.
 
-**Admin mode** (not a screen of its own for others): an "Admin" item in the same menu, **shown only on phones joined as Billis** (decided 28 Nov 2026; the name is reserved, so friends never see it). Opening it asks for Google sign-in the first time; only Billis's Google account gets admin rights (the rules check the account, not the name). It holds who has joined and Reveal. Billis may be signed in as admin on more than one device. How admins work with multiple groups is decided when that version comes (see "Out of scope").
+**Admin mode** (not a screen of its own for others): an "Admin" item in the same menu, **shown only on phones joined as Billis** (decided 28 Nov 2026; the name is reserved, so friends never see it). *(Group build, 12 Dec 2026: shown only on the group admin's phone, the account set on the group by `setup-group`; the Admin screen also has the group's **Invite link** with Copy link, wireframe 4c.)* Opening it asks for Google sign-in the first time; only Billis's Google account gets admin rights (the rules check the account, not the name). It holds who has joined and Reveal. Billis may be signed in as admin on more than one device. How admins work with multiple groups is decided when that version comes (see "Out of scope").
 
 ~~No install-guide screen: Billis installs the PWA on everyone's phone himself.~~ **Changed 12 Dec 2026 (Billis): install first, on every system.** Opened in a browser tab (not the installed app), the invite link shows an **Install screen first, with no Join on it**, so friends install before joining (on iPhone the installed app starts with empty storage, so joining in the browser first is wasted). iPhone in Safari: the Add to Home Screen steps (1e); iPhone in Chrome or Edge: their own shorter steps (1e2); Android and laptops: an "Install app" button that opens the browser's install prompt, or the menu steps where there's none (1h). Opened inside an app (WhatsApp, Viber, Instagram, …) or a browser that can't install: "Open this link in Safari / Chrome" with a Copy link button (1f). **Every Install screen has a small, quiet "Continue in the browser"** that leads to Join in the tab, so nobody gets stuck (in-app browsers, browsers that report "installed" unreliably, admin and testing on a laptop); once someone has joined in the tab, it skips the Install screen. The installed app never shows it. Why: iPhone has no install prompt at all, and a mandatory install with no way out could lock people out (details in `docs/PLAN.md` section 10, idea 5, and `docs/DESIGN-NOTES.md`).
 
@@ -203,7 +204,7 @@ These are things a home-screen web app can and can't do. Check here before desig
 ## Out of scope for v1 (future ideas)
 
 - Each person's year ends at their own local midnight, with results once everyone has passed midnight
-- Multiple friend groups / rooms ("clusters"); if this happens, revisit auth and how each group gets its admin *(Being reconsidered 11 Dec 2026, Triantafyllos: groups made from inside the app, with a log-in page. Decided so far: each group has one admin, the person who created it with a Google sign-in; that's the only way to become admin; members only type a name; one group per phone for 2027, multi-group next version. **Starting a group from the app is next version too** (Billis, 12 Dec 2026): in v1 only Triantafyllos and Billis are admins, set up by hand (wireframe 1g kept for later). The rest is under discussion in `docs/PLAN.md` section 11.)* **Decided 12 Dec 2026 (Billis): 2027 runs two groups**, Billis's friend group and Triantafyllos's, separate, same features, one group per person (no overlaps), each set up by hand with its own admin. The test season gets revealed in the next few days (its recap visible to everyone in it), then it's retired: it stays in the database for stats only and never shows in the groups' apps. Real users see only the Starts in… screen until 00:00 on 1 January 2027. Triantafyllos becomes an admin of the test season too. How it.s built: `docs/PLAN.md` section 11, "Two groups in 2027" (agreed 12 Dec; every phone rejoins its group through the new log-in, no migration).
+- Multiple friend groups / rooms ("clusters"); if this happens, revisit auth and how each group gets its admin *(Being reconsidered 11 Dec 2026, Triantafyllos: groups made from inside the app, with a log-in page. Decided so far: each group has one admin, the person who created it with a Google sign-in; that's the only way to become admin; members only type a name; one group per phone for 2027, multi-group next version. **Starting a group from the app is next version too** (Billis, 12 Dec 2026): in v1 only Triantafyllos and Billis are admins, set up by hand (wireframe 1g kept for later). The rest is under discussion in `docs/PLAN.md` section 11.)* **Decided 12 Dec 2026 (Billis): 2027 runs two groups**, Billis's friend group and Triantafyllos's, separate, same features, one group per person (no overlaps), each set up by hand with its own admin. The test season gets revealed in the next few days (its recap visible to everyone in it), then it's retired: it stays in the database for stats only and never shows in the groups' apps. Real users see only the Starts in… screen until 00:00 on 1 January 2027. ~~Triantafyllos becomes an admin of the test season too.~~ Dropped the same day: Billis stays the test season's only admin. How it.s built: `docs/PLAN.md` section 11, "Two groups in 2027" (agreed 12 Dec; every phone rejoins its group through the new log-in, no migration).
 - Real logins
 - Undo
 - Home-screen widget
@@ -223,13 +224,14 @@ These are things a home-screen web app can and can't do. Check here before desig
 |---|---|
 | `npm run dev:fake` | App with fake in-memory data, no Firebase at all. Friends "tap" every few seconds. Quickest way to work on screens. Open `http://localhost:5173/j/anything`. It also has last year already revealed (to try the recap and the dot on 👤; join as Eleni for 0 beers, Pavlos for 1) and a season that ended, waiting for Reveal. |
 | `npm run emulators` | Starts a local Firebase (Auth + Firestore) on your laptop. UI at `http://localhost:4000`. Leave it running. |
-| `npm run emulators:seed` | With the emulators running: adds an invite code (`dev-invite`), a season running now, the 2027 season and Billis as the reserved admin. |
+| `npm run emulators:seed` | With the emulators running: adds two groups, `friends` (invite `dev-invite`) and `others` (invite `dev-invite-2`), each with a season running now and 2027. To try admin mode, join, then run `npm run setup-group -- --group friends --admin <your name> --emulator --yes`. |
 | `npm run dev` | App against the local emulators. Join at `http://localhost:5173/j/dev-invite`. A phone on the same Wi-Fi can open `http://<laptop-ip>:5173/…` too. |
 | `npm test` | Unit tests (names, seasons and Athens time, countdown). |
 | `npm run test:rules` | Security-rule tests. Starts the Firestore emulator by itself, runs `tests/rules`, stops it. |
 | `npm run build` | Type-checks and builds the installable app into `dist/` (talks to the **live** project). |
 | `npm run lint` | Lint. |
-| `npm run create-season -- --until 2031 --key <key.json>` | Shows which yearly seasons it would create (the years after the last one, up to 2031); add `--yes` to create them. Never changes an existing season. The key is the service-account key from the Firebase console (Project settings → Service accounts), kept on the laptop only. `--emulator` runs it against the local Emulator instead. |
+| `npm run setup-group -- --group <id> --name "<name>" --admin <name> --key <key.json>` | Sets up a friend group: the group, its invite code (prints the link, which goes nowhere else) and its admin. The admin is found once they've joined with their name (or given with `--admin-uid`); their name is then reserved in the group. Add `--yes` to write. Safe to run again. |
+| `npm run create-season -- --group <id> --until 2031 --key <key.json>` | Shows which yearly seasons it would create for that group (the years after its last one, up to 2031); add `--yes` to create them. Never changes an existing season. The key is the service-account key from the Firebase console (Project settings → Service accounts), kept on the laptop only. `--emulator` runs it against the local Emulator instead. |
 
 The emulator uses a demo project (`demo-happy-new-beer`), so local work can never touch the live data.
 
@@ -238,22 +240,23 @@ The emulator uses a demo project (`demo-happy-new-beer`), so local work can neve
 2. Security rules: `npx firebase deploy --only firestore:rules` (run `npm run test:rules` first). **Always deploy the rules before the app** when both changed: a new app writing something the live rules don't know yet gets its writes refused (for Today, that would refuse whole taps).
 3. App: `npm run build`, then `npx firebase deploy --only hosting`. Live at **https://happynewbeeer.web.app**.
 
-Invite codes live only in the Firebase console (`invites` collection), never in the repo.
+Invite codes live only in the Firebase project (`invites` collection, made by `setup-group`), never in the repo.
 
 ### Where things are
-- `firestore.rules`: all security. Every rule has a test in `tests/rules/`.
+- `firestore.rules`: all security. Every rule has a test in `tests/rules/` (`groups.rules.test.ts` for groups; the season rules run for both a group's seasons and the old test season).
 - `src/data/`: the data layer. Screens only talk to `backend` and the hooks (`useSession`, `useSeasons`, `usePeople`, `useNow`). `firebaseBackend.ts` is the real one, `fakeBackend.ts` the fake one, `backend.ts` picks one.
 - `src/lib/`: plain logic with unit tests: `names.ts`, `seasons.ts` (Athens time, which season a moment belongs to, season names), `countdown.ts`, `clock.ts` (corrected time), `days.ts` (Athens days, for Today), `recap.ts` (the snapshot Reveal freezes), `recapStats.ts` (the Wrapped stats, worked out from the snapshot), `recapSeen.ts` (which recaps this phone has opened, for the dot on 👤).
 - `src/screens/`: one file per screen. `src/App.tsx` picks the screen from the state.
 - `src/components/BeerButton.tsx`: the + button, the ink beer bottle (Figma v13 Bottle 1) with its press, clink, spill and "+1" motion, the cling and the optional vibration.
 - `src/sw.ts`: the service worker: offline, and the "recap ready" push (FCM). A notification with the custom data `recap = <seasonId>` opens that recap directly.
 - `src/cling.ts`: the "cling" on every tap, the recording in `src/assets/cheers.wav` (0.45 s, CC0, see "Tapping") played through Web Audio and cached for offline. Never throws, so a phone without sound taps the same.
-- `scripts/`: local scripts. `seed-emulator.ts`, `create-season.ts` (its plan logic is `src/lib/seasonPlan.ts`, unit tested); `wipe` waits until we decide what it deletes (see "Open decisions").
+- `scripts/`: local scripts. `seed-emulator.ts`, `setup-group.ts`, `create-season.ts` (its plan logic is `src/lib/seasonPlan.ts`, unit tested), all through `adminSdk.ts`; `wipe` waits until we decide what it deletes (see "Open decisions").
 - `src/config/firebase.ts`: the live project's web config and the public web-push key (`FCM_VAPID_KEY`). Public, safe to commit. While the push key is empty, the app doesn't offer notifications.
 
 ### Firebase project
 - Project ID **`happynewbeeer`** (three e's; it can't be renamed). The app's address stays **`happynewbeeer.web.app`** (decided 7 Nov 2026). The invite link is `happynewbeeer.web.app/j/<code>`; the code itself is kept only in the Firebase console, never in the repo.
-- The admin's account ID is set in `firestore.rules` (`adminUid()`, filled in 3 Dec 2026 after Billis's first Google sign-in).
+- The test season's admin account ID is set in `firestore.rules` (`adminUid()`, filled in 3 Dec 2026 after Billis's first Google sign-in). Each group's admin is `adminUid` on its group document, set by `setup-group`.
+- `src/updates.ts`: reloads the app when a new version has taken over, only right after opening, in the background, or when it next goes to the background, so it never interrupts a tap.
 - Placeholders to fill in later: the app name and icon in `vite.config.ts` and `public/icons/`.
 
 ---

@@ -8,9 +8,11 @@ import { buildRecap, type RecapSnapshot } from '../lib/recap'
 import { athensMidnight, calendarYearSeason, findCurrentSeason } from '../lib/seasons'
 import { tidyName, toPersonId } from '../lib/names'
 import type { AdminView, Backend, DayCounts, Person, PushStatus, Season, Session } from './types'
-import { ADMIN_PERSON_ID } from '../lib/names'
 
 const FRIEND_TAP_INTERVAL_MS = 7_000
+/** The fake has one group; joining as "billis" makes you its admin, so admin mode can be tried. */
+const FAKE_GROUP_ID = 'fake-group'
+const FAKE_ADMIN_PERSON_ID = 'billis'
 const DAY_MS = 24 * 60 * 60 * 1000
 
 export function createFakeBackend(): Backend {
@@ -93,10 +95,10 @@ export function createFakeBackend(): Backend {
 
   return {
     watchSession: (onChange) => watch(listeners.session, () => session, onChange),
-    watchSeasons: (onChange) => watch(listeners.seasons, () => seasons, onChange),
-    watchPeople: (onChange) => watch(listeners.people, () => people, onChange),
+    watchSeasons: (_groupId, onChange) => watch(listeners.seasons, () => seasons, onChange),
+    watchPeople: (_groupId, onChange) => watch(listeners.people, () => people, onChange),
 
-    watchDay(seasonId, dayId, onChange) {
+    watchDay(_groupId, seasonId, dayId, onChange) {
       const send = () => onChange(days.get(dayKey(seasonId, dayId)) ?? {})
       listeners.days.add(send)
       send()
@@ -117,11 +119,15 @@ export function createFakeBackend(): Backend {
       await this.signInWithGoogle()
     },
 
-    watchAdmin(onChange) {
+    watchAdmin(_groupId, onChange) {
       const send = () => {
-        const isAdmin = session.state === 'member' && session.google && session.personId === ADMIN_PERSON_ID
+        const isAdmin = session.state === 'member' && session.google && session.admin
         const view: AdminView = isAdmin
-          ? { state: 'admin', devices: people.map((person, i) => ({ uid: `fake-${i}`, personId: person.id })) }
+          ? {
+              state: 'admin',
+              devices: people.map((person, i) => ({ uid: `fake-${i}`, personId: person.id })),
+              inviteCode: 'fake-invite',
+            }
           : { state: 'not-admin' }
         onChange(view)
       }
@@ -130,7 +136,7 @@ export function createFakeBackend(): Backend {
       return () => void listeners.days.delete(send)
     },
 
-    async reveal(seasonId) {
+    async reveal(_groupId, seasonId) {
       const season = seasons.find((s) => s.id === seasonId)
       if (season) recaps.set(seasonId, fakeRecap(season, people))
       seasons = seasons.map((s) =>
@@ -139,7 +145,7 @@ export function createFakeBackend(): Backend {
       emit()
     },
 
-    async loadRecap(seasonId) {
+    async loadRecap(_groupId, seasonId) {
       const recap = recaps.get(seasonId)
       if (!recap) throw new Error(`No recap saved for ${seasonId} yet.`)
       return recap
@@ -162,7 +168,14 @@ export function createFakeBackend(): Backend {
       if (!people.some((person) => person.id === personId)) {
         people = [...people, { id: personId, displayName: tidyName(name) }]
       }
-      session = { state: 'member', uid: 'fake-uid', personId, google: false }
+      session = {
+        state: 'member',
+        uid: 'fake-uid',
+        groupId: FAKE_GROUP_ID,
+        personId,
+        admin: personId === FAKE_ADMIN_PERSON_ID,
+        google: false,
+      }
       emit()
     },
 

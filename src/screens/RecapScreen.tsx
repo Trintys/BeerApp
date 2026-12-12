@@ -31,7 +31,7 @@ export function RecapScreen({ season, member, onOpened, onClose }: Props) {
   useEffect(() => {
     let cancelled = false
     backend
-      .loadRecap(season.id)
+      .loadRecap(member.groupId, season.id)
       .then((loaded) => {
         if (cancelled) return
         setRecap(loaded)
@@ -44,7 +44,7 @@ export function RecapScreen({ season, member, onOpened, onClose }: Props) {
     return () => {
       cancelled = true
     }
-  }, [season.id])
+  }, [member.groupId, season.id])
 
   if (!recap) {
     return (

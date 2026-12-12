@@ -2,9 +2,10 @@
 // wireframes 4a to 4f (approved as a direction on 6 Dec 2026; polished once
 // Billis uses it): Google sign-in, "use another Google account", the seasons
 // with Reveal (confirm, "Finish Reveal" after a stop halfway, then the push
-// steps), and who has joined. Only reachable from the profile menu on phones
-// joined as Billis; only Billis's Google account gets admin rights (the rules
-// check the account, not the name). Plain until it gets a design.
+// steps), the group's invite link (4c) and who has joined. Each group has one
+// admin (docs/PLAN.md section 11): only reachable from the profile menu on the
+// admin's phones, and only the admin's account gets admin rights (the rules
+// check the account on the group, not the name). Plain until it gets a design.
 
 import { useState, type FormEvent } from 'react'
 import { backend, useAdminView, type Member, type Person, type Season } from '../data'
@@ -23,7 +24,7 @@ interface Props {
 export const RECAP_NOTIFICATION_TEXT = 'Your recap is ready 🍺'
 
 export function AdminScreen({ member, seasons, people, now, onBack }: Props) {
-  const view = useAdminView(member.google)
+  const view = useAdminView(member.groupId, member.google)
   // The season whose Reveal is being confirmed (4d), if any.
   const [confirming, setConfirming] = useState<Season | null>(null)
 
@@ -45,10 +46,11 @@ export function AdminScreen({ member, seasons, people, now, onBack }: Props) {
       ) : view.state === 'not-admin' ? (
         <NotAdmin />
       ) : confirming ? (
-        <ConfirmReveal season={confirming} onDone={() => setConfirming(null)} />
+        <ConfirmReveal groupId={member.groupId} season={confirming} onDone={() => setConfirming(null)} />
       ) : (
         <>
-          <Seasons seasons={seasons} now={now} onReveal={setConfirming} />
+          <Seasons groupId={member.groupId} seasons={seasons} now={now} onReveal={setConfirming} />
+          {view.inviteCode && <InviteLink code={view.inviteCode} />}
           <Joined people={people} deviceCounts={countDevices(view.devices.map((d) => d.personId))} />
         </>
       )}
@@ -85,7 +87,7 @@ function GoogleSignIn() {
   )
 }
 
-/** 4b: signed in with a Google account that isn't Billis's. */
+/** 4b: signed in with a Google account that isn't this group's admin. */
 function NotAdmin() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -115,7 +117,14 @@ function NotAdmin() {
 }
 
 /** 4c: seasons first (the only action lives there). */
-function Seasons({ seasons, now, onReveal }: { seasons: Season[]; now: number; onReveal: (season: Season) => void }) {
+interface SeasonsProps {
+  groupId: string
+  seasons: Season[]
+  now: number
+  onReveal: (season: Season) => void
+}
+
+function Seasons({ groupId, seasons, now, onReveal }: SeasonsProps) {
   const sorted = [...seasons].sort((a, b) => a.startsAt - b.startsAt)
   // The push steps only matter right after a Reveal: show them on the latest revealed season.
   const latestRevealed = sorted.filter((season) => season.status === 'revealed').at(-1)
@@ -126,6 +135,7 @@ function Seasons({ seasons, now, onReveal }: { seasons: Season[]; now: number; o
         {sorted.map((season) => (
           <li key={season.id}>
             <SeasonCard
+              groupId={groupId}
               season={season}
               now={now}
               showPushSteps={season === latestRevealed}
@@ -156,13 +166,14 @@ function confirmWord(season: Season): string {
 }
 
 interface SeasonCardProps {
+  groupId: string
   season: Season
   now: number
   showPushSteps: boolean
   onReveal: () => void
 }
 
-function SeasonCard({ season, now, showPushSteps, onReveal }: SeasonCardProps) {
+function SeasonCard({ groupId, season, now, showPushSteps, onReveal }: SeasonCardProps) {
   const ended = now >= season.endsAt
   return (
     <div className="admin__card">
@@ -175,17 +186,17 @@ function SeasonCard({ season, now, showPushSteps, onReveal }: SeasonCardProps) {
           Reveal {confirmWord(season)}
         </button>
       )}
-      {season.status === 'closed' && <FinishReveal season={season} />}
+      {season.status === 'closed' && <FinishReveal groupId={groupId} season={season} />}
       {showPushSteps && <PushSteps season={season} />}
     </div>
   )
 }
 
 /** Reveal with its errors in plain words (4e: no signal, stopped halfway). */
-async function runReveal(seasonId: string): Promise<string | null> {
+async function runReveal(groupId: string, seasonId: string): Promise<string | null> {
   if (!navigator.onLine) return 'No signal. Reveal needs to be online.'
   try {
-    await backend.reveal(seasonId)
+    await backend.reveal(groupId, seasonId)
     return null
   } catch (error) {
     console.warn('[admin] reveal failed', error)
@@ -196,7 +207,7 @@ async function runReveal(seasonId: string): Promise<string | null> {
 }
 
 /** 4d: irreversible, so it says exactly what happens and needs the name typed. */
-function ConfirmReveal({ season, onDone }: { season: Season; onDone: () => void }) {
+function ConfirmReveal({ groupId, season, onDone }: { groupId: string; season: Season; onDone: () => void }) {
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -206,7 +217,7 @@ function ConfirmReveal({ season, onDone }: { season: Season; onDone: () => void 
     event.preventDefault()
     setBusy(true)
     setError(null)
-    const problem = await runReveal(season.id)
+    const problem = await runReveal(groupId, season.id)
     setBusy(false)
     // On an error, stay here with the message; Back shows the season card,
     // which offers "Finish Reveal" if the cutoff already happened (4e).
@@ -248,14 +259,14 @@ function ConfirmReveal({ season, onDone }: { season: Season; onDone: () => void 
 }
 
 /** 4e: the cutoff happened but the recap wasn't saved. The same job finishes it. */
-function FinishReveal({ season }: { season: Season }) {
+function FinishReveal({ groupId, season }: { groupId: string; season: Season }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function finish() {
     setBusy(true)
     setError(null)
-    setError(await runReveal(season.id))
+    setError(await runReveal(groupId, season.id))
     setBusy(false)
   }
 
@@ -291,6 +302,7 @@ function PushSteps({ season }: { season: Season }) {
         <li>Open the Firebase console → Messaging.</li>
         <li>New campaign → Notifications.</li>
         <li>Title &quot;{RECAP_NOTIFICATION_TEXT}&quot;, target the web app, send now.</li>
+        <li>It reaches every group&apos;s phones, so send it once both groups have revealed.</li>
         <li>
           Optional, so it opens the recap directly: Additional options → Custom data, key <code>recap</code>, value{' '}
           <code>{season.id}</code>.
@@ -300,6 +312,31 @@ function PushSteps({ season }: { season: Season }) {
         {copied === 'text' ? 'Copied ✓' : 'Copy notification text'}
       </button>
     </div>
+  )
+}
+
+/** 4c: the group's invite link to share, with Copy link (Triantafyllos, 11 Dec 2026). */
+function InviteLink({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false)
+  const link = `${location.origin}/j/${code}`
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  return (
+    <section className="admin__section">
+      <h2 className="admin__heading">Invite link</h2>
+      <p className="small">{link}</p>
+      <button className="secondary-button" type="button" onClick={copy}>
+        {copied ? 'Copied ✓' : 'Copy link'}
+      </button>
+    </section>
   )
 }
 

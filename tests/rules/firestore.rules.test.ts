@@ -21,6 +21,7 @@ import {
 import {
   ADMIN_UID,
   INVITE_CODE,
+  SCOPES,
   SEASON_ID,
   addMember,
   commitTap,
@@ -28,8 +29,11 @@ import {
   dbOf,
   seasonEnd,
   seasonStart,
+  scopeAdminUid,
+  seasonPath,
   seedBasics,
   setSeason,
+  useScope,
 } from './helpers'
 
 let env: RulesTestEnvironment
@@ -50,7 +54,7 @@ afterAll(async () => {
 const as = (uid: string) => dbOf(env.authenticatedContext(uid))
 const anonymous = () => dbOf(env.unauthenticatedContext())
 
-describe('joining', () => {
+describe('test season: joining (before groups)', () => {
   test('anyone with a valid invite code can create their own device', async () => {
     await assertSucceeds(
       setDoc(doc(as('alice'), 'devices', 'alice'), { personId: 'nikos', inviteCode: INVITE_CODE }),
@@ -139,123 +143,157 @@ describe('joining', () => {
     await assertFails(getDocs(collection(as('stranger'), 'people')))
   })
 
-  test('invite codes are never readable', async () => {
-    await addMember(env, 'alice', 'nikos')
-    await assertFails(getDoc(doc(as('alice'), 'invites', INVITE_CODE)))
-    await assertFails(getDoc(doc(as(ADMIN_UID), 'invites', INVITE_CODE)))
+  test('an invite code can be looked up by someone who has it, never listed', async () => {
+    await assertSucceeds(getDoc(doc(as('alice'), 'invites', INVITE_CODE)))
+    await assertFails(getDoc(doc(anonymous(), 'invites', INVITE_CODE)))
+    await assertFails(getDocs(collection(as('alice'), 'invites')))
+    await assertFails(getDocs(collection(as(ADMIN_UID), 'invites')))
+    await assertFails(setDoc(doc(as('alice'), 'invites', 'mine'), { groupId: 'friends' }))
   })
 })
 
-describe('tapping', () => {
-  beforeEach(async () => {
-    await addMember(env, 'alice', 'nikos')
+describe.each(SCOPES)('$name', (scope) => {
+  beforeEach(() => {
+    useScope(scope)
   })
 
-  test('a member can add one beer', async () => {
-    await assertSucceeds(commitTap(as('alice'), { uid: 'alice', personId: 'nikos' }))
-  })
-
-  test('the total can only go up by exactly one', async () => {
-    await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', totalStep: 2 }))
-    await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', totalStep: -1 }))
-  })
-
-  test('the tap and the +1 only work together', async () => {
-    await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', only: 'tap' }))
-    await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', only: 'season' }))
-  })
-
-  test('you can only tap as yourself', async () => {
-    await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'maria' }))
-    await assertFails(commitTap(as('alice'), { uid: 'bob', personId: 'nikos' }))
-  })
-
-  test('non-members cannot tap', async () => {
-    await assertFails(commitTap(as('stranger'), { uid: 'stranger', personId: 'nikos' }))
-  })
-
-  test('tap times in the future are rejected (beyond 5 minutes of clock drift)', async () => {
-    const inTenMinutes = Timestamp.fromMillis(Date.now() + 10 * 60 * 1000)
-    const inOneMinute = Timestamp.fromMillis(Date.now() + 60 * 1000)
-    await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', tappedAt: inTenMinutes }))
-    await assertSucceeds(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', tappedAt: inOneMinute }))
-  })
-
-  test("tap times must fall inside the season's dates (end is exclusive)", async () => {
-    const before = Timestamp.fromMillis(seasonStart.toMillis() - 1)
-    await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', tappedAt: before }))
-
-    // Move the season into the past so its end is before "now".
-    const hour = 60 * 60 * 1000
-    const endsAt = Date.now() - hour
-    await setSeason(env, {
-      startsAt: Timestamp.fromMillis(endsAt - hour),
-      endsAt: Timestamp.fromMillis(endsAt),
+  describe('tapping', () => {
+    beforeEach(async () => {
+      await addMember(env, 'alice', 'nikos')
     })
-    const atEnd = Timestamp.fromMillis(endsAt)
-    const justBeforeEnd = Timestamp.fromMillis(endsAt - 1)
-    await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', tappedAt: atEnd }))
-    await assertSucceeds(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', tappedAt: justBeforeEnd }))
-  })
 
-  test('closed and revealed seasons accept no taps (the hard cutoff)', async () => {
-    await setSeason(env, { status: 'closed' })
-    await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos' }))
-    await setSeason(env, { status: 'revealed' })
-    await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos' }))
-  })
-
-  test('members can read the total but not the tap log', async () => {
-    await assertSucceeds(getDoc(doc(as('alice'), 'seasons', SEASON_ID)))
-    await assertFails(getDocs(collection(as('alice'), 'seasons', SEASON_ID, 'taps')))
-    await assertSucceeds(getDocs(collection(as(ADMIN_UID), 'seasons', SEASON_ID, 'taps')))
-  })
-
-  test('nobody but the scripts can create or delete seasons', async () => {
-    await assertFails(
-      setDoc(doc(as(ADMIN_UID), 'seasons', '2030'), {
-        status: 'open',
-        startsAt: seasonStart,
-        endsAt: seasonEnd,
-        total: 0,
-      }),
-    )
-  })
-})
-
-describe('reveal', () => {
-  beforeEach(async () => {
-    await addMember(env, 'alice', 'nikos')
-  })
-
-  test('only the admin can close a season', async () => {
-    await assertFails(updateDoc(doc(as('alice'), 'seasons', SEASON_ID), { status: 'closed' }))
-    await assertSucceeds(updateDoc(doc(as(ADMIN_UID), 'seasons', SEASON_ID), { status: 'closed' }))
-  })
-
-  test('steps go in order: open → closed → revealed', async () => {
-    await assertFails(updateDoc(doc(as(ADMIN_UID), 'seasons', SEASON_ID), { status: 'revealed' }))
-  })
-
-  test('revealing needs the recap in the same batch', async () => {
-    await setSeason(env, { status: 'closed' })
-    const db = as(ADMIN_UID)
-    await assertFails(updateDoc(doc(db, 'seasons', SEASON_ID), { status: 'revealed' }))
-
-    const batch = writeBatch(db)
-    batch.set(doc(db, 'seasons', SEASON_ID, 'recap', 'final'), { total: 0 })
-    batch.update(doc(db, 'seasons', SEASON_ID), { status: 'revealed' })
-    await assertSucceeds(batch.commit())
-  })
-
-  test('members can read the recap only once the season is revealed', async () => {
-    const recap = doc(as('alice'), 'seasons', SEASON_ID, 'recap', 'final')
-    await env.withSecurityRulesDisabled(async (context) => {
-      await setDoc(doc(dbOf(context), 'seasons', SEASON_ID, 'recap', 'final'), { total: 0 })
+    test('a member can add one beer', async () => {
+      await assertSucceeds(commitTap(as('alice'), { uid: 'alice', personId: 'nikos' }))
     })
-    await assertFails(getDoc(recap))
-    await setSeason(env, { status: 'revealed' })
-    await assertSucceeds(getDoc(recap))
+
+    test('the total can only go up by exactly one', async () => {
+      await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', totalStep: 2 }))
+      await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', totalStep: -1 }))
+    })
+
+    test('the tap and the +1 only work together', async () => {
+      await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', only: 'tap' }))
+      await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', only: 'season' }))
+    })
+
+    test('you can only tap as yourself', async () => {
+      await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'maria' }))
+      await assertFails(commitTap(as('alice'), { uid: 'bob', personId: 'nikos' }))
+    })
+
+    test('non-members cannot tap', async () => {
+      await assertFails(commitTap(as('stranger'), { uid: 'stranger', personId: 'nikos' }))
+    })
+
+    test('tap times in the future are rejected (beyond 5 minutes of clock drift)', async () => {
+      const inTenMinutes = Timestamp.fromMillis(Date.now() + 10 * 60 * 1000)
+      const inOneMinute = Timestamp.fromMillis(Date.now() + 60 * 1000)
+      await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', tappedAt: inTenMinutes }))
+      await assertSucceeds(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', tappedAt: inOneMinute }))
+    })
+
+    test("tap times must fall inside the season's dates (end is exclusive)", async () => {
+      const before = Timestamp.fromMillis(seasonStart.toMillis() - 1)
+      await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', tappedAt: before }))
+
+      // Move the season into the past so its end is before "now".
+      const hour = 60 * 60 * 1000
+      const endsAt = Date.now() - hour
+      await setSeason(env, {
+        startsAt: Timestamp.fromMillis(endsAt - hour),
+        endsAt: Timestamp.fromMillis(endsAt),
+      })
+      const atEnd = Timestamp.fromMillis(endsAt)
+      const justBeforeEnd = Timestamp.fromMillis(endsAt - 1)
+      await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', tappedAt: atEnd }))
+      await assertSucceeds(commitTap(as('alice'), { uid: 'alice', personId: 'nikos', tappedAt: justBeforeEnd }))
+    })
+
+    test('closed and revealed seasons accept no taps (the hard cutoff)', async () => {
+      await setSeason(env, { status: 'closed' })
+      await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos' }))
+      await setSeason(env, { status: 'revealed' })
+      await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos' }))
+    })
+
+    test('members can read the total but not the tap log', async () => {
+      await assertSucceeds(getDoc(doc(as('alice'), seasonPath())))
+      await assertFails(getDocs(collection(as('alice'), seasonPath(), 'taps')))
+      await assertSucceeds(getDocs(collection(as(scopeAdminUid()), seasonPath(), 'taps')))
+    })
+
+    test('nobody but the scripts can create or delete seasons', async () => {
+      await assertFails(
+        setDoc(doc(as(scopeAdminUid()), seasonPath().replace(SEASON_ID, '2030')), {
+          status: 'open',
+          startsAt: seasonStart,
+          endsAt: seasonEnd,
+          total: 0,
+        }),
+      )
+    })
+  })
+
+  describe('reveal', () => {
+    beforeEach(async () => {
+      await addMember(env, 'alice', 'nikos')
+    })
+
+    test('only the admin can close a season', async () => {
+      await assertFails(updateDoc(doc(as('alice'), seasonPath()), { status: 'closed' }))
+      await assertSucceeds(updateDoc(doc(as(scopeAdminUid()), seasonPath()), { status: 'closed' }))
+    })
+
+    test('steps go in order: open → closed → revealed', async () => {
+      await assertFails(updateDoc(doc(as(scopeAdminUid()), seasonPath()), { status: 'revealed' }))
+    })
+
+    test('revealing needs the recap in the same batch', async () => {
+      await setSeason(env, { status: 'closed' })
+      const db = as(scopeAdminUid())
+      await assertFails(updateDoc(doc(db, seasonPath()), { status: 'revealed' }))
+
+      const batch = writeBatch(db)
+      batch.set(doc(db, seasonPath(), 'recap', 'final'), { total: 0 })
+      batch.update(doc(db, seasonPath()), { status: 'revealed' })
+      await assertSucceeds(batch.commit())
+    })
+
+    test('members can read the recap only once the season is revealed', async () => {
+      const recap = doc(as('alice'), seasonPath(), 'recap', 'final')
+      await env.withSecurityRulesDisabled(async (context) => {
+        await setDoc(doc(dbOf(context), seasonPath(), 'recap', 'final'), { total: 0 })
+      })
+      await assertFails(getDoc(recap))
+      await setSeason(env, { status: 'revealed' })
+      await assertSucceeds(getDoc(recap))
+    })
+  })
+
+  describe('admin, per season', () => {
+    beforeEach(async () => {
+      await addMember(env, 'alice', 'nikos')
+    })
+
+    test('the admin can read the whole tap log (for Reveal); members cannot', async () => {
+      await assertSucceeds(getDocs(collection(as(scopeAdminUid()), seasonPath(), 'taps')))
+      await assertFails(getDocs(collection(as('alice'), seasonPath(), 'taps')))
+    })
+
+    test('the whole Reveal works as the app does it: close, then recap + revealed in one batch', async () => {
+      const db = as(scopeAdminUid())
+      await assertSucceeds(updateDoc(doc(db, seasonPath()), { status: 'closed' }))
+      const batch = writeBatch(db)
+      batch.set(doc(db, seasonPath(), 'recap', 'final'), {
+        total: 1,
+        people: { nikos: 'Nikos' },
+        taps: [{ p: 'nikos', t: 1000 }],
+        revealedAt: serverTimestamp(),
+      })
+      batch.update(doc(db, seasonPath()), { status: 'revealed' })
+      await assertSucceeds(batch.commit())
+      await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos' }))
+    })
   })
 })
 
@@ -267,7 +305,7 @@ describe('time sync', () => {
   })
 })
 
-describe('admin overview', () => {
+describe('test season: admin overview', () => {
   beforeEach(async () => {
     await addMember(env, 'alice', 'nikos')
     await addMember(env, 'bob', 'maria')
@@ -279,25 +317,5 @@ describe('admin overview', () => {
 
   test("members can't list other people's devices", async () => {
     await assertFails(getDocs(collection(as('alice'), 'devices')))
-  })
-
-  test('the admin can read the whole tap log (for Reveal); members cannot', async () => {
-    await assertSucceeds(getDocs(collection(as(ADMIN_UID), 'seasons', SEASON_ID, 'taps')))
-    await assertFails(getDocs(collection(as('alice'), 'seasons', SEASON_ID, 'taps')))
-  })
-
-  test('the whole Reveal works as the app does it: close, then recap + revealed in one batch', async () => {
-    const db = as(ADMIN_UID)
-    await assertSucceeds(updateDoc(doc(db, 'seasons', SEASON_ID), { status: 'closed' }))
-    const batch = writeBatch(db)
-    batch.set(doc(db, 'seasons', SEASON_ID, 'recap', 'final'), {
-      total: 1,
-      people: { nikos: 'Nikos' },
-      taps: [{ p: 'nikos', t: 1000 }],
-      revealedAt: serverTimestamp(),
-    })
-    batch.update(doc(db, 'seasons', SEASON_ID), { status: 'revealed' })
-    await assertSucceeds(batch.commit())
-    await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos' }))
   })
 })

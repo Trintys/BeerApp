@@ -5,12 +5,14 @@ import { usePeople, type Season } from '../data'
 import { startsInText } from '../lib/countdown'
 
 interface Props {
+  /** The group whose members are listed. */
+  groupId: string
   nextSeason: Season | undefined
   now: number
 }
 
-export function StartsInScreen({ nextSeason, now }: Props) {
-  const people = usePeople(true)
+export function StartsInScreen({ groupId, nextSeason, now }: Props) {
+  const people = usePeople(groupId)
 
   return (
     <main className="screen screen--centered">

@@ -6,7 +6,7 @@ import type { RecapSnapshot } from '../lib/recap'
 export type SeasonStatus = 'open' | 'closed' | 'revealed'
 
 export interface Season {
-  /** "2027", or e.g. "test-2026" for the test run. */
+  /** "2027" (each group has its own). */
   id: string
   status: SeasonStatus
   /** First moment of the season (inclusive). */
@@ -23,10 +23,14 @@ export interface Person {
   displayName: string
 }
 
-/** Someone on this phone who has joined. */
+/** Someone on this phone who has joined a group (one group per phone). */
 export interface Member {
   uid: string
+  /** The friend group this phone joined (docs/PLAN.md section 11). */
+  groupId: string
   personId: string
+  /** This login is the group's admin (set on the group by the setup script). */
+  admin: boolean
   /** Signed in with Google on this phone (admin mode); otherwise an anonymous login. */
   google: boolean
 }
@@ -37,11 +41,12 @@ export interface Device {
   personId: string
 }
 
-/** What admin mode can see. Only Billis's Google account gets `admin`. */
+/** What admin mode can see. Only the group's admin account gets `admin`. */
 export type AdminView =
   | { state: 'loading' }
   | { state: 'not-admin' }
-  | { state: 'admin'; devices: Device[] }
+  /** `inviteCode` is the group's code for the Invite link card (4c), if set. */
+  | { state: 'admin'; devices: Device[]; inviteCode: string | null }
 
 export type Session =
   | { state: 'loading' }
@@ -68,15 +73,15 @@ export type PushStatus = 'unsupported' | 'ask' | 'on' | 'blocked'
  */
 export interface Backend {
   watchSession(onChange: (session: Session) => void): Unsubscribe
-  /** All seasons. Members only. */
-  watchSeasons(onChange: (seasons: Season[]) => void): Unsubscribe
-  /** Everyone who has joined. Members only. */
-  watchPeople(onChange: (people: Person[]) => void): Unsubscribe
+  /** All of a group's seasons. Its members only. */
+  watchSeasons(groupId: string, onChange: (seasons: Season[]) => void): Unsubscribe
+  /** Everyone who has joined a group. Its members only. */
+  watchPeople(groupId: string, onChange: (people: Person[]) => void): Unsubscribe
   /**
    * One day's beers per person (Today). Members can only read the day that's
    * running now; `dayId` is "2027-03-14" (src/lib/days.ts).
    */
-  watchDay(seasonId: string, dayId: string, onChange: (counts: DayCounts) => void): Unsubscribe
+  watchDay(groupId: string, seasonId: string, dayId: string, onChange: (counts: DayCounts) => void): Unsubscribe
   /**
    * Measures the phone clock's offset to the server and saves it, so corrected
    * time is right (README "Corrected time"). Does nothing offline or before
@@ -93,25 +98,25 @@ export interface Backend {
    * Google account this phone signed in with, then asks for one again.
    */
   switchGoogleAccount(): Promise<void>
-  /** Admin mode: who has joined, on which phones. Says `not-admin` for anyone else. */
-  watchAdmin(onChange: (view: AdminView) => void): Unsubscribe
+  /** Admin mode: who has joined the group, on which phones. Says `not-admin` for anyone else. */
+  watchAdmin(groupId: string, onChange: (view: AdminView) => void): Unsubscribe
   /**
    * Admin only: the hard cutoff, then freezes every tap into the recap and marks
    * the season revealed (docs/PLAN.md "Reveal"). Safe to press again if it
    * stopped halfway. Needs signal.
    */
-  reveal(seasonId: string): Promise<void>
+  reveal(groupId: string, seasonId: string): Promise<void>
   /**
    * The frozen recap of a revealed season (src/lib/recap.ts). Members can read
    * it once the season is revealed. Kept in the phone's cache after the first
    * load, so it opens offline too.
    */
-  loadRecap(seasonId: string): Promise<RecapSnapshot>
+  loadRecap(groupId: string, seasonId: string): Promise<RecapSnapshot>
   /** Whether this phone can get notifications and whether it already does. */
   pushStatus(): Promise<PushStatus>
   /**
    * Asks for notification permission and saves this phone's push address on
-   * its device record, so the Firebase console can reach it. Must be called
+   * its member record, so the Firebase console can reach it. Must be called
    * straight from a tap (iPhone only allows asking then). Resolves to the new status.
    */
   enablePush(member: Member): Promise<PushStatus>
@@ -120,7 +125,10 @@ export interface Backend {
    * changed (they can rotate). Call when the app opens. Never throws.
    */
   refreshPush(member: Member): Promise<void>
-  /** Joins with an invite code; resolves once this phone is a member. */
+  /**
+   * Joins the group an invite code belongs to; resolves once this phone is a
+   * member. Fails if the code isn't valid.
+   */
   join(name: string, inviteCode: string): Promise<void>
   /**
    * Adds one beer to a season, and to that day's record for Today. Returns

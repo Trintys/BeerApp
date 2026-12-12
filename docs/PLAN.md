@@ -59,7 +59,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **Decided 12 Dec 2026: install first on every system** (Install screens 1e, 1e2, 1h, 1f with a quiet "Continue in the browser"; README "Screens"). Started as an Install screen for iPhones opening the invite link in Safari (README "Screens", section 10 idea 5). Wireframes 1e and 1f drawn in Figma (section "1 · Joining & start"), **waiting for Billis's review**, then build. **Joining wireframes updated the same day for the log-in page** (1a/1b with the invite-code field, new 1c without a link, 1g Start a new group, deferred to the next version, invite link on Admin 4c; DESIGN-NOTES "Joining wireframes updated"). **Decided 12 Dec (Billis): drop `start_url`**, so the icon keeps the invite link (README "Joining", section 11 gap 2). Built together with the Install screen.
 
-**Two groups in 2027 (decided 12 Dec 2026, Billis):** Billis's and Triantafyllos's friend groups, separate, same features, one group per person; the test season stays in the database for stats only and must not show in members' apps; Triantafyllos becomes a test-season admin too. Gap list and fixes in section 11, "Two groups in 2027": **agreed 12 Dec, fix the gaps first**; every phone rejoins through the new log-in (no migration). Being built.
+**Two groups in 2027 (decided 12 Dec 2026, Billis):** Billis's and Triantafyllos's friend groups, separate, same features, one group per person. The test season gets revealed in the next days (recap for everyone in it), then retired; real users only see Starts in… until 1 January. Billis stays the test season's only admin. **Group build done 12 Dec (local commit, not deployed)**: details, checks and the go-live steps are in section 11, "Two groups in 2027".
 
 **Ideas list (11 Dec 2026):** Triantafyllos's running list of things to look into is in section 10, "Ideas to look into". Ideas only, nothing decided or built.
 
@@ -146,6 +146,20 @@ Keep adding to this list as new cases come up; tick them off in a test session.
 ---
 
 ## 3. Data model
+
+**Since the group build (12 Dec 2026, section 11):** each friend group has its own copy of the seasons and people below, under `groups/{groupId}/`, and a phone joins through `members/{uid}` instead of `devices/{uid}`:
+
+```
+invites/{code}                       groupId; a phone that has the code can look it up, never list
+members/{uid}                        groupId, personId, inviteCode, fcmToken; one group per phone
+groups/{groupId}                     name, adminUid (the group's one admin)
+groups/{groupId}/private/invite      code (the admin's Invite link card, 4c); admin only
+groups/{groupId}/people/{personId}   as people/ below; the admin's own is reserved
+groups/{groupId}/seasons/{seasonId}  as seasons/ below, with taps, days and recap
+```
+
+The top-level `devices`, `people` and `seasons` below are now the **test season's** data, kept for its stats; the groups' apps never read them.
+
 
 ```
 invites/{code}                       no client can read this; created by hand in the console
@@ -521,7 +535,7 @@ devices/{uid}                        groupId, personId, fcmToken
 - 2027 runs **two groups**: Billis's friend group (Billis admin) and Triantafyllos's friend group (Triantafyllos admin). Same features in both, fully separate (total, Today, recap, leaderboard).
 - **One group per person**, no overlaps.
 - **The test season (`phone-tests`) is kept in the database for stats only.** It must not show up in, or affect, a member's app in 2027.
-- **Triantafyllos becomes an admin of the test season too.**
+- ~~**Triantafyllos becomes an admin of the test season too.**~~ Dropped the same day (see below).
 - Groups are set up by hand (no "Start a new group" in v1, see the 12 Dec 1g decision).
 
 **Gaps in today's build and proposed fixes (Claude, 12 Dec 2026, waiting for Billis's review):**
@@ -537,7 +551,7 @@ devices/{uid}                        groupId, personId, fcmToken
 10. **`wipe`.** The test season is kept, so `wipe` no longer deletes it. What's left for `wipe`: maybe nothing; testers who aren't in either group get handled by the group list in 7.
 11. **Free plan.** Two groups of about 6 stay far inside Spark's limits (one read per tap per open phone). No change.
 
-**Making Triantafyllos an admin of the test season (Claude, 12 Dec, waiting for OK):** admin is set in code plus one console step, like Billis's on 3 Dec. (1) Rules: `isAdmin()` accepts a list of two account IDs instead of one, with rule tests; (2) app: the Admin item shows for Triantafyllos too; (3) deploy rules then app; (4) on his phone, 👤 → Admin → Sign in with Google (linking keeps his phone's login, so his ID is the one on his taps); (5) add that ID to the list and deploy the rules again; (6) mark his person `reserved: true` in the console. Trade-off: as admin he can read the test season's whole tap log (everyone's personal counts) and press Reveal. Steps 3, 5 and 6 change the live project, so they wait for Billis's go.
+**~~Making Triantafyllos an admin of the test season~~ (Claude, 12 Dec; dropped, Billis stays the only test-season admin):** admin is set in code plus one console step, like Billis's on 3 Dec. (1) Rules: `isAdmin()` accepts a list of two account IDs instead of one, with rule tests; (2) app: the Admin item shows for Triantafyllos too; (3) deploy rules then app; (4) on his phone, 👤 → Admin → Sign in with Google (linking keeps his phone's login, so his ID is the one on his taps); (5) add that ID to the list and deploy the rules again; (6) mark his person `reserved: true` in the console. Trade-off: as admin he can read the test season's whole tap log (everyone's personal counts) and press Reveal. Steps 3, 5 and 6 change the live project, so they wait for Billis's go.
 
 **Decided (Billis, 12 Dec 2026): fix the gaps first, then make Triantafyllos an admin.** "i think it is better to fix these gaps first to have the infra ready. i agree with the direction on all, and honestly i dont mind ditching all old devices and having to go over the new process for all, even for pavlos." So:
 - Fixes 1 to 6 and 8 to 11 above are agreed as proposed.
@@ -549,4 +563,21 @@ devices/{uid}                        groupId, personId, fcmToken
   - So the test season's rules stay as they are (it's revealed before the group build goes live), and fix 8's open question is answered.
 
 
-**Suggested order:** (a) Triantafyllos as test-season admin (small, now); (b) the group build together with the log-in page and Install screens, before the 20 Dec installs, so people install and join once, straight into their group; (c) before 1 January: delete the top-level `2027`, run the group list script, `create-season` per group, check every phone has the new build.
+- **Triantafyllos is not a test-season admin after all** (Billis, 12 Dec 2026: "no i will remain admin for the test, not related."). Billis stays the test season's only admin; Triantafyllos is the admin of his own group.
+
+**Built 12 Dec 2026 (local commit, not deployed): the group build** (fixes 1 to 7):
+- Rules: `members/`, `groups/{id}` with `adminUid`, per-group people and seasons with the same season rules as before (taps, Today, Reveal, recap), invite codes that name their group and can be looked up by exact code. The test season's rules are unchanged. 98 rule tests (the season tests now run for both a group's season and the test season, plus `tests/rules/groups.rules.test.ts`: joining a group, groups never seeing each other or the test season, one admin per group, the invite code readable by its admin only).
+- App: joins the code's group, reads only its own group, shows Admin to the group's admin, and Admin has the **Invite link** card (4c) with Copy link. The "recap ready" push steps say it reaches every group, so send it once both groups have revealed (fix 9 (a), Claude's wording). A phone from before groups has no member record, so it shows Join and rejoins (no migration, as decided).
+- `src/updates.ts` (fix 6): reloads when a new version has taken over, only in the first 10 s after opening or coming back to the front, while in the background, or the next time it goes to the background. Never mid-tap.
+- Scripts: `setup-group` (group, invite code, admin, reserved name; safe to rerun), `create-season --group`, a two-group Emulator seed.
+- Checked: 98 rule tests, 43 unit tests, lint, build; on the Emulator in a browser: two groups joined with their own codes, each sees only its own total and Today, a wrong code is refused, `setup-group` finds the admin's phone and the Admin item appears only for that phone, the admin's name is then refused on a new phone; admin screen with the Invite link card checked with fake data (Google sign-in can't open from the sandbox, so the live admin screen is untested until a real phone).
+- Not built: the log-in page and Install screens (the other thread, waiting for wireframe review). Until they land, the Join screen is the old one, which already takes the code from the link.
+
+**To go live, in this order** (each step needs Billis's go; nothing here has been done):
+1. Billis presses **Reveal** on the test season in today's app and everyone looks at the test recap. This must happen **before** step 3: the group build never shows the test season.
+2. `npm run setup-group -- --group <billis's group id> --name "<name>" --admin Billis --admin-uid 2SyegCwwWwhVdXgSXrrFGUmfm752 --key <key.json> --yes` (his phone keeps that account ID), and `npm run setup-group -- --group <tri's group id> --name "<name>" --admin Triantafyllos --key <key.json> --yes` (Triantafyllos becomes admin when it's run again after he joins). Then `npm run create-season -- --group <id> --from 2027 --until 2031 --key <key.json> --yes` for each group.
+3. Deploy the rules, then the app (README "Deploying").
+4. Delete the old top-level `2027` season in the console (empty; phones still on the old build would otherwise tap into it after midnight), and the old invite code.
+5. Everyone opens their group's invite link and joins; Triantafyllos runs step 2 again for his group.
+
+**Suggested order (12 Dec, before the build):** (a) Triantafyllos as test-season admin (small, now; dropped, see above); (b) the group build together with the log-in page and Install screens, before the 20 Dec installs, so people install and join once, straight into their group; (c) before 1 January: delete the top-level `2027`, run the group list script, `create-season` per group, check every phone has the new build.

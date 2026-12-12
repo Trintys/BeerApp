@@ -24,5 +24,3 @@ export function nameProblem(raw: string): string | null {
   return null
 }
 
-/** Billis's person ID. The name is reserved; only phones joined as Billis see admin mode. */
-export const ADMIN_PERSON_ID = 'billis'

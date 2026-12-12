@@ -158,7 +158,7 @@ Wireframes of every screen, admin included (layout only, no style), are on the F
 ### Look & feel
 - **Subtle, minimal visuals; the fun is in the tap.** Clean screens, one accent colour, lots of space. The entertainment comes from the interactions, not decoration.
 - **Tactile, slightly 3D elements.** The + button presses down into its base, and small things (a "+1", bubbles, a sticker) pop out on tap.
-- **Light mode only**, on a white base, with a bit of glass (frosted, light-catching surfaces like newer iOS). It's a personal app with its own character, not a copy of Apple's apps.
+- **Light mode only**, on a white base. ~~With a bit of glass (frosted, light-catching surfaces like newer iOS).~~ **Changed 12 Dec 2026 (Billis): the bottle's ink-and-marker style replaces the glass.** No frosted glass, blur or soft 3D shadows; depth comes from the yellow marker printed off the ink line, hatching and the press-down motion. Every screen follows the bottle's style (UI v1 draft in Figma, waiting for review; `docs/DESIGN-NOTES.md`, "UI v1"). It's a personal app with its own character, not a copy of Apple's apps.
 - Follows Apple-style design principles: feedback on touch-down, spring motion, and a calmer version for phones with reduced motion turned on.
 - Mockups: [Figma file](https://www.figma.com/design/NAijoLEYKs1I2LcChjM8Pg).
 - Details get decided screen by screen in Figma. **Development doesn't wait for the designs:** we build an MVP with plain screens first and apply each design when it's picked.

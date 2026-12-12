@@ -150,7 +150,7 @@ Whatever is chosen: **no secret key ever goes in the app or the repo.**
 
 **Admin mode** (not a screen of its own for others): an "Admin" item in the same menu, **shown only on phones joined as Billis** (decided 28 Nov 2026; the name is reserved, so friends never see it). Opening it asks for Google sign-in the first time; only Billis's Google account gets admin rights (the rules check the account, not the name). It holds who has joined and Reveal. Billis may be signed in as admin on more than one device. How admins work with multiple groups is decided when that version comes (see "Out of scope").
 
-No install-guide screen: Billis installs the PWA on everyone's phone himself.
+~~No install-guide screen: Billis installs the PWA on everyone's phone himself.~~ **Changed 12 Dec 2026 (Billis): an Install screen for iPhones.** On an iPhone, the invite link opened in Safari (not the installed app) shows the Add to Home Screen steps **before** Join, because the installed app starts with empty storage and joining in Safari first is wasted. A small "Continue in Safari" link goes to Join as before (admin in a Safari tab). Opened in an in-app browser (WhatsApp, Viber, Instagram, …) or another browser, it says "Open this link in Safari" with a Copy link button. Android, laptops and the installed app don't see it. Why: iPhone has no install prompt at all, so the steps have to be shown (details in `docs/PLAN.md` section 10, idea 5). Wireframe round in Figma before code.
 
 Wireframes of every screen, admin included (layout only, no style), are on the Figma page **"Wireframes – v1 (layout only)"**; what's on it and the open questions are in [`docs/DESIGN-NOTES.md`](docs/DESIGN-NOTES.md).
 

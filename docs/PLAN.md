@@ -41,6 +41,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - ✅ **Recap, My seasons and Admin reviewed (6 Dec).** Recap: new order with 8 cards (total, your cards, then group cards with the leaderboard last; new "beer twin" and "around the clock" cards). My seasons approved as is. Admin approved as a direction, with 4b, 4e, 4f. Details in DESIGN-NOTES, "Review round 4"; order in README "End of year". Figma redrawn the same day (frames 3.1 to 3.8; old 3a to 3f archived).
 - ⬜ Review Joining (Claude's 1c suggestion is in DESIGN-NOTES).
 - ✅ + button picked (10 Dec): v13 Bottle 1 · Tall & slim. Built 11 Dec (see above).
+- ⬜ **UI v1, every screen in the bottle's style (started 12 Dec, Billis's ask):** style sheet, shared components and two styled screens (R1 live counter, 1a log in) are in Figma, section "UI v1 · style from the bottle" on the wireframes page. **Waiting for Billis's review**, plus one choice: ink replaces the README's "bit of glass" or not. Then the remaining screens, then the app changes (DESIGN-NOTES, "UI v1").
 - Rule: new screens get a wireframe round before code (section 6).
 
 **Building in small slices** (agreed 3 Dec 2026, so not too much code lands at once): ✅ 1 counter layout, ✅ 2 last-day countdown, ✅ 5 cling (all three deployed 3 Dec). ✅ **3 My seasons + ended-season screen** and ✅ **4 Recap screen + the dot on 👤** (built 6 Dec, not deployed; see section 8).

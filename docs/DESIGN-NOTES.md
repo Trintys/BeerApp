@@ -133,6 +133,11 @@ Decided (10 Nov 2026, now also in the README):
 - **Admin** is an item in the same menu, only for Billis's account, on any of his devices.
 - **Leaderboard** in the recap always shows everyone, full ranking.
 
+### Install screen for iPhones (12 Dec 2026)
+- **Why:** on Triantafyllos's iPhone (11 Dec) Safari never suggested installing the app, and nothing from Safari carried into the home-screen app. Billis: "id like to have all this smoother". iPhone has no install prompt a page can trigger, so the steps must be shown (facts and sources in `PLAN.md` section 10, idea 5).
+- **Decided (Billis, 12 Dec, "Yes, as proposed"):** an Install screen before Join on iPhones in Safari, plus an "Open in Safari" screen for in-app and other browsers. Replaces the 9 Nov "no install-guide screen" decision.
+- **Wireframes (12 Dec, waiting for Billis's review):** in section "1 · Joining & start", **1e · Install (iPhone, in Safari)**: title, "Add it to your Home Screen first, then open it from there.", five numbered steps (••• next to the address bar, Share, Add to Home Screen (maybe under View More), keep Open as Web App on and tap Add, open it from the Home Screen), each with a placeholder for a picture of the button, and a small "Continue in Safari" link that goes to 1a. **1f · Open in Safari**: "Open this link in Safari to install the app. This browser can't add it to your Home Screen.", a **Copy link** button, and "Then open Safari and paste it in the address bar." Claude's calls, easy to change: 1f has no "continue here" link (nothing to do in an in-app browser), and 1e shows the iOS 26 steps only (older iOS just skips step 1).
+
 ## Next on the counter screen: Today (27 Nov 2026)
 **Today** (who has drunk beers today and how many each, resets at midnight Athens time) is now part of v1; see README "Today". Before picking the + button, design **where Today sits on the counter screen** without making it feel busy. **Decided 3 Dec 2026: on the right of the number (2a)**, see "Review round 1" above. Then pick the button with Today in place.
 - **Billis's first idea (28 Nov 2026, to try in the wireframes, not decided):** Today in the **same row as the big number, on its right**, so the bottom half holds only the + button. (Seen in the plain build: Today under the + button feels like an afterthought.)

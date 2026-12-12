@@ -57,7 +57,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **Under discussion (11 Dec 2026): log-in page and groups made from inside the app.** Decided so far (Triantafyllos): one admin per group (its creator, via Google sign-in), creating a group is the only way to become admin, one group per phone for 2027. Still open and the proposal: section 11. Nothing built yet.
 
-**Decided 12 Dec 2026: an Install screen for iPhones** opening the invite link in Safari (README "Screens", section 10 idea 5). Next: wireframe in Figma, Billis reviews, then build.
+**Decided 12 Dec 2026: an Install screen for iPhones** opening the invite link in Safari (README "Screens", section 10 idea 5). Wireframes 1e and 1f drawn in Figma (section "1 · Joining & start"), **waiting for Billis's review**, then build.
 
 **Ideas list (11 Dec 2026):** Triantafyllos's running list of things to look into is in section 10, "Ideas to look into". Ideas only, nothing decided or built.
 

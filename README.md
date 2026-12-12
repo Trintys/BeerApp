@@ -45,6 +45,7 @@ Cost: €0 (Firebase Spark plan). Only a Google account is needed. The Firebase 
 ### Joining
 - Joining requires a **secret invite link** (`happynewbeeer.web.app/j/<code>`, a random 10-character code). Without the code you can't join. The **server checks the code** (via security rules), not just the UI.
 - On join you type your name. Nothing else.
+- **The home-screen icon keeps the invite link** (Billis, 12 Dec 2026): the manifest has no fixed `start_url`, so an app added to the home screen from `/j/<code>` opens there, with the code filled in on the log-in page, and an iPhone friend only types their name. Once joined, the phone remembers the person, so reopening it at that address just shows the counter. An app added from the plain address opens the log-in page with an empty code field (paste the link or code once).
 - **Rejoining / new phone:** open the invite link again and type the same name, and you're logged in as your existing user, so your stats don't split.
   - **Names use Latin letters only** (the Join screen refuses Greek or other scripts), so "Nikos" and "Νίκος" can't become two people.
   - Names are normalised before comparing (trimmed, case-insensitive), so "Nikos", "nikos" and "Nikos " are the same person.

@@ -6,7 +6,7 @@
 
 **Scope:** everything here is **v1**: the 2027 season, one friend group, Billis as the only admin, Athens time for everyone. Improvements and next versions get built during 2027 (README "Out of scope for v1").
 
-## Where we are (start here) · updated 12 Dec 2026
+## Where we are (start here) · updated 18 Dec 2026
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
@@ -41,7 +41,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - ✅ **Recap, My seasons and Admin reviewed (6 Dec).** Recap: new order with 8 cards (total, your cards, then group cards with the leaderboard last; new "beer twin" and "around the clock" cards). My seasons approved as is. Admin approved as a direction, with 4b, 4e, 4f. Details in DESIGN-NOTES, "Review round 4"; order in README "End of year". Figma redrawn the same day (frames 3.1 to 3.8; old 3a to 3f archived).
 - ⬜ Review Joining (Claude's 1c suggestion is in DESIGN-NOTES).
 - ✅ + button picked (10 Dec): v13 Bottle 1 · Tall & slim. Built 11 Dec (see above).
-- ⬜ **UI v1, every screen in the bottle's style (started 12 Dec, Billis's ask; due before the test season ends):** **every screen is styled in Figma (13 Dec)**, on its own page "UI v1 · style & screens": style sheet and components, counter screens, motion flows (total and Today, menu, recap dot, recap swipe), joining and install, recap and My seasons, admin. Ink replaces the README's glass; look and motion approved by Billis (12 Dec). **Next: Billis reviews the whole Figma design (his ask, 13 Dec); nothing of UI v1 goes into the app before he approves it.** Then the app changes listed in DESIGN-NOTES, "UI v1".
+- ⬜ **UI v1, every screen in the bottle's style (started 12 Dec, Billis's ask; due before the test season ends):** **every screen is styled in Figma (13 Dec)**, on its own page "UI v1 · style & screens": style sheet and components, counter screens, motion flows (total and Today, menu, recap dot, recap swipe), joining and install, recap and My seasons, admin. Ink replaces the README's glass; look and motion approved by Billis (12 Dec). **Billis approved the whole Figma design on 18 Dec 2026, and Triantafyllos builds it into the app on `main`** (with his own Claude; no cloud thread builds UI v1). The map for that is [`UI-V1-HANDOFF.md`](UI-V1-HANDOFF.md): frames with node ids, tokens, components, motion, order of work, what stays untouched. App changes list: DESIGN-NOTES, "UI v1". **Order (Billis, 18 Dec): the new design on `main` first, then the test season's recap (Reveal), then a review of how it looks, then the two-groups build** (which carries the log-in page and Install screens, so those frames wait). This replaces the 13 Dec wish that the log-in and Install work come before the test season ends. Later, not now: consider moving Today away from the top right corner.
 - Rule: new screens get a wireframe round before code (section 6).
 
 **Building in small slices** (agreed 3 Dec 2026, so not too much code lands at once): ✅ 1 counter layout, ✅ 2 last-day countdown, ✅ 5 cling (all three deployed 3 Dec). ✅ **3 My seasons + ended-season screen** and ✅ **4 Recap screen + the dot on 👤** (built 6 Dec, not deployed; see section 8).
@@ -412,6 +412,8 @@ These are additions, not swaps, and are now listed in the README's stack.
   - Not built: the "Press the beer" hint on the Figma screen (it's on the exploration frame only, not in the wireframes or README); add it if wanted.
   - **Approved the same day** by Triantafyllos (tried it in the browser with fake data, then on his iPhone over Wi-Fi) and Billis.
 - **Night of 11–12 Dec 2026: deployed** the + button. Hosting only, from Triantafyllos's laptop (his Google account has project access), commit `dd78505`; rules unchanged. Lint, 43 unit tests and build passed first; checked that the live site serves the new build. Phones: close the app fully and reopen it once to get it.
+
+- **18 Dec 2026, UI v1 handoff (docs only, nothing built or deployed):** `docs/UI-V1-HANDOFF.md` for Triantafyllos and his Claude: Figma frames with node ids, the "Beer UI" tokens and "Beer/*" text styles, components, motion, order of work, what stays untouched, go-live order. The UI v1 docs from 12 and 13 Dec (style, motion, app-changes list, every screen styled) went onto `main` with it. Billis approved the Figma design the same day.
 
 ---
 

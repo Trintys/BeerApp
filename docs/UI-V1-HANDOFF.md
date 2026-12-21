@@ -2,6 +2,8 @@
 
 **For Triantafyllos and his Claude.** Written 18 Dec 2026 from the repo docs and the Figma file. Billis approved the whole Figma design on 18 Dec 2026 and asked Triantafyllos to build it **on `main`**, in the app as it stands today (one group). The two-groups build, the log-in page and the Install screens come later (section 6 and 10). This file is a map, not a spec: it says where everything is, in which order to build it, and what must not change. It decides nothing new. If anything here contradicts the README, the README wins; if the Figma frames contradict the README on a behaviour rule, stop and ask Billis (CLAUDE.md: never swap or invent a rule).
 
+> **Done (21 Dec 2026):** UI v1 is built, on `main` and live. What differs from the frames is in `DESIGN-NOTES.md`, "UI v1 built into the app". This file stays as the map of frames, tokens and motion.
+
 **Read first, in full:** `README.md`, `docs/DESIGN-NOTES.md` (especially "UI v1", "Review round" sections and "App changes UI v1 needs") and "Where we are" at the top of `docs/PLAN.md`. Then this file.
 
 ---

@@ -5,6 +5,8 @@
 // where push can work (the installed app on an iPhone).
 
 import { useState } from 'react'
+import bell from '../assets/ui/bell.svg'
+import { InkButton } from '../components/ink/InkButton'
 import { backend, type Member, type PushStatus } from '../data'
 import { dismissNotifications } from '../lib/notificationsPrompt'
 
@@ -44,20 +46,19 @@ export function NotificationsScreen({ member, onDone }: Props) {
   }
 
   return (
-    <main className="screen notifications">
-      <div className="notifications__picture" aria-hidden="true">
-        🔔
-      </div>
-      <h1 className="title">Get told when the recap is ready</h1>
-      <p className="muted">One notification on 1 January when the year&apos;s results are in. Nothing else.</p>
+    <main className="screen notifications screen-fade">
+      {/* The ink bell with the marker off the line (Figma 1d, 191:800). */}
+      <img className="notifications__bell" src={bell} alt="" width="120" height="120" />
+      <h1 className="t-title">Get told when the recap is ready</h1>
+      <p className="t-body soft">One notification on 1 January when the year&apos;s results are in. Nothing else.</p>
       {error && <p className="error">{error}</p>}
       <div className="notifications__actions">
-        <button className="primary-button" type="button" onClick={allow} disabled={busy}>
+        <InkButton onClick={allow} disabled={busy}>
           {busy ? 'Turning on…' : 'Allow notifications'}
-        </button>
-        <button className="text-button" type="button" onClick={notNow} disabled={busy}>
+        </InkButton>
+        <InkButton kind="quiet" onClick={notNow} disabled={busy}>
           Not now
-        </button>
+        </InkButton>
       </div>
     </main>
   )

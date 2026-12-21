@@ -201,6 +201,18 @@ Billis noticed the joining wireframes didn't show what was decided on 11 Dec (th
 - **For later, not important now (Billis, 18 Dec):** consider moving **Today** away from the top right corner. Not decided, nothing to change: run with the approved design (Today on the right of the number, tops aligned, 3 Dec) first. Ideas for where it could go belong here, marked as suggestions waiting for review.
 - **Not covered by a frame:** how the plain Join screen on `main` looks without the invite-code field, and the one-line message screens. The handoff says to take 1a and 1b's look and show Billis a screenshot before deploying.
 
+### UI v1 built into the app (21 Dec 2026, Triantafyllos asked Claude to build it; not deployed)
+Triantafyllos asked a project Claude thread to build the approved Figma design and motion into the app (this replaces the 18 Dec note that no cloud thread builds it). Built on branch `claude/project-thread-wq1ebt` for Triantafyllos to review and push. Every screen on `main` follows its frame; behaviour, data, rules and the bottle are untouched.
+- **How the drawings are made:** Figma draws each outline at one fixed size, so the app generates the same construction in code at any size (`src/components/ink/`: `InkBox` for buttons, fields, cards and the menu; wobbly ink circles; the marker printed 5 px off the line). Fixed drawings (bell, calendar, chevrons, countdown dot, Today scribble, quiet underline) are the Figma SVGs, in `src/assets/ui/`. The font is self-hosted and in the offline cache.
+- **Motion:** M0 press on every control (CSS), M1 total bump + swash jiggle + Today FLIP, M2 menu drop with white wash, M3 dot pop, M4 recap drag with snap and paper slide-in (taps and arrows still work), M5 field marker line and shake, M6 crossfade. Reduced motion: fades only.
+- **Differences from Figma, waiting for Billis's look (suggestions, nothing decided):**
+  - Starts in…: shows "Who's in · N" without "of 6" and without the dashed "?" circle, because the app doesn't know the group's size. The old line "The counter opens by itself at midnight." is gone (not in the frame).
+  - My seasons: the state word follows 3g ("live" instead of "now"); with no ended season it shows 3h (calendar, "No recaps yet.") instead of a one-row list.
+  - Recap summary: title "Your 2026" and the "Happy New Beer" footer as in 3.8, but the lines keep the app's wording ("#4 of 6", "Your beer twin: Kostas" without the days).
+  - Admin: season names stay the app's ("2026 · test season", not "Test season"); 4f keeps the four push steps (Figma shows three). The invite link card is left out (two-groups build).
+  - Join: the help line under Join is replaced by the red error line when a name is refused (as 1b).
+- **Not checked yet:** real phones (iPhone and Android), and Billis's look at Join and the message screens (handoff: screenshot before deploying).
+
 ## Next on the counter screen: Today (27 Nov 2026)
 **Today** (who has drunk beers today and how many each, resets at midnight Athens time) is now part of v1; see README "Today". Before picking the + button, design **where Today sits on the counter screen** without making it feel busy. **Decided 3 Dec 2026: on the right of the number (2a)**, see "Review round 1" above. Then pick the button with Today in place.
 - **Billis's first idea (28 Nov 2026, to try in the wireframes, not decided):** Today in the **same row as the big number, on its right**, so the bottom half holds only the + button. (Seen in the plain build: Today under the + button feels like an afterthought.)

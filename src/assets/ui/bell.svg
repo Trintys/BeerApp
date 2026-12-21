@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Bell">
+<path id="Bell marker" d="M28 92C32 86 36 76 36 58C36 38 48 26 66 26C84 26 96 38 96 58C96 76 100 86 104 92H28Z" fill="#FFD43B"/>
+<path id="Bell ink" d="M14 88L106 86M22 86C26 80 30 70 30 52C30 32 42 20 60 20C78 20 90 32 90 52C90 70 94 80 98 86H22Z" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#141414"/>
+<path id="Clapper" d="M50 110C52 120 68 120 70 110" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#141414"/>
+<path id="Knob" d="M57.69 8.71L58.8 8.43L60.01 8L61.16 8.5L61.96 9.47L62.77 10.2L63.08 11.28L63.77 12.1L63.89 13.14L64.17 14.23L64.29 15.45L63.67 16.47L62.86 17.32L61.82 17.84L60.75 18.15L59.66 17.96L58.61 18.32L57.56 18.09L56.52 17.71L55.34 17.3L54.66 16.31L54 15.27L54.3 14.01L54.63 12.93L54.86 11.91L55.26 10.92L56.04 10.19L56.63 9.16L57.6 8.44L58.79 8.36L59.95 8.46" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#141414"/>
+<path id="Ring 1" d="M10 24C12 18 16 13 22 10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#141414"/>
+<path id="Ring 2" d="M98 10C104 13 108 18 110 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#141414"/>
+</g>
+</svg>

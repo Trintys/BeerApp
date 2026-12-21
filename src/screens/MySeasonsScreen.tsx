@@ -1,7 +1,13 @@
-// My seasons (README "Screens", wireframes 3g and 3h): the seasons to switch
-// between, the live one and every ended one, newest first. Picking one swaps
-// the season the app shows (Billis, 3 Dec 2026); it doesn't open the recap.
+// My seasons (README "Screens", UI v1 frames 3g and 3h, Figma 195:701 and
+// 195:717): the seasons to switch between, the live one and every ended one,
+// newest first. Picking one swaps the season the app shows (Billis, 3 Dec
+// 2026); it doesn't open the recap. The season showing now sits on the marker.
 
+import calendar from '../assets/ui/calendar.svg'
+import calendarMarker from '../assets/ui/calendar-marker.svg'
+import chevron from '../assets/ui/chevron.svg'
+import { InkBox } from '../components/ink/InkBox'
+import { BackLink } from '../components/ink/pieces'
 import type { Season } from '../data'
 import { seasonName } from '../lib/seasons'
 
@@ -20,41 +26,59 @@ export function MySeasonsScreen({ seasons, shownSeasonId, now, onPick, onBack }:
   const anyEnded = started.some((season) => season.endsAt <= now)
 
   return (
-    <main className="screen seasons">
-      <div className="screen__bar">
-        <button className="text-button" type="button" onClick={onBack}>
-          ‹ Back
-        </button>
-        <h1 className="title">My seasons</h1>
-      </div>
+    <main className="screen seasons screen-fade">
+      <BackLink onClick={onBack} />
+      <h1 className="t-title">My seasons</h1>
 
-      <ul className="seasons__list">
-        {started.map((season) => (
-          <li key={season.id}>
-            <button
-              className="season-row"
-              type="button"
-              aria-current={season.id === shownSeasonId ? 'true' : undefined}
-              onClick={() => onPick(season)}
-            >
-              <span>
-                <strong className="season-row__name">{seasonName(season)}</strong>
-                <span className="muted small">
-                  {season.total.toLocaleString('en-US')} beers · {seasonState(season, now)}
-                </span>
-              </span>
-              <span aria-hidden="true">›</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      {!anyEnded && <p className="muted">No recaps yet. Your first one arrives on 1 January.</p>}
+      {anyEnded ? (
+        <ul className="seasons__list">
+          {started.map((season) => {
+            const live = now < season.endsAt
+            const shown = season.id === shownSeasonId
+            const beers = `${season.total.toLocaleString('en-US')} ${season.total === 1 ? 'beer' : 'beers'}`
+            return (
+              <li key={season.id}>
+                <button
+                  className={shown ? 'season-row season-row--shown' : 'season-row'}
+                  type="button"
+                  aria-current={shown ? 'true' : undefined}
+                  onClick={() => onPick(season)}
+                >
+                  <InkBox seed={`season-${season.id}`} fill={shown ? 'marker' : 'none'} radius={3} />
+                  <span className="season-row__text">
+                    <span className="t-heading season-row__name">
+                      {live && <span className="season-row__live" aria-hidden="true" />}
+                      {seasonName(season)} · {seasonState(season, now)}
+                    </span>
+                    <span className="t-small soft">
+                      {beers}
+                      {live ? ' so far' : ''}
+                      {shown ? ' · showing now' : ''}
+                    </span>
+                  </span>
+                  <img className="season-row__chevron" src={chevron} alt="" width="10.5" height="18.5" />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <div className="seasons__empty">
+          <span className="seasons__calendar" aria-hidden="true">
+            <img className="seasons__calendar-marker" src={calendarMarker} alt="" />
+            <img src={calendar} alt="" />
+            <span className="seasons__calendar-month">JAN</span>
+            <span className="seasons__calendar-day">1</span>
+          </span>
+          <p className="t-heading">No recaps yet.</p>
+          <p className="t-body soft">Your first one arrives on 1 January.</p>
+        </div>
+      )}
     </main>
   )
 }
 
 function seasonState(season: Season, now: number): string {
-  if (now < season.endsAt) return 'now'
+  if (now < season.endsAt) return 'live'
   return season.status === 'revealed' ? 'recap ready' : 'ended'
 }

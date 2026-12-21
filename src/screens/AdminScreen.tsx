@@ -4,9 +4,14 @@
 // with Reveal (confirm, "Finish Reveal" after a stop halfway, then the push
 // steps), and who has joined. Only reachable from the profile menu on phones
 // joined as Billis; only Billis's Google account gets admin rights (the rules
-// check the account, not the name). Plain until it gets a design.
+// check the account, not the name). UI v1 frames 4a to 4f (Figma 196:702 to
+// 196:851): only the look changed; the sign-in flow and Reveal stay as they were.
 
 import { useState, type FormEvent } from 'react'
+import { InkBox } from '../components/ink/InkBox'
+import { InkButton } from '../components/ink/InkButton'
+import { InkField } from '../components/ink/InkField'
+import { BackLink, InkCircle, InkRule } from '../components/ink/pieces'
 import { backend, useAdminView, type Member, type Person, type Season } from '../data'
 import { timeLeftText } from '../lib/countdown'
 import { isTestSeason, SEASON_TIME_ZONE, seasonName } from '../lib/seasons'
@@ -28,20 +33,20 @@ export function AdminScreen({ member, seasons, people, now, onBack }: Props) {
   const [confirming, setConfirming] = useState<Season | null>(null)
 
   return (
-    <main className="screen admin">
-      <div className="screen__bar">
-        <button className="text-button" type="button" onClick={confirming ? () => setConfirming(null) : onBack}>
-          ‹ Back
-        </button>
-        <h1 className="title">
-          Admin <span className="badge">admin</span>
-        </h1>
-      </div>
+    <main className="screen admin screen-fade">
+      <BackLink onClick={confirming ? () => setConfirming(null) : onBack} />
+      <h1 className="t-title admin__title">
+        Admin{' '}
+        <span className="admin__tag">
+          <InkBox seed="admin-tag" fill="marker" stroke={2} radius={2} />
+          <span>ADMIN</span>
+        </span>
+      </h1>
 
       {!member.google ? (
         <GoogleSignIn />
       ) : view.state === 'loading' ? (
-        <p className="muted">Loading…</p>
+        <p className="t-body soft">Loading…</p>
       ) : view.state === 'not-admin' ? (
         <NotAdmin />
       ) : confirming ? (
@@ -75,12 +80,12 @@ function GoogleSignIn() {
   }
 
   return (
-    <section className="admin__section admin__section--bottom">
-      <p>Sign in with your Google account to use admin mode. This phone keeps its taps and name.</p>
+    <section className="admin__section">
+      <p className="t-body">Sign in with your Google account to use admin mode. This phone keeps its taps and name.</p>
       {error && <p className="error">{error}</p>}
-      <button className="primary-button" type="button" onClick={signIn} disabled={busy}>
+      <InkButton onClick={signIn} disabled={busy}>
         {busy ? 'Signing in…' : 'Sign in with Google'}
-      </button>
+      </InkButton>
     </section>
   )
 }
@@ -104,12 +109,12 @@ function NotAdmin() {
   }
 
   return (
-    <section className="admin__section admin__section--bottom">
-      <p className="error">This Google account isn&apos;t the admin account.</p>
+    <section className="admin__section">
+      <p className="t-body admin__flag">This Google account isn&apos;t the admin account.</p>
       {error && <p className="error">{error}</p>}
-      <button className="secondary-button" type="button" onClick={switchAccount} disabled={busy}>
+      <InkButton kind="secondary" onClick={switchAccount} disabled={busy}>
         {busy ? 'Switching…' : 'Use another Google account'}
-      </button>
+      </InkButton>
     </section>
   )
 }
@@ -164,18 +169,33 @@ interface SeasonCardProps {
 
 function SeasonCard({ season, now, showPushSteps, onReveal }: SeasonCardProps) {
   const ended = now >= season.endsAt
+  const waiting = ended && season.status === 'open'
+  // 4e: a Reveal that stopped halfway; its error shows in red on the card.
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function finish() {
+    setBusy(true)
+    setError(null)
+    setError(await runReveal(season.id))
+    setBusy(false)
+  }
+
   return (
-    <div className="admin__card">
-      <p>
-        <strong>{seasonName(season)}</strong>
-      </p>
-      <p className="muted small">{seasonLine(season, now)}</p>
-      {ended && season.status === 'open' && (
-        <button className="primary-button" type="button" onClick={onReveal}>
-          Reveal {confirmWord(season)}
-        </button>
+    <div className="admin__season">
+      <div className="admin__card">
+        {/* The season waiting for Reveal sits on the marker (4c). */}
+        <InkBox seed={`admin-${season.id}`} fill={waiting ? 'marker' : 'none'} radius={3} />
+        <p className="t-heading">{seasonName(season)}</p>
+        <p className="t-small soft">{seasonLine(season, now)}</p>
+        {error && <p className="error">{error}</p>}
+      </div>
+      {waiting && <InkButton onClick={onReveal}>Reveal {confirmWord(season)}</InkButton>}
+      {season.status === 'closed' && (
+        <InkButton onClick={finish} disabled={busy}>
+          {busy ? 'Finishing…' : 'Finish Reveal'}
+        </InkButton>
       )}
-      {season.status === 'closed' && <FinishReveal season={season} />}
       {showPushSteps && <PushSteps season={season} />}
     </div>
   )
@@ -217,55 +237,31 @@ function ConfirmReveal({ season, onDone }: { season: Season; onDone: () => void 
   return (
     <form className="admin__section" onSubmit={reveal}>
       <h2 className="admin__heading">Reveal {seasonName(season)}</h2>
-      <p>
-        <strong>This can&apos;t be undone:</strong>
-      </p>
-      <ul className="admin__bullets">
+      <p className="t-heading">This can&apos;t be undone:</p>
+      <ul className="admin__bullets t-body">
         <li>No more taps count for {seasonName(season)}, also late ones from phones that were offline.</li>
         <li>The recap is saved for good and everyone can open it.</li>
         <li>Then send the notification from the Firebase console.</li>
       </ul>
-      <label className="muted small" htmlFor="reveal-confirm">
+      <label className="t-label admin__confirm-label" htmlFor="reveal-confirm">
         Type &quot;{word}&quot; to confirm
       </label>
-      <input
+      <InkField
         id="reveal-confirm"
-        className="text-input"
         value={typed}
         onChange={(event) => setTyped(event.target.value)}
         autoCapitalize="off"
         autoComplete="off"
       />
       {error && <p className="error">{error}</p>}
-      <button className="primary-button" type="submit" disabled={busy || typed.trim().toLowerCase() !== word}>
+      {/* Faded until the typed name matches (4d). */}
+      <InkButton type="submit" className="admin__reveal-now" disabled={busy || typed.trim().toLowerCase() !== word}>
         {busy ? 'Revealing…' : 'Reveal now'}
-      </button>
-      <button className="text-button" type="button" onClick={onDone} disabled={busy}>
+      </InkButton>
+      <InkButton kind="quiet" className="admin__cancel" onClick={onDone} disabled={busy}>
         Cancel
-      </button>
+      </InkButton>
     </form>
-  )
-}
-
-/** 4e: the cutoff happened but the recap wasn't saved. The same job finishes it. */
-function FinishReveal({ season }: { season: Season }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  async function finish() {
-    setBusy(true)
-    setError(null)
-    setError(await runReveal(season.id))
-    setBusy(false)
-  }
-
-  return (
-    <>
-      {error && <p className="error">{error}</p>}
-      <button className="primary-button" type="button" onClick={finish} disabled={busy}>
-        {busy ? 'Finishing…' : 'Finish Reveal'}
-      </button>
-    </>
   )
 }
 
@@ -284,10 +280,8 @@ function PushSteps({ season }: { season: Season }) {
 
   return (
     <div className="admin__steps">
-      <p>
-        <strong>Recap saved. Last step: send the notification.</strong>
-      </p>
-      <ol>
+      <p className="t-heading">Recap saved. Last step: send the notification.</p>
+      <ol className="t-body">
         <li>Open the Firebase console → Messaging.</li>
         <li>New campaign → Notifications.</li>
         <li>Title &quot;{RECAP_NOTIFICATION_TEXT}&quot;, target the web app, send now.</li>
@@ -296,9 +290,9 @@ function PushSteps({ season }: { season: Season }) {
           <code>{season.id}</code>.
         </li>
       </ol>
-      <button className="secondary-button" type="button" onClick={() => copy('text', RECAP_NOTIFICATION_TEXT)}>
+      <InkButton kind="secondary" seed="copy-text" onClick={() => copy('text', RECAP_NOTIFICATION_TEXT)}>
         {copied === 'text' ? 'Copied ✓' : 'Copy notification text'}
-      </button>
+      </InkButton>
     </div>
   )
 }
@@ -315,12 +309,16 @@ function Joined({ people, deviceCounts }: { people: Person[]; deviceCounts: Reco
     <section className="admin__section">
       <h2 className="admin__heading">Who has joined ({people.length})</h2>
       <ul className="admin__people">
-        {sorted.map((person) => (
+        {sorted.map((person, i) => (
           <li key={person.id}>
-            <span>{person.displayName}</span>
-            <span className="muted small">
+            <InkCircle size={36} seed={`who-${person.id}`}>
+              {person.displayName.slice(0, 1).toUpperCase()}
+            </InkCircle>
+            <span className="t-heading admin__person">{person.displayName}</span>
+            <span className="t-small soft">
               {deviceCounts[person.id] ?? 0} {deviceCounts[person.id] === 1 ? 'phone' : 'phones'}
             </span>
+            {i < sorted.length - 1 && <InkRule seed={`who-rule-${i}`} className="admin__rule" />}
           </li>
         ))}
       </ul>

@@ -10,6 +10,8 @@
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
+**Log-in page on `main` (22 Dec 2026, Billis, built, not deployed; rules and data unchanged):** the join screen now asks for the **invite code and a name** (Figma 1a/1b/1c), so a phone that got logged out, or an iPhone icon added from the plain address, can log back in by pasting the link or the code once; the code is remembered on the phone, and Apple devices get a manifest without `start_url` so an iPhone icon added from the invite link keeps the code. There is no separate password: the invite code is the shared secret. Built from the `two-groups` branch's own files (`src/lib/invite.ts`, `src/lib/install.ts`, `src/appleManifest.ts`, the `vite.config.ts` manifest split) so that branch merges cleanly later; **the Install screens and the group data model are not included.** DESIGN-NOTES "Log-in page on `main`". Checked: unit tests, lint, build, browser with fake data. Not checked: real phones; Apple manifest on an iPhone (needs a deploy). Replaces, for the log-in page only, the 18 Dec order that it waits for the two-groups build. Deploy: hosting only. After deploying, phones need the app closed and reopened once.
+
 **Live right now** (https://happynewbeeer.web.app), deployed 3 Dec 2026: join, tap, live total, offline taps, plus **Today** (day records + rules), **corrected time** (clock offset measured) and **admin mode** (👤 menu, Google sign-in, who has joined, Reveal that freezes every tap into the recap). Billis's account ID is set in `adminUid()`.
 - Packages updated before the deploy (minor/patch only: firebase 13.4, firebase-tools 15.38, vite 8.4, vitest 5.1.2, oxlint 1.96, …). Checked: 24 unit tests, 46 rule tests, lint, build.
 - Seasons in the console: `phone-tests` (the one big test season, 7 Nov 2026 until 00:00 1 Jan 2027 Athens) and `2027` (starts exactly when the test season ends).
@@ -450,6 +452,8 @@ These are additions, not swaps, and are now listed in the README's stack.
 - **18 Dec 2026, UI v1 handoff (docs only, nothing built or deployed):** `docs/UI-V1-HANDOFF.md` for Triantafyllos and his Claude: Figma frames with node ids, the "Beer UI" tokens and "Beer/*" text styles, components, motion, order of work, what stays untouched, go-live order. The UI v1 docs from 12 and 13 Dec (style, motion, app-changes list, every screen styled) went onto `main` with it. Billis approved the Figma design the same day.
 
 ---
+
+- **22 Dec 2026, log-in page on `main` (Billis; local commits, not deployed):** `src/screens/JoinScreen.tsx` is the log-in page (1a code filled from the link, 1c paste a link or code, a wrong code makes the field editable again), `src/lib/invite.ts` (+ test, from the `two-groups` branch), the Apple-only manifest (`src/appleManifest.ts`, `src/lib/install.ts` for `isApple`, `vite.config.ts`, `src/main.tsx`), a "wrong" code in the fake backend to try the error. Checked: 59 unit tests, lint, build (both manifests), browser with fake data at 390×844. Rule tests not run (no rule or data change). Not checked on real phones.
 
 ## 9. Known risks
 

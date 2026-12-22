@@ -112,7 +112,7 @@ Frame names are exactly as in Figma. All frames are on page `187:2`. "Code" is t
 No frame shows today's one-line message screens (Loading…, "Open the invite link", `src/screens/MessageScreen.tsx`): restyle them with the same text styles and keep their layout and wording. **Billis hasn't said how the plain Join screen should look without the code field**, so show him a screenshot of your Join and message screens before you deploy them.
 
 ### Joining and install: later, with the two-groups build (not on `main`)
-These frames are approved but belong to the log-in page and the Install screens, which don't exist on `main` and come after the test recap (section 6). **Don't build them now.**
+These frames are approved but belong to the log-in page and the Install screens. **Update 22 Dec 2026 (Billis): the log-in page (1a, 1b, 1c) is built on `main`** (DESIGN-NOTES, "Log-in page on `main`"); the Install screens (1e, 1e2, 1h, 1f) are still not on `main` and come with the two-groups build (section 6). **Don't build the Install screens now.**
 
 | Frame | Node | Shows |
 |---|---|---|

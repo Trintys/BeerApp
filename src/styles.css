@@ -861,20 +861,23 @@ button {
 .starts-in__total {
   position: relative;
   z-index: 0;
-  margin: 40px 0 14px -6px;
+  margin: 18px 0 6px -6px;
   font-size: 150px;
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.04em;
-  text-box: trim-both cap alphabetic;
 }
 .starts-in__number {
   position: relative;
   display: inline-block;
+  vertical-align: top;
 }
+/* The swash sits inside the 0's box, over the lower part of the digit, as in
+   Figma 191:819 (box y126 to 268, swash y210 to 250); the caption starts 6 px
+   below the box. */
 .starts-in__swash {
   left: 0.05em;
-  bottom: -0.1em;
+  bottom: 0.12em;
   height: 0.27em;
   width: calc(100% + 0.1em);
 }

@@ -211,6 +211,7 @@ Triantafyllos asked a project Claude thread to build the approved Figma design a
   - Recap summary: title "Your 2026" and the "Happy New Beer" footer as in 3.8, but the lines keep the app's wording ("#4 of 6", "Your beer twin: Kostas" without the days).
   - Admin: season names stay the app's ("2026 · test season", not "Test season"); 4f keeps the four push steps (Figma shows three). The invite link card is left out (two-groups build).
   - Join: the help line under Join is replaced by the red error line when a name is refused (as 1b).
+  - **Fixed 22 Dec (Billis's screenshot):** on Starts in… the marker swash covered the caption "beers. all of us." (only "…s." showed), because the number's line was trimmed to the digit's height while its box kept the full line height, so the swash (anchored to that box) landed below it. Now the number keeps its full box and the swash sits inside it (bottom 0.12em), as in frames 2 and 2 with the recap dot (191:819, 210:747: box y126 to 268, swash y210 to 250, caption 6 px under the box). Checked against both frames at 390×844 and 320×568.
 - **Not checked yet:** real phones (iPhone and Android), and Billis's look at Join and the message screens (handoff: screenshot before deploying).
 
 ## Next on the counter screen: Today (27 Nov 2026)

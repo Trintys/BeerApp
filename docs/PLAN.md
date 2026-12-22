@@ -6,7 +6,7 @@
 
 **Scope:** everything here is **v1**: the 2027 season, one friend group, Billis as the only admin, Athens time for everyone. Improvements and next versions get built during 2027 (README "Out of scope for v1").
 
-## Where we are (start here) · updated 21 Dec 2026
+## Where we are (start here) · updated 22 Dec 2026
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
@@ -27,6 +27,8 @@ This is the catch-up point for both of us and our agents. Details are in the sec
   - **Suggestion, not decided:** a Firebase preview link (`npx firebase hosting:channel:deploy bottle`, a separate HTTPS address that expires after 7 days) to install and try it without changing the live app for everyone. Uses the real database, so taps count in `phone-tests`. Same login needed.
 
 **UI v1 deployed 21 Dec 2026 by Triantafyllos (hosting only, commit `3552862`; rules unchanged):** every screen in the bottle's ink style, with its motion (details in section 8). This is the current live build. Checked: 43 unit tests, lint, build, and that the live site serves the new build. Not checked on real phones: close the app fully and reopen it once to get it. **For Billis:** look at it live, especially the Join and message screens; the handoff asked for a screenshot of those before the deploy, and the repo has no record of that.
+
+**Decided 22 Dec 2026 (Billis, on a card): the test season ends early, by hand.** To reveal the test recap now, Billis sets `phone-tests` `endsAt` to the current time in the Firebase console, then presses Reveal in admin mode (the app offers Reveal only after a season's end date). Real members then see only "Starts in…" until 00:00 on 1 Jan (2027's `startsAt` is unchanged), as decided on 12 Dec. **Known gap, found while writing the list:** the Starts in… screen has no 👤 menu, so until 1 Jan the recap opens only from the push link (`/?recap=phone-tests`), and Billis can't open Admin from that screen either, so Reveal must be done before the edit takes the live counter away, or from the link. Not decided how to close it; the step-by-step list is [`REVEAL-TEST.md`](REVEAL-TEST.md).
 
 **Tests on real phones** (section 2):
 - ✅ Test D (offline) on Android, ✅ installs on Android and opens full screen (session 2).

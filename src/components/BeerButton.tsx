@@ -428,7 +428,7 @@ function BeerPop() {
   )
 }
 
-/** "Beer pop / Ink · γεια μας!" (Figma): hand-lettered ink on a wider marker blob, 213x64. */
+/** "Beer pop / Ink · γεια μας!" (Figma 214:22): hand-lettered ink on a wider marker blob, 213x64. Matches Figma's paths, including the final ς's tail that Billis redrew there on 22 Dec. */
 function BeerPopGreek() {
   const ink = { strokeLinecap: 'round', strokeLinejoin: 'round', stroke: '#141414' } as const
   return (
@@ -453,7 +453,7 @@ function BeerPopGreek() {
         <path d="M13 31C13 35 15 36 17 34" transform="translate(92 0)" strokeWidth="4" {...ink} />
         <path d="M13 21C6 17 1 24 3 30C5 36 11 36 14 30" transform="translate(116 0)" strokeWidth="4" {...ink} />
         <path d="M14 20L14 35" transform="translate(116 0)" strokeWidth="4" {...ink} />
-        <path d="M13 21C5 17 1 25 4 30C6 34 10 34 10 38C10 41 13 42 15 40" transform="translate(139 0)" strokeWidth="4" {...ink} />
+        <path d="M13 21C5 17 1 25 4 30C6 34 10 34 10 38C10 41 2 43.5 4 41.5" transform="translate(139 0)" strokeWidth="4" {...ink} />
         <path d="M2.5 9L2.5 27" transform="translate(164 0)" strokeWidth="4.5" {...ink} />
         <path d="M2.5 33.5L2.6 33.6" transform="translate(164 0)" strokeWidth="5" {...ink} />
       </g>

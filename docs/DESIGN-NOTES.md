@@ -268,5 +268,6 @@ Triantafyllos asked a project Claude thread to build the approved Figma design a
   - **Hand-lettered ink, not a font:** Bricolage Grotesque (self-hosted, Latin only) has no Greek letters, and a system fallback font would break the ink style. The letters are drawn as round-capped ink strokes like the "+1" (weight 4), on the same marker blob stretched to 213 × 64 (the "+1" is 80 × 46), with the three little burst ticks at the corners. Same centre as the "+1".
   - Not read out by screen readers (the whole bottle drawing is hidden from them; the button says "Add a beer").
 - **Figma:** component `Beer pop / Ink · γεια μας!` (214:22), next to `Beer pop / Ink` (73:9) on the page "Counter – v12 ink shapes". The letterforms are a first draft; if Billis wants them redrawn, change the component and the paths in `BeerPopGreek` together.
+- **Billis redrew the final ς in Figma (22 Dec) and the app now matches.** Claude read every stroke of 214:22 back from Figma and compared it with the app: all 14 letter strokes, the blob and the three ticks were identical except the tail of the final ς, which now curls to the left (the app had it curling right). The app uses Figma's paths. From here the Figma component is the source for the lettering.
 - **Not built:** a different sound for it, or other phrases. Ideas only.
 

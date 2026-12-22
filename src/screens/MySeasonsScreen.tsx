@@ -3,6 +3,11 @@
 // newest first. Picking one swaps the season the app shows (Billis, 3 Dec
 // 2026); it doesn't open the recap. The season showing now sits on the marker.
 //
+// Each row is two short lines so it never wraps, even on a 320 px phone (22 Dec
+// 2026): the season's name alone on top ("2026 · test season", "2027"), and
+// underneath its state and beers ("recap ready · 214 beers"). The marker shows
+// which one is open, so there's no "showing now" text.
+//
 // While no season is running (Starts in… is the live screen), the coming season
 // is the first row, so there's a way back from an ended season to Starts in…
 // (Billis, 22 Dec 2026). Picking it shows Starts in… again.
@@ -49,10 +54,8 @@ export function MySeasonsScreen({ seasons, shownSeasonId, now, onPick, onBack }:
               >
                 <InkBox seed={`season-${coming.id}`} fill={!shownSeasonId ? 'marker' : 'none'} radius={3} />
                 <span className="season-row__text">
-                  <span className="t-heading season-row__name">
-                    {seasonName(coming)} · starts {startsInText(coming.startsAt - now)}
-                  </span>
-                  <span className="t-small soft">Not started yet{!shownSeasonId ? ' · showing now' : ''}</span>
+                  <span className="t-heading season-row__name">{seasonName(coming)}</span>
+                  <span className="t-small soft">starts {startsInText(coming.startsAt - now)}</span>
                 </span>
                 <img className="season-row__chevron" src={chevron} alt="" width="10.5" height="18.5" />
               </button>
@@ -72,14 +75,11 @@ export function MySeasonsScreen({ seasons, shownSeasonId, now, onPick, onBack }:
                 >
                   <InkBox seed={`season-${season.id}`} fill={shown ? 'marker' : 'none'} radius={3} />
                   <span className="season-row__text">
-                    <span className="t-heading season-row__name">
+                    <span className="t-heading season-row__name">{seasonName(season)}</span>
+                    <span className="t-small soft season-row__status">
                       {live && <span className="season-row__live" aria-hidden="true" />}
-                      {seasonName(season)} · {seasonState(season, now)}
-                    </span>
-                    <span className="t-small soft">
-                      {beers}
+                      {seasonState(season, now)} · {beers}
                       {live ? ' so far' : ''}
-                      {shown ? ' · showing now' : ''}
                     </span>
                   </span>
                   <img className="season-row__chevron" src={chevron} alt="" width="10.5" height="18.5" />

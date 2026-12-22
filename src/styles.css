@@ -949,14 +949,18 @@ button {
   gap: 8px;
 }
 .season-row__name {
+  white-space: nowrap;
+}
+.season-row__status {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
+  white-space: nowrap;
 }
 .season-row__live {
   flex: none;
-  width: 12px;
-  height: 12px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--ink);
 }

@@ -14,7 +14,7 @@ import { InkField } from '../components/ink/InkField'
 import { BackLink, InkCircle, InkRule } from '../components/ink/pieces'
 import { backend, useAdminView, type Member, type Person, type Season } from '../data'
 import { timeLeftText } from '../lib/countdown'
-import { isTestSeason, SEASON_TIME_ZONE, seasonName } from '../lib/seasons'
+import { findNextSeason, isTestSeason, SEASON_TIME_ZONE, seasonName } from '../lib/seasons'
 
 interface Props {
   member: Member
@@ -50,7 +50,12 @@ export function AdminScreen({ member, seasons, people, now, onBack }: Props) {
       ) : view.state === 'not-admin' ? (
         <NotAdmin />
       ) : confirming ? (
-        <ConfirmReveal season={confirming} onDone={() => setConfirming(null)} />
+        <ConfirmReveal
+          season={confirming}
+          nextSeason={findNextSeason(seasons, now)}
+          now={now}
+          onDone={() => setConfirming(null)}
+        />
       ) : (
         <>
           <Seasons seasons={seasons} now={now} onReveal={setConfirming} />
@@ -168,8 +173,11 @@ interface SeasonCardProps {
 }
 
 function SeasonCard({ season, now, showPushSteps, onReveal }: SeasonCardProps) {
-  const ended = now >= season.endsAt
-  const waiting = ended && season.status === 'open'
+  // Reveal can be pressed at any time once a season has started (22 Dec 2026):
+  // on a running season it ends it right now; on an ended one it just reveals.
+  const canReveal = season.status === 'open' && now >= season.startsAt
+  const running = canReveal && now < season.endsAt
+  const waiting = canReveal && !running
   // 4e: a Reveal that stopped halfway; its error shows in red on the card.
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -191,6 +199,12 @@ function SeasonCard({ season, now, showPushSteps, onReveal }: SeasonCardProps) {
         {error && <p className="error">{error}</p>}
       </div>
       {waiting && <InkButton onClick={onReveal}>Reveal {confirmWord(season)}</InkButton>}
+      {/* A running season isn't waiting for anything, so its Reveal is the quieter button. */}
+      {running && (
+        <InkButton kind="secondary" onClick={onReveal}>
+          Reveal {confirmWord(season)}
+        </InkButton>
+      )}
       {season.status === 'closed' && (
         <InkButton onClick={finish} disabled={busy}>
           {busy ? 'Finishing…' : 'Finish Reveal'}
@@ -216,7 +230,19 @@ async function runReveal(seasonId: string): Promise<string | null> {
 }
 
 /** 4d: irreversible, so it says exactly what happens and needs the name typed. */
-function ConfirmReveal({ season, onDone }: { season: Season; onDone: () => void }) {
+function ConfirmReveal({
+  season,
+  nextSeason,
+  now,
+  onDone,
+}: {
+  season: Season
+  nextSeason: Season | undefined
+  now: number
+  onDone: () => void
+}) {
+  // A running season is ended by Reveal itself, so say so first.
+  const running = season.status === 'open' && now >= season.startsAt && now < season.endsAt
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -239,7 +265,15 @@ function ConfirmReveal({ season, onDone }: { season: Season; onDone: () => void 
       <h2 className="admin__heading">Reveal {seasonName(season)}</h2>
       <p className="t-heading">This can&apos;t be undone:</p>
       <ul className="admin__bullets t-body">
+        {running && <li>{seasonName(season)} ends right now, not on its end date.</li>}
         <li>No more taps count for {seasonName(season)}, also late ones from phones that were offline.</li>
+        {running && (
+          <li>
+            {nextSeason
+              ? `Everyone sees "Starts in…" until ${seasonName(nextSeason)} begins on ${dayFormat.format(nextSeason.startsAt)}.`
+              : 'No season is running until the next one is added.'}
+          </li>
+        )}
         <li>The recap is saved for good and everyone can open it.</li>
         <li>Then send the notification from the Firebase console.</li>
       </ul>

@@ -148,12 +148,29 @@ service cloud.firestore {
 
       // Reveal, admin only, in order: open → closed (hard cutoff) → revealed
       // (together with the frozen recap). See docs/PLAN.md "Reveal".
+      // Closing a season that is running right now may also pull its end date
+      // forward to this moment (22 Dec 2026: Reveal ends the season itself).
+      // That's the only change to a season's dates a client can make: it must be
+      // exactly the server's time, the season must have started and not ended
+      // yet, so a coming season (2027) or one that already ended is never touched.
+      function isCloseStep() {
+        return resource.data.status == 'open'
+          && request.resource.data.status == 'closed'
+          && (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endsAt'])
+                && request.resource.data.endsAt == request.time
+                && resource.data.startsAt <= request.time
+                && request.time < resource.data.endsAt)
+          );
+      }
+
       function isRevealStep() {
         return isAdmin()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
           && (
-            (resource.data.status == 'open' && request.resource.data.status == 'closed')
-            || (resource.data.status == 'closed'
+            isCloseStep()
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+                && resource.data.status == 'closed'
                 && request.resource.data.status == 'revealed'
                 && existsAfter(recapPath(seasonId)))
           );

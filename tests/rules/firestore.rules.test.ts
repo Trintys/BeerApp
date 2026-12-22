@@ -233,6 +233,64 @@ describe('reveal', () => {
     await assertSucceeds(updateDoc(doc(as(ADMIN_UID), 'seasons', SEASON_ID), { status: 'closed' }))
   })
 
+  describe('closing a running season ends it now', () => {
+    const seasonRef = (uid: string) => doc(as(uid), 'seasons', SEASON_ID)
+
+    test('the admin can close and set the end to the server time in one write', async () => {
+      await assertSucceeds(updateDoc(seasonRef(ADMIN_UID), { status: 'closed', endsAt: serverTimestamp() }))
+      // The end date really moved to now, and no tap is accepted any more.
+      await assertFails(commitTap(as('alice'), { uid: 'alice', personId: 'nikos' }))
+    })
+
+    test('members cannot change a season, and the admin cannot change only the end date', async () => {
+      await assertFails(updateDoc(seasonRef('alice'), { status: 'closed', endsAt: serverTimestamp() }))
+      await assertFails(updateDoc(seasonRef('alice'), { endsAt: serverTimestamp() }))
+      await assertFails(updateDoc(seasonRef(ADMIN_UID), { endsAt: serverTimestamp() }))
+    })
+
+    test('the end must be exactly the server time (no other date, no extending)', async () => {
+      const later = Timestamp.fromMillis(Date.now() + 90 * 24 * 60 * 60 * 1000)
+      const earlier = Timestamp.fromMillis(Date.now() - 60 * 60 * 1000)
+      await assertFails(updateDoc(seasonRef(ADMIN_UID), { status: 'closed', endsAt: later }))
+      await assertFails(updateDoc(seasonRef(ADMIN_UID), { status: 'closed', endsAt: earlier }))
+      await assertFails(updateDoc(seasonRef(ADMIN_UID), { status: 'closed', endsAt: Timestamp.now() }))
+    })
+
+    test('a season that has not started yet (2027) keeps its dates', async () => {
+      const day = 24 * 60 * 60 * 1000
+      await setSeason(env, {
+        startsAt: Timestamp.fromMillis(Date.now() + 10 * day),
+        endsAt: Timestamp.fromMillis(Date.now() + 375 * day),
+      })
+      await assertFails(updateDoc(seasonRef(ADMIN_UID), { status: 'closed', endsAt: serverTimestamp() }))
+    })
+
+    test('a season that already ended keeps its end date', async () => {
+      const day = 24 * 60 * 60 * 1000
+      await setSeason(env, {
+        startsAt: Timestamp.fromMillis(Date.now() - 30 * day),
+        endsAt: Timestamp.fromMillis(Date.now() - 1000),
+      })
+      await assertFails(updateDoc(seasonRef(ADMIN_UID), { status: 'closed', endsAt: serverTimestamp() }))
+      // Closing it without touching the dates still works, as before.
+      await assertSucceeds(updateDoc(seasonRef(ADMIN_UID), { status: 'closed' }))
+    })
+
+    test('the end date cannot move at the closed → revealed step or on a closed season', async () => {
+      await setSeason(env, { status: 'closed' })
+      const db = as(ADMIN_UID)
+      const batch = writeBatch(db)
+      batch.set(doc(db, 'seasons', SEASON_ID, 'recap', 'final'), { total: 0 })
+      batch.update(doc(db, 'seasons', SEASON_ID), { status: 'revealed', endsAt: serverTimestamp() })
+      await assertFails(batch.commit())
+      await assertFails(updateDoc(seasonRef(ADMIN_UID), { endsAt: serverTimestamp() }))
+    })
+
+    test('only the end date and the status can change in that write', async () => {
+      await assertFails(updateDoc(seasonRef(ADMIN_UID), { status: 'closed', endsAt: serverTimestamp(), total: 99 }))
+    })
+  })
+
   test('steps go in order: open → closed → revealed', async () => {
     await assertFails(updateDoc(doc(as(ADMIN_UID), 'seasons', SEASON_ID), { status: 'revealed' }))
   })

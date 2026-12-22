@@ -8,11 +8,11 @@ Written 22 Dec 2026 for current `main` (one group, UI v1). Billis's plan: end th
 3. [2nd] Tap offline on one phone and keep it offline until after Reveal; then sync it. It must be refused (hard cutoff).
 4. [B] Write down the total and each person's count to compare with the recap.
 5. [B][!] Export or back up `phone-tests` taps in the console first.
-6. [B][!] In the console set `phone-tests` `endsAt` to now. Taps after that are refused; 2027's `startsAt` stays 1 Jan. Check the counter switches to the ended screen.
+6. [B][!] **No console edit any more** (22 Dec): Reveal ends the season itself. Before pressing it, check the rules are deployed (the new rule is in the live rules) and the app is the new build. Taps stop at the moment Reveal closes the season; 2027's `startsAt` stays 1 Jan.
 
 ## Reveal
 7. [B] 👤 → Admin → Google sign-in (Android; iPhone in Safari is test C). Another Google account is refused.
-8. [B][!] Reveal, type the name. Closes the season, saves the recap.
+8. [B][!] Reveal on the running test season (the secondary button), type the name. It ends the season now, closes it and saves the recap. Check afterwards: the counter on the other phones switches to Starts in…, Admin shows "Revealed", and the test season's end date in the console is the moment you pressed.
 9. [B] Half-done case: lose signal during Reveal, see "No signal", press again for "Finish Reveal".
 10. [B] Admin shows "Revealed · N" and the push steps.
 
@@ -31,7 +31,7 @@ Written 22 Dec 2026 for current `main` (one group, UI v1). Billis's plan: end th
 20. [2nd] Small phone (320 wide) and reduced motion.
 
 ## Waiting and 2027
-21. [2nd] Until 1 Jan members see "Starts in…" with the countdown and who has joined; nobody can tap. **Gap:** this screen has no 👤 menu (see PLAN "Where we are", 22 Dec).
+21. [2nd] Until 1 Jan members see "Starts in…" with the countdown and who has joined; nobody can tap. The 👤 menu is on this screen since 22 Dec (My seasons, recap, Admin).
 22. [B][!] At 00:00 on 1 Jan 2027 starts by itself, on a phone left open and one reopened: counter at 0, + works, countdown shows.
 
 ## After (not on `main`)

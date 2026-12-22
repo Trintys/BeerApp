@@ -38,11 +38,14 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore'
 import { EMULATOR_PORTS, EMULATOR_PROJECT_ID, FCM_VAPID_KEY, firebaseConfig } from '../config/firebase'
-import { offsetFromRoundTrip, saveClockOffsetMs } from '../lib/clock'
+import { correctedNow, offsetFromRoundTrip, saveClockOffsetMs } from '../lib/clock'
 import { athensDay } from '../lib/days'
 import { buildRecap, type RecapSnapshot } from '../lib/recap'
 import { tidyName, toPersonId } from '../lib/names'
 import type { AdminView, Backend, DayCounts, Device, Member, Person, PushStatus, Season } from './types'
+
+/** Reveal ends a running season by moving its end to "now" only if it has at least this long to go. */
+const END_MARGIN_MS = 60_000
 
 /** A clock measurement slower than this is too imprecise to keep. */
 const MAX_CLOCK_ROUND_TRIP_MS = 5_000
@@ -150,7 +153,7 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       return keepListening((onError) =>
         onSnapshot(
           collection(db, 'seasons'),
-          (snapshot) => onChange(snapshot.docs.map((d) => toSeason(d.id, d.data()))),
+          (snapshot) => onChange(snapshot.docs.map((d) => toSeason(d.id, d.data({ serverTimestamps: 'estimate' })))),
           onError,
         ),
       )
@@ -240,10 +243,19 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       // 1. Make sure this phone's own queued taps have reached the server.
       await waitForPendingWrites(db)
       const seasonRef = doc(db, 'seasons', seasonId)
-      const status = (await getDocFromServer(seasonRef)).get('status')
+      const season = await getDocFromServer(seasonRef)
+      const status = season.get('status')
       if (status === 'revealed') return
       // 2. The hard cutoff: from now on the server refuses taps for this season.
-      if (status === 'open') await updateDoc(seasonRef, { status: 'closed' })
+      //    A season that's still running ends right now, in the same write
+      //    (22 Dec 2026), so there's nothing to edit in the console first. One
+      //    that has already ended keeps its end date. A margin keeps a tiny clock
+      //    difference from asking the rules for something they'd refuse.
+      if (status === 'open') {
+        const endsAt = (season.get('endsAt') as Timestamp).toMillis()
+        const stillRunning = endsAt - correctedNow() > END_MARGIN_MS
+        await updateDoc(seasonRef, stillRunning ? { status: 'closed', endsAt: serverTimestamp() } : { status: 'closed' })
+      }
       // 3. The whole tap log and everyone's names, from the server, not the cache.
       const [taps, people] = await Promise.all([
         getDocsFromServer(collection(seasonRef, 'taps')),

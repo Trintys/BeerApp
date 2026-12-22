@@ -134,7 +134,15 @@ export function createFakeBackend(): Backend {
       const season = seasons.find((s) => s.id === seasonId)
       if (season) recaps.set(seasonId, fakeRecap(season, people))
       seasons = seasons.map((s) =>
-        s.id === seasonId ? { ...s, status: 'revealed', total: recaps.get(seasonId)!.total } : s,
+        s.id === seasonId
+          ? {
+              ...s,
+              status: 'revealed',
+              total: recaps.get(seasonId)!.total,
+              // Like the real Reveal: a season that's still running ends now.
+              endsAt: s.startsAt <= Date.now() && Date.now() < s.endsAt ? Date.now() : s.endsAt,
+            }
+          : s,
       )
       emit()
     },

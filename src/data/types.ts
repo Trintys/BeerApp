@@ -97,7 +97,8 @@ export interface Backend {
   watchAdmin(onChange: (view: AdminView) => void): Unsubscribe
   /**
    * Admin only: the hard cutoff, then freezes every tap into the recap and marks
-   * the season revealed (docs/PLAN.md "Reveal"). Safe to press again if it
+   * the season revealed (docs/PLAN.md "Reveal"). A season that's running right
+   * now ends at this moment, in the same step. Safe to press again if it
    * stopped halfway. Needs signal.
    */
   reveal(seasonId: string): Promise<void>

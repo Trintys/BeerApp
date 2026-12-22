@@ -105,7 +105,7 @@ Frame names are exactly as in Figma. All frames are on page `187:2`. "Code" is t
 | Frame | Node | Shows | Code |
 |---|---|---|---|
 | 1d · Allow notifications | `191:800` | Ink bell with the marker off the line | `src/screens/NotificationsScreen.tsx` |
-| 2 · Starts in… | `191:819` | Joined friends as ink circles on marker; a missing one as a faint dashed circle; "beers. all of us." kept here as in its wireframe | `src/screens/StartsInScreen.tsx` |
+| 2 · Starts in… | `191:819` | Joined friends as ink circles on marker; a missing one as a faint dashed circle; "beers. all of us." kept here as in its wireframe. **22 Dec: the 👤 icon at the counter's spot** (`210:742`); variant with the recap dot `210:747` | `src/screens/StartsInScreen.tsx`, `src/components/ink/ProfileMenu.tsx` |
 | 1a · Log in (styled) | `177:411` | The closest frame to today's Join screen (`src/screens/JoinScreen.tsx`: title, name field, Join button, small help line). **Take the look from it (title, field, button, marker swash, help line) but not the "Invite code" field**, which belongs to the later log-in page | `JoinScreen.tsx` |
 | 1b · Log in: name refused | `191:760` | Red outline and a red help line under the field; the field shakes once when Join is tapped. Today's refused-name state | `JoinScreen.tsx` |
 
@@ -138,6 +138,7 @@ These frames are approved but belong to the log-in page and the Install screens,
 | 3.8 · Recap 8/8: summary | `194:818` | same |
 | 3g · My seasons | `195:701` | `src/screens/MySeasonsScreen.tsx` |
 | 3h · My seasons: nothing yet | `195:717` | same |
+| 3i · My seasons (while waiting for the next season) | `211:752` | same (22 Dec: the coming season is the first row, on the marker, while Starts in… is showing) |
 
 Recap look (DESIGN-NOTES, "Every screen styled"): an ink progress line of 8 segments (done ones heavier), "2026 recap" and an ink ✕; big numbers on one marker swash; "Your stats" and "Around the clock" as four ink boxes each; beer twin as two overlapping ink circles (you on the marker); the group's biggest day with beers per hour as ink bars (busiest hour on the marker) on the ground line; leaderboard with #1 on a marker band; summary as one ink card on marker wash. Every card carries the hint "swipe or tap right: next · tap left: back".
 

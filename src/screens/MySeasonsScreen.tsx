@@ -2,6 +2,10 @@
 // 195:717): the seasons to switch between, the live one and every ended one,
 // newest first. Picking one swaps the season the app shows (Billis, 3 Dec
 // 2026); it doesn't open the recap. The season showing now sits on the marker.
+//
+// While no season is running (Starts in… is the live screen), the coming season
+// is the first row, so there's a way back from an ended season to Starts in…
+// (Billis, 22 Dec 2026). Picking it shows Starts in… again.
 
 import calendar from '../assets/ui/calendar.svg'
 import calendarMarker from '../assets/ui/calendar-marker.svg'
@@ -9,7 +13,8 @@ import chevron from '../assets/ui/chevron.svg'
 import { InkBox } from '../components/ink/InkBox'
 import { BackLink } from '../components/ink/pieces'
 import type { Season } from '../data'
-import { seasonName } from '../lib/seasons'
+import { startsInText } from '../lib/countdown'
+import { findNextSeason, seasonName } from '../lib/seasons'
 
 interface Props {
   seasons: Season[]
@@ -24,6 +29,8 @@ export function MySeasonsScreen({ seasons, shownSeasonId, now, onPick, onBack }:
   // Seasons that haven't started yet aren't listed: there's nothing to see.
   const started = seasons.filter((season) => season.startsAt <= now).sort((a, b) => b.startsAt - a.startsAt)
   const anyEnded = started.some((season) => season.endsAt <= now)
+  // Only while nothing is running, and only when there's an ended season to leave.
+  const coming = anyEnded && !started.some((season) => now < season.endsAt) ? findNextSeason(seasons, now) : undefined
 
   return (
     <main className="screen seasons screen-fade">
@@ -32,6 +39,25 @@ export function MySeasonsScreen({ seasons, shownSeasonId, now, onPick, onBack }:
 
       {anyEnded ? (
         <ul className="seasons__list">
+          {coming && (
+            <li>
+              <button
+                className={!shownSeasonId ? 'season-row season-row--shown' : 'season-row'}
+                type="button"
+                aria-current={!shownSeasonId ? 'true' : undefined}
+                onClick={() => onPick(coming)}
+              >
+                <InkBox seed={`season-${coming.id}`} fill={!shownSeasonId ? 'marker' : 'none'} radius={3} />
+                <span className="season-row__text">
+                  <span className="t-heading season-row__name">
+                    {seasonName(coming)} · starts {startsInText(coming.startsAt - now)}
+                  </span>
+                  <span className="t-small soft">Not started yet{!shownSeasonId ? ' · showing now' : ''}</span>
+                </span>
+                <img className="season-row__chevron" src={chevron} alt="" width="10.5" height="18.5" />
+              </button>
+            </li>
+          )}
           {started.map((season) => {
             const live = now < season.endsAt
             const shown = season.id === shownSeasonId

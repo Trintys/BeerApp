@@ -80,7 +80,22 @@ export function App() {
     )
   }
 
-  if (!shown) return <StartsInScreen nextSeason={findNextSeason(seasons, now)} now={now} />
+  const unseenRecap = seasons.some((s) => s.status === 'revealed' && !hasSeenRecap(s.id))
+  const openSeasons = () => setOverlay({ kind: 'seasons' })
+  const openAdmin = () => setOverlay({ kind: 'admin' })
+
+  if (!shown) {
+    return (
+      <StartsInScreen
+        member={session}
+        nextSeason={findNextSeason(seasons, now)}
+        now={now}
+        unseenRecap={unseenRecap}
+        onOpenSeasons={openSeasons}
+        onOpenAdmin={openAdmin}
+      />
+    )
+  }
 
   return (
     <CounterScreen
@@ -90,9 +105,9 @@ export function App() {
       seasons={seasons}
       people={people ?? []}
       now={now}
-      unseenRecap={seasons.some((s) => s.status === 'revealed' && !hasSeenRecap(s.id))}
-      onOpenSeasons={() => setOverlay({ kind: 'seasons' })}
-      onOpenAdmin={() => setOverlay({ kind: 'admin' })}
+      unseenRecap={unseenRecap}
+      onOpenSeasons={openSeasons}
+      onOpenAdmin={openAdmin}
       onOpenRecap={(seasonId) => setOverlay({ kind: 'recap', seasonId })}
     />
   )

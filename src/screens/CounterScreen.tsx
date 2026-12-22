@@ -6,12 +6,13 @@
 // the final total, no Today, "2026 · ended" where the countdown was, and the
 // recap where the + was ("recap coming soon", then a button into the recap).
 
-import { useEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
+import { useEffect, useRef, type CSSProperties, type Ref } from 'react'
 import scribbleToday from '../assets/ui/scribble-today.svg'
 import { BeerButton } from '../components/BeerButton'
 import { InkBox } from '../components/ink/InkBox'
 import { InkButton } from '../components/ink/InkButton'
-import { Countdown, ProfileIcon } from '../components/ink/pieces'
+import { Countdown } from '../components/ink/pieces'
+import { ProfileMenu } from '../components/ink/ProfileMenu'
 import { backend, useToday, type DayCounts, type Member, type Person, type Season } from '../data'
 import { ADMIN_PERSON_ID } from '../lib/names'
 import { correctedNow } from '../lib/clock'
@@ -172,86 +173,3 @@ function Today({ counts, people }: { counts: DayCounts; people: Person[] }) {
     </section>
   )
 }
-
-interface ProfileMenuProps {
-  /** Admin is only in the menu on phones joined as Billis. */
-  showAdmin: boolean
-  /** A revealed recap this phone hasn't opened yet. */
-  dot: boolean
-  onOpenSeasons: () => void
-  onOpenAdmin: () => void
-}
-
-/**
- * The profile icon (👤) and its menu (README "Screens", 2e). M2: the menu
- * drops from the icon like a paper card; a white wash covers the screen behind
- * it (no blur); tapping outside closes it.
- */
-function ProfileMenu({ showAdmin, dot, onOpenSeasons, onOpenAdmin }: ProfileMenuProps) {
-  const [open, setOpen] = useState(false)
-  const [closing, setClosing] = useState(false)
-
-  function close() {
-    if (prefersReducedMotion()) return setOpen(false)
-    setClosing(true)
-    setTimeout(() => {
-      setOpen(false)
-      setClosing(false)
-    }, 120)
-  }
-
-  return (
-    <div className={['profile-menu', open ? 'profile-menu--open' : '', closing ? 'profile-menu--closing' : ''].join(' ')}>
-      {open && <button className="profile-menu__wash" type="button" aria-label="Close the menu" onClick={close} />}
-      <button
-        className="icon-button"
-        type="button"
-        aria-label={dot ? 'Profile menu (a new recap is ready)' : 'Profile menu'}
-        aria-expanded={open}
-        onClick={() => (open ? close() : setOpen(true))}
-      >
-        <ProfileIcon dot={dot} />
-      </button>
-      {open && (
-        <div className="profile-menu__card">
-          <InkBox seed="profile-menu" fill="none" hatch radius={18} />
-          <ul className="profile-menu__list" role="menu">
-            <li>
-              <button type="button" role="menuitem" onClick={onOpenSeasons}>
-                My seasons
-              </button>
-            </li>
-            {showAdmin && (
-              <>
-                <li aria-hidden="true">
-                  <GroundLine />
-                </li>
-                <li>
-                  <button type="button" role="menuitem" onClick={onOpenAdmin}>
-                    Admin
-                  </button>
-                </li>
-              </>
-            )}
-          </ul>
-        </div>
-      )}
-    </div>
-  )
-}
-
-/** The bottle's broken ground line, as a divider (Figma "Ground line"). */
-function GroundLine() {
-  return (
-    <svg className="ground-line" viewBox="0 0 165.6 3" preserveAspectRatio="none" aria-hidden="true">
-      <path
-        d="M0.8 1.6L70.8 0.8M78.8 1.8L150.8 2.2M158.8 1.6H164.8"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        stroke="var(--ink)"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  )
-}
-

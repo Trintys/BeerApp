@@ -216,3 +216,26 @@ Triantafyllos asked a project Claude thread to build the approved Figma design a
 ## Next on the counter screen: Today (27 Nov 2026)
 **Today** (who has drunk beers today and how many each, resets at midnight Athens time) is now part of v1; see README "Today". Before picking the + button, design **where Today sits on the counter screen** without making it feel busy. **Decided 3 Dec 2026: on the right of the number (2a)**, see "Review round 1" above. Then pick the button with Today in place.
 - **Billis's first idea (28 Nov 2026, to try in the wireframes, not decided):** Today in the **same row as the big number, on its right**, so the bottom half holds only the + button. (Seen in the plain build: Today under the + button feels like an afterthought.)
+
+## 👤 menu on Starts in… (Billis, 22 Dec 2026)
+- **Ask:** "why is there no profile in that screen?" Starts in… (frame 2) had no 👤. Billis, on the idea of showing it only briefly: it's shown for any length of time before the season starts, "weeks or months", and it is a screen like the others. So the menu belongs on it.
+- **Why it matters now:** Billis ends the test season by hand soon (console edit of `phone-tests` `endsAt`, then Reveal), so everyone sits on Starts in… until 1 Jan. The test recap (My seasons) and Reveal (Admin) both live behind the 👤 menu.
+- **Decided:** the same 👤 menu, same placement as on the counter (top right, on the countdown's line), same items (My seasons; Admin on Billis's phones), same dot when a revealed recap is unopened. Built from one shared component, `ProfileMenu`.
+- **A dead end this exposed, decided by Billis on a card (22 Dec):** with no live season, My seasons had nothing to switch back to, so someone who opened the ended test season couldn't return to Starts in… (a back link on the ended season is ruled out by the 3 Dec decision). **Chosen: a coming-season row** as the first row of My seasons ("2027 · starts in 21 days", "Not started yet"), shown only while no season is running and an ended season exists. Picking it shows Starts in… again, like picking any season swaps the screen. Rejected: leaving it (reopen the app to return), and a "‹ Starts in" link on the ended season.
+- **Figma:** `2 · Starts in…` (191:819) has the icon at the counter's spot; `2 · Starts in… (a recap is waiting)` (210:747) shows the dot; `3i · My seasons (while waiting for the next season)` (211:752) shows the coming row on the marker above the ended test season.
+- **Audit: which screens have the 👤 menu today** (input for a later consistency pass; nothing here is decided):
+
+| Screen | 👤 menu | What it has instead |
+|---|---|---|
+| Join / log-in (not a member yet) | no | nobody to show a menu for |
+| Loading, "Open the invite link" message screens | no | nothing to do there |
+| Allow notifications (1d, once after joining) | no | its own Allow / Not now |
+| Starts in… | **yes (since 22 Dec)** | |
+| Counter, live season | yes | |
+| Counter, ended season (R7, R8a) | yes | |
+| My seasons (3g, 3h, 3i) | no | "‹ Back" |
+| Recap (3.1 to 3.8) | no | ✕ close and Done (full-screen story) |
+| Admin (4a to 4f) | no | "‹ Back" |
+| Install and log-in screens (two-groups build, not on `main`) | no | before joining |
+
+- **For later, not now (Billis, 22 Dec):** "shouldn't there be a standard for the icon that is accessible from all screens like it exists above them? or are there some screens that it shouldn't be? anyway for now i think just filling the gaps is enough but it should have a proper professional UI approach later." So: only the gap is filled now. A consistent rule for the 👤 across every screen (and which screens should deliberately not have it, e.g. the full-screen recap, the pre-join screens) is a later UI pass, to be drawn in Figma first. Suggestion, not decided: the audit above, where the screens without a 👤 all have their own way out (Back, ✕).

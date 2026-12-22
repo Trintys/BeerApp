@@ -17,7 +17,7 @@ Written 22 Dec 2026 for current `main` (one group, UI v1). Billis's plan: end th
 10. [B] Admin shows "Revealed · N" and the push steps.
 
 ## Push
-11. [B][!] Send "Your recap is ready 🍺" from the Firebase console to all web users, with custom data `recap=phone-tests`.
+11. [B][!] Send the push from the Firebase console, the way Admin's 4f lists it: Messaging → Campaigns → New campaign → Notifications; Notification title "Happy New Beer", text "Your recap is ready 🍺"; Target: User segment, App "Happy New Beer web"; Scheduling: Now; Additional options → Custom data `recap` = the season id (`phone-tests` for the test season); Review and publish. It can arrive a few minutes late (the first real push, 22 Dec, did).
 12. [2nd] Arrives on Android and an installed iPhone, app closed, lock screen; tapping opens the recap.
 13. [2nd] An iPhone not installed or without permission gets nothing and still works.
 

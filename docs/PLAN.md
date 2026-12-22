@@ -34,6 +34,8 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **Admin: Reveal inside the season's box (22 Dec 2026, Billis; on `main`, not deployed):** the Reveal and Finish Reveal buttons sit inside the season's box, which turns light yellow while it waits for Reveal (Billis chose "light box, yellow button" on a card). Also fixed the same day: the swash covering "beers. all of us." on Starts in… (see DESIGN-NOTES, "UI v1 built into the app"). Figma 4c and 4e match.
 
+**First real push sent (22 Dec 2026, Billis):** from the Firebase console, target User segment → App "Happy New Beer web"; it arrived a few minutes late. Admin's push steps (4f), `docs/REVEAL-TEST.md` step 11 and Figma 4f now list the verified route (DESIGN-NOTES, "Admin: the push steps"). On `main`, not deployed.
+
 **Tests on real phones** (section 2):
 - ✅ Test D (offline) on Android, ✅ installs on Android and opens full screen (session 2).
 - ⬜ **iPhone tests A and D: Triantafyllos**, with his agent, following [`PHONE-TESTS.md`](PHONE-TESTS.md). Results go in section 2.
@@ -402,7 +404,7 @@ These are additions, not swaps, and are now listed in the README's stack.
   - 4c seasons first as cards ("Ended 31 Dec · 214 beers · waiting for Reveal", "Running · 12 beers · 364 days left", "Starts 1 Jan", "Revealed · 214 beers"), then who has joined with phones per person. An "ADMIN" badge next to the title.
   - 4d confirm on its own view, with the three bullets; type "test season" (or the year) to enable **Reveal now**.
   - 4e a closed season (stopped halfway) shows **Finish Reveal**; no signal says "No signal. Reveal needs to be online."
-  - 4f the latest revealed season shows the push steps for the Firebase console and **Copy notification text**.
+  - 4f the latest revealed season shows the push steps for the Firebase console and **Copy notification text**. **Corrected 22 Dec:** six steps that follow the console's campaign wizard (title "Happy New Beer", text "Your recap is ready 🍺", target User segment → App "Happy New Beer web", custom data `recap`), plus **Copy season id**.
 - **6 Dec 2026, push notifications (FCM) built (local commit, not deployed, needs the push key first):**
   - **Allow notifications** screen (wireframe 1d; approved as built by Billis on 6 Dec): shown once right after joining, and once on phones that joined before it existed, only where push can work (Android, the installed app on an iPhone, desktop Chrome). "Allow notifications" asks the phone straight from the tap; "Not now" hides it for good on that phone.
   - The phone's push address (FCM token) is saved as `fcmToken` on its device record (the rules already allowed exactly that) and re-saved when it changes, checked each time the app opens.

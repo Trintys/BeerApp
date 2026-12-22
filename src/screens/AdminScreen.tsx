@@ -25,6 +25,7 @@ interface Props {
 }
 
 /** The text Billis sends from the Firebase console after Reveal. */
+export const RECAP_NOTIFICATION_TITLE = 'Happy New Beer'
 export const RECAP_NOTIFICATION_TEXT = 'Your recap is ready 🍺'
 
 export function AdminScreen({ member, seasons, people, now, onBack }: Props) {
@@ -301,7 +302,8 @@ function ConfirmReveal({
   )
 }
 
-/** 4f: the one manual step left, the push from the Firebase console. */
+/** 4f: the one manual step left, the push from the Firebase console. The steps
+ *  follow the console's own campaign wizard (checked in the console, 22 Dec 2026). */
 function PushSteps({ season }: { season: Season }) {
   const [copied, setCopied] = useState<string | null>(null)
 
@@ -318,16 +320,23 @@ function PushSteps({ season }: { season: Season }) {
     <div className="admin__steps">
       <p className="t-heading">Recap saved. Last step: send the notification.</p>
       <ol className="t-body">
-        <li>Open the Firebase console → Messaging.</li>
-        <li>New campaign → Notifications.</li>
-        <li>Title &quot;{RECAP_NOTIFICATION_TEXT}&quot;, target the web app, send now.</li>
+        <li>Firebase console → Messaging → Campaigns → New campaign → Notifications.</li>
         <li>
-          Optional, so it opens the recap directly: Additional options → Custom data, key <code>recap</code>, value{' '}
-          <code>{season.id}</code>.
+          Notification: title &quot;{RECAP_NOTIFICATION_TITLE}&quot;, text &quot;{RECAP_NOTIFICATION_TEXT}&quot;. Next.
         </li>
+        <li>Target: stay on User segment, App &quot;Happy New Beer web&quot;. Next.</li>
+        <li>Scheduling: Now. Next.</li>
+        <li>
+          Additional options → Custom data: key <code>recap</code>, value <code>{season.id}</code>. It makes the tap open
+          the recap.
+        </li>
+        <li>Review and publish. It can arrive a few minutes late.</li>
       </ol>
       <InkButton kind="secondary" seed="copy-text" onClick={() => copy('text', RECAP_NOTIFICATION_TEXT)}>
         {copied === 'text' ? 'Copied ✓' : 'Copy notification text'}
+      </InkButton>
+      <InkButton kind="secondary" seed="copy-season" onClick={() => copy('season', season.id)}>
+        {copied === 'season' ? 'Copied ✓' : 'Copy season id'}
       </InkButton>
     </div>
   )

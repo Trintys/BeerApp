@@ -165,7 +165,9 @@ export function createFakeBackend(): Backend {
 
     async refreshPush() {},
 
-    async join(name) {
+    async join(name, inviteCode) {
+      // Any code joins the fake group, except "wrong", to try the refused-code message.
+      if (inviteCode === 'wrong') throw new Error('Not a valid invite code.')
       const personId = toPersonId(name)
       if (!people.some((person) => person.id === personId)) {
         people = [...people, { id: personId, displayName: tidyName(name) }]

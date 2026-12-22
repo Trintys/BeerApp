@@ -1,0 +1,42 @@
+// Invite codes (README "Joining"): the link is `…/j/<code>` (the older
+// `…/join?code=<code>` works too). On the log-in page people can paste the
+// whole link or type just the code.
+
+const CODE = /^[A-Za-z0-9-]+$/
+
+/** The code in an address's path and query, or null. */
+export function inviteCodeFromLocation(pathname: string, search: string): string | null {
+  const shortLink = pathname.match(/^\/j\/([A-Za-z0-9-]+)\/?$/)
+  return shortLink?.[1] ?? new URLSearchParams(search).get('code')
+}
+
+/** The code in what someone typed or pasted: a whole invite link or the bare code. Null if neither. */
+export function inviteCodeFromText(text: string): string | null {
+  const trimmed = text.trim()
+  if (!trimmed) return null
+  if (CODE.test(trimmed)) return trimmed
+  try {
+    const url = new URL(trimmed.includes('://') ? trimmed : `https://${trimmed}`)
+    return inviteCodeFromLocation(url.pathname, url.search)
+  } catch {
+    return null
+  }
+}
+
+const REMEMBERED_KEY = 'happy-new-beer:invite-code'
+
+/**
+ * The invite code to fill in on the log-in page: the one in the address, or
+ * the last one this browser saw. Android and laptops install with a fixed
+ * start page, and their installed app shares the browser's storage, so this is
+ * how the code gets there (README "Joining"). On an iPhone the icon keeps the
+ * address instead (src/appleManifest.ts).
+ */
+export function inviteCodeToFill(storage: Pick<Storage, 'getItem' | 'setItem'>, pathname: string, search: string): string | null {
+  const fromAddress = inviteCodeFromLocation(pathname, search)
+  if (fromAddress) {
+    storage.setItem(REMEMBERED_KEY, fromAddress)
+    return fromAddress
+  }
+  return storage.getItem(REMEMBERED_KEY)
+}

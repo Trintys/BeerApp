@@ -3,6 +3,7 @@
 
 import { useState } from 'react'
 import { useClockSync, useNow, usePeople, usePush, useSeasons, useSession } from './data'
+import { inviteCodeToFill } from './lib/invite'
 import { notificationsDismissed } from './lib/notificationsPrompt'
 import { hasSeenRecap, markRecapSeen } from './lib/recapSeen'
 import { findCurrentSeason, findNextSeason } from './lib/seasons'
@@ -33,7 +34,7 @@ export function App() {
   const [, setSeenCount] = useState(0)
 
   if (session.state === 'loading') return <MessageScreen title="Loading…" />
-  if (session.state === 'guest') return <JoinScreen inviteCode={inviteCodeFromUrl()} />
+  if (session.state === 'guest') return <JoinScreen inviteCode={inviteCodeToFill(localStorage, location.pathname, location.search)} />
   if (!seasons) return <MessageScreen title="Loading…" />
 
   const close = () => setOverlay({ kind: 'none' })
@@ -111,12 +112,6 @@ export function App() {
       onOpenRecap={(seasonId) => setOverlay({ kind: 'recap', seasonId })}
     />
   )
-}
-
-/** The invite link is `…/j/<code>` (the older `…/join?code=<code>` works too). */
-function inviteCodeFromUrl(): string | null {
-  const shortLink = location.pathname.match(/^\/j\/([A-Za-z0-9-]+)\/?$/)
-  return shortLink?.[1] ?? new URLSearchParams(location.search).get('code')
 }
 
 /**

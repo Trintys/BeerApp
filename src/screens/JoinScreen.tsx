@@ -1,45 +1,61 @@
-// Join (README "Joining"): only reachable through the invite link; you type your name.
-// UI v1: the look of 1a and 1b (Figma 177:411, 191:760) without the "Invite
-// code" field, which belongs to the later log-in page (handoff section 5).
+// Log in (README "Joining", Figma 1a 177:411, 1b 191:760, 1c 191:780): the
+// invite code and your name. Opened from the invite link (or from a home-screen
+// icon that kept it), the code is already filled, so friends only type their
+// name (1a). Opened without the link, the code field is empty: paste the link
+// or type the code once (1c). The code is the group's shared secret; the server
+// checks it (firestore.rules, devices), not this screen.
 
 import { useState, type FormEvent } from 'react'
 import { InkButton } from '../components/ink/InkButton'
 import { InkField } from '../components/ink/InkField'
+import { InkBox } from '../components/ink/InkBox'
 import { backend } from '../data'
+import { inviteCodeFromText } from '../lib/invite'
 import { MAX_NAME_LENGTH, nameProblem } from '../lib/names'
-import { MessageScreen } from './MessageScreen'
 
 interface Props {
+  /** The code in the address or remembered on this phone, or null (src/lib/invite.ts). */
   inviteCode: string | null
 }
 
+const BAD_CODE = "That invite code doesn't work. Paste the link you were sent."
+
 export function JoinScreen({ inviteCode }: Props) {
+  // While the code from the link hasn't been refused, it's shown as filled, not as a field.
+  const [codeFromLink, setCodeFromLink] = useState(inviteCode !== null)
+  const [codeText, setCodeText] = useState(inviteCode ?? '')
   const [name, setName] = useState('')
   const [joining, setJoining] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  // Bumped on every refused name, so the field shakes each time (M5).
-  const [shake, setShake] = useState(0)
-
-  if (!inviteCode) {
-    return <MessageScreen title="Happy New Beer 🍺" text="Open the invite link you were sent to join." />
-  }
+  const [codeError, setCodeError] = useState<string | null>(null)
+  const [nameError, setNameError] = useState<string | null>(null)
+  // Bumped on every refusal, so the field shakes each time (M5).
+  const [codeShake, setCodeShake] = useState(0)
+  const [nameShake, setNameShake] = useState(0)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    const code = codeFromLink ? inviteCode : inviteCodeFromText(codeText)
     const problem = nameProblem(name)
-    if (problem) {
-      setError(problem)
-      setShake((n) => n + 1)
-      return
-    }
+    setCodeError(code ? null : 'Paste the invite link, or type its code.')
+    setNameError(problem)
+    if (!code) setCodeShake((n) => n + 1)
+    if (problem) setNameShake((n) => n + 1)
+    if (!code || problem) return
     setJoining(true)
-    setError(null)
     try {
-      await backend.join(name, inviteCode!)
+      await backend.join(name, code)
     } catch (joinError) {
       console.warn('[join] failed', joinError)
-      setError("Couldn't join. Check the invite link, or try another name.")
-      setShake((n) => n + 1)
+      if (isRefusedCode(joinError)) {
+        // The rules refuse a wrong code and a reserved name the same way, so the
+        // code becomes editable again (a remembered code may be out of date).
+        setCodeFromLink(false)
+        setCodeError(BAD_CODE)
+        setCodeShake((n) => n + 1)
+      } else {
+        setNameError("Couldn't join. Check the signal, or try another name.")
+        setNameShake((n) => n + 1)
+      }
       setJoining(false)
     }
   }
@@ -55,8 +71,35 @@ export function JoinScreen({ inviteCode }: Props) {
           Beer
         </span>
       </h1>
-      <form className="join__form" onSubmit={handleSubmit}>
-        <label className="t-label soft" htmlFor="name">
+      <form className="join__form" onSubmit={handleSubmit} noValidate>
+        <label className="t-label soft" id="invite-code-label" htmlFor="invite-code">
+          Invite code
+        </label>
+        {codeFromLink ? (
+          // 1a: the code came from the link, so it's shown as done, not as a field.
+          <span className="ink-field ink-field--filled" id="invite-code" role="note" aria-labelledby="invite-code-label">
+            <InkBox seed="field-invite-code" stroke={2} fill="wash" />
+            <span className="ink-field__input ink-field__filled-text">
+              <span aria-hidden="true">✓</span> Filled from your link
+            </span>
+          </span>
+        ) : (
+          // 1c: opened without a link.
+          <InkField
+            id="invite-code"
+            value={codeText}
+            placeholder="Paste the invite link or code"
+            onChange={(event) => setCodeText(event.target.value)}
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            error={Boolean(codeError)}
+            shake={codeShake}
+          />
+        )}
+        {codeError && <p className="error join__error">{codeError}</p>}
+        <label className="t-label soft join__name-label" htmlFor="name">
           What do your friends call you?
         </label>
         <InkField
@@ -67,16 +110,22 @@ export function JoinScreen({ inviteCode }: Props) {
           maxLength={MAX_NAME_LENGTH + 10}
           autoComplete="given-name"
           autoCapitalize="words"
-          autoFocus
-          error={Boolean(error)}
-          shake={shake}
+          autoFocus={codeFromLink}
+          error={Boolean(nameError)}
+          shake={nameShake}
         />
-        {error && <p className="error join__error">{error}</p>}
+        {nameError && <p className="error join__error">{nameError}</p>}
         <InkButton type="submit" className="join__button" disabled={joining}>
           {joining ? 'Joining…' : 'Join'}
         </InkButton>
-        {!error && <p className="t-small faint">Same name on a new phone = same person. Latin letters only.</p>}
+        {!nameError && !codeError && <p className="t-small faint">Same name on a new phone = same person. Latin letters only.</p>}
       </form>
     </main>
   )
+}
+
+/** The rules refuse a device whose invite code doesn't exist (Firestore "permission-denied"), or the branch's own wording. */
+function isRefusedCode(error: unknown): boolean {
+  if (error instanceof Error && error.message === 'Not a valid invite code.') return true
+  return typeof error === 'object' && error !== null && (error as { code?: unknown }).code === 'permission-denied'
 }

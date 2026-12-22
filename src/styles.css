@@ -796,7 +796,7 @@ button {
   }
 }
 
-/* ---- Join (1a, 1b without the invite code field) */
+/* ---- Log in (1a, 1b, 1c) */
 
 .join {
   justify-content: center;
@@ -826,6 +826,20 @@ button {
 }
 .join__error {
   margin-top: 6px;
+}
+.join__name-label {
+  margin-top: 22px;
+}
+/* 1a: the code came from the link: a light yellow box, "✓ Filled from your link". */
+.ink-field--filled .ink-field__filled-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+}
+.ink-field--filled .ink-field__filled-text span {
+  color: var(--ink);
+  font-size: 19px;
 }
 .join__button {
   margin: 28px 0 22px;

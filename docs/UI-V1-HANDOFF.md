@@ -154,7 +154,7 @@ Recap look (DESIGN-NOTES, "Every screen styled"): an ink progress line of 8 segm
 | 4e · Reveal: no signal / stopped | `196:829` | same |
 | 4f · Revealed | `196:851` | same |
 
-Admin look: a small marker "ADMIN" tag by the title; seasons as ink boxes, the one waiting for Reveal on the marker; the invite link card in 4c (an ink box with a secondary Copy button) **belongs to the group build and is not on `main`'s Admin screen, so leave it out for now**; who has joined as ink initial circles; Reveal confirm with ink dashes as bullets and a faded "Reveal now" until the typed name matches; the stopped Reveal shows its red line on white (not on the marker, for contrast); the push steps as numbered marker badges. Admin is for Billis only on `main` (the two-groups build later adds Triantafyllos's own group). Only the look changes: the Google sign-in flow and Reveal logic stay as they are.
+Admin look: a small marker "ADMIN" tag by the title; seasons as ink boxes, the one waiting for Reveal on the marker wash with the Reveal button inside the box (changed 22 Dec, see DESIGN-NOTES, "Admin: Reveal inside the season's box"); the invite link card in 4c (an ink box with a secondary Copy button) **belongs to the group build and is not on `main`'s Admin screen, so leave it out for now**; who has joined as ink initial circles; Reveal confirm with ink dashes as bullets and a faded "Reveal now" until the typed name matches; the stopped Reveal shows its red line on white (not on the marker, for contrast); the push steps as numbered marker badges. Admin is for Billis only on `main` (the two-groups build later adds Triantafyllos's own group). Only the look changes: the Google sign-in flow and Reveal logic stay as they are.
 
 ---
 

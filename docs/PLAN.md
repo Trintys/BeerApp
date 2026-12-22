@@ -32,6 +32,8 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **👤 menu on Starts in… (22 Dec 2026, Billis, on `main` and deployed 22 Dec, hosting only, commit `f0dd40e`; rules unchanged):** Starts in… now has the same 👤 menu as the counter, in the same spot, so the test recap (My seasons) and Admin (Reveal) are reachable while waiting for 1 Jan; My seasons lists the coming season first while nothing is running, so there's a way back to Starts in… (Billis picked that on 22 Dec). Needs the `2027` season document in the console (it's there since 7 Nov). Figma updated (frames 2, 2 with the recap dot, 3i). Billis's wish for later, **not built, not decided**: a proper, consistent rule for where the 👤 shows across all screens (audit in DESIGN-NOTES, "👤 menu on Starts in…"). Billis ends the test season by hand soon (console edit of `phone-tests` `endsAt`, then Reveal), so everyone lands on Starts in… until 1 Jan.
 
+**Admin: Reveal inside the season's box (22 Dec 2026, Billis; on `main`, not deployed):** the Reveal and Finish Reveal buttons sit inside the season's box, which turns light yellow while it waits for Reveal (Billis chose "light box, yellow button" on a card). Also fixed the same day: the swash covering "beers. all of us." on Starts in… (see DESIGN-NOTES, "UI v1 built into the app"). Figma 4c and 4e match.
+
 **Tests on real phones** (section 2):
 - ✅ Test D (offline) on Android, ✅ installs on Android and opens full screen (session 2).
 - ⬜ **iPhone tests A and D: Triantafyllos**, with his agent, following [`PHONE-TESTS.md`](PHONE-TESTS.md). Results go in section 2.

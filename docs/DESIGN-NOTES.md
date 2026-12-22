@@ -247,3 +247,9 @@ Triantafyllos asked a project Claude thread to build the approved Figma design a
 | Install and log-in screens (two-groups build, not on `main`) | no | before joining |
 
 - **For later, not now (Billis, 22 Dec):** "shouldn't there be a standard for the icon that is accessible from all screens like it exists above them? or are there some screens that it shouldn't be? anyway for now i think just filling the gaps is enough but it should have a proper professional UI approach later." So: only the gap is filled now. A consistent rule for the 👤 across every screen (and which screens should deliberately not have it, e.g. the full-screen recap, the pre-join screens) is a later UI pass, to be drawn in Figma first. Suggestion, not decided: the audit above, where the screens without a 👤 all have their own way out (Back, ✕).
+
+## Admin: Reveal inside the season's box (Billis, 22 Dec 2026)
+- **Ask:** "i think it should be inside the season's box not under it", then "fix the other things i mentioned with it since it is a quick fix". The Reveal button (and "Finish Reveal" after a stopped Reveal, the same case) sat under the season's box; it now sits **inside** it, under the name and the status line.
+- **Decided on a card (Billis, 22 Dec): light box, yellow button.** A yellow Reveal button on the full-yellow box (the 3 Dec "waiting for Reveal" look) would disappear, so the waiting season's box turns **marker wash** (the light yellow) and the button keeps the marker fill. Rejected: keeping the yellow box with a white button.
+- **Figma (22 Dec):** 4c (196:736) and 4e (196:829) redrawn: the box is taller, the wash fill (4c), the button inside it, everything below moved up. The two buttons were detached from the `Beer / Button` component to fit the box width (instances can't move their inner parts); they look the same.
+

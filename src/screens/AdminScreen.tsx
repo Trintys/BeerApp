@@ -192,24 +192,26 @@ function SeasonCard({ season, now, showPushSteps, onReveal }: SeasonCardProps) {
   return (
     <div className="admin__season">
       <div className="admin__card">
-        {/* The season waiting for Reveal sits on the marker (4c). */}
-        <InkBox seed={`admin-${season.id}`} fill={waiting ? 'marker' : 'none'} radius={3} />
+        {/* The season waiting for Reveal is a light marker wash, so the yellow
+            Reveal button inside it still stands out (4c). */}
+        <InkBox seed={`admin-${season.id}`} fill={waiting ? 'wash' : 'none'} radius={3} />
         <p className="t-heading">{seasonName(season)}</p>
         <p className="t-small soft">{seasonLine(season, now)}</p>
         {error && <p className="error">{error}</p>}
+        {/* The action sits inside the season's box (Billis, 22 Dec 2026). */}
+        {waiting && <InkButton onClick={onReveal}>Reveal {confirmWord(season)}</InkButton>}
+        {/* A running season isn't waiting for anything, so its Reveal is the quieter button. */}
+        {running && (
+          <InkButton kind="secondary" onClick={onReveal}>
+            Reveal {confirmWord(season)}
+          </InkButton>
+        )}
+        {season.status === 'closed' && (
+          <InkButton onClick={finish} disabled={busy}>
+            {busy ? 'Finishing…' : 'Finish Reveal'}
+          </InkButton>
+        )}
       </div>
-      {waiting && <InkButton onClick={onReveal}>Reveal {confirmWord(season)}</InkButton>}
-      {/* A running season isn't waiting for anything, so its Reveal is the quieter button. */}
-      {running && (
-        <InkButton kind="secondary" onClick={onReveal}>
-          Reveal {confirmWord(season)}
-        </InkButton>
-      )}
-      {season.status === 'closed' && (
-        <InkButton onClick={finish} disabled={busy}>
-          {busy ? 'Finishing…' : 'Finish Reveal'}
-        </InkButton>
-      )}
       {showPushSteps && <PushSteps season={season} />}
     </div>
   )

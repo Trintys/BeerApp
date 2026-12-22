@@ -271,3 +271,15 @@ Triantafyllos asked a project Claude thread to build the approved Figma design a
 - **Billis redrew the final ς in Figma (22 Dec) and the app now matches.** Claude read every stroke of 214:22 back from Figma and compared it with the app: all 14 letter strokes, the blob and the three ticks were identical except the tail of the final ς, which now curls to the left (the app had it curling right). The app uses Figma's paths. From here the Figma component is the source for the lettering.
 - **Not built:** a different sound for it, or other phrases. Ideas only.
 
+
+## Figma brought in line with the app (22 Dec 2026, audit by a project Claude thread)
+- **Why:** Billis (22 Dec): many UI screens were no longer accurate after the day's changes, and Figma and the app must stay aligned so either can be used for testing (6 and 13 Dec). Every frame of the page "UI v1 · style & screens" was compared with the app on `main` (1f613f2), reading the live file's text and layout. Most frames already matched.
+- **Changed in Figma, to follow the app as built** (the app's wording is the source here, because it is deployed; these were the "differences waiting for Billis's look" listed under "UI v1 built into the app"):
+  - **2 · Starts in…** (191:819) and **2 · Starts in… (a recap is waiting)** (210:747): "Who's in · 5" without "of 6", and the dashed "?" circle is gone (the app doesn't know the group's size).
+  - **3.8 · Recap 8/8: summary** (194:818): "Your biggest day", "642 beers · #2 of 6", "Your beer twin: Nikos" (no days).
+  - **Admin 4c, 4c-2, 4e, 4f** (196:736, 212:814, 196:829, 196:851): the season is "2026 · test season", as in the app.
+  - **4d and 4d-2** (196:800, 212:884): "REVEAL 2026 · TEST SEASON", "No more taps count for 2026 · test season, …" and "2026 · test season ends right now, not on its end date." The order of the bullets in 4d-2 already matched the app.
+  - **1b · Log in: name refused** (191:760): the red line is the app's "Use Latin letters only (a–z), no numbers or symbols."
+- **Invite link card:** 4c and 4c-2 no longer show it, because it isn't on `main`'s Admin screen. The earlier versions are kept as **4c-g** and **4c-2-g** (to the right of 4d-2, with a note) for the two-groups build.
+- **Checked and unchanged:** R1 to R9, 2e, the motion flows, 1d, 3.1 to 3.7, 3g (already "live"), 3h, 3i, 4a, 4b. R8a keeps its dashed "warm picture" box on purpose (pending, left out of the app). The install and log-in frames 1a, 1c, 1e, 1e2, 1h, 1f belong to the two-groups build and were not touched.
+- **Not drawn in Figma, asked of Billis (suggestions, nothing decided):** the "γεια μας!" pop on the counter (the component is `Beer pop / Ink · γεια μας!`, 214:22, on the page "Counter – v12 ink shapes"); the plain Join screen without the invite-code field and the one-line message screens; a My seasons row with "recap ready" (what the app shows after Reveal); the Starts in… variant "No season yet".

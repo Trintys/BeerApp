@@ -38,6 +38,8 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **The pop says "γεια μας!" one tap in three (22 Dec 2026, Billis; on `main`, deployed 22 Dec, hosting only, commit `ad7100a`; rules unchanged):** README "Tapping", DESIGN-NOTES "The pop says γεια μας!…". Hand-lettered ink pop, display only; Figma `Beer pop / Ink · γεια μας!` (214:22). Billis hasn't seen the lettering yet.
 
+**Figma matched to the app (22 Dec 2026, Billis's ask):** Starts in… (no "of 6", no "?" circle), recap summary 3.8, Admin season names and Reveal confirm wording, the invite card moved to 4c-g and 4c-2-g, and 1b's error line now follow the app; everything else already matched (DESIGN-NOTES, "Figma brought in line with the app"). Docs and Figma only, nothing deployed.
+
 **Tests on real phones** (section 2):
 - ✅ Test D (offline) on Android, ✅ installs on Android and opens full screen (session 2).
 - ⬜ **iPhone tests A and D: Triantafyllos**, with his agent, following [`PHONE-TESTS.md`](PHONE-TESTS.md). Results go in section 2.

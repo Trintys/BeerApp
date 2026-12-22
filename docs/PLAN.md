@@ -36,6 +36,8 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **First real push sent (22 Dec 2026, Billis):** from the Firebase console, target User segment → App "Happy New Beer web"; it arrived a few minutes late. Admin's push steps (4f), `docs/REVEAL-TEST.md` step 11 and Figma 4f now list the verified route (DESIGN-NOTES, "Admin: the push steps"). On `main`, not deployed.
 
+**The pop says "γεια μας!" one tap in three (22 Dec 2026, Billis; on `main`, not deployed):** README "Tapping", DESIGN-NOTES "The pop says γεια μας!…". Hand-lettered ink pop, display only; Figma `Beer pop / Ink · γεια μας!` (214:22). Billis hasn't seen the lettering yet.
+
 **Tests on real phones** (section 2):
 - ✅ Test D (offline) on Android, ✅ installs on Android and opens full screen (session 2).
 - ⬜ **iPhone tests A and D: Triantafyllos**, with his agent, following [`PHONE-TESTS.md`](PHONE-TESTS.md). Results go in section 2.

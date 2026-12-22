@@ -12,13 +12,14 @@
 //
 // The tap counts on release; sliding the finger off cancels. A new tap during
 // the animation counts too and restarts it. With reduced motion: a short press
-// and a fading "+1", nothing tips or flies. Sound and vibration are extras
+// and a fading "+1", nothing tips or flies. One tap in three the pop says
+// "γεια μας!" instead of "+1" (Billis, 22 Dec 2026): hand-lettered ink, same motion. Sound and vibration are extras
 // that may be missing on a phone (README "Phone limitations").
 
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { playCling, preloadCling } from '../cling'
 
-type Part = 'vessel' | 'cap' | 'newCap' | 'bubbles' | 'foamL1' | 'foamL2' | 'foamR1' | 'foamR2' | 'pop'
+type Part = 'vessel' | 'cap' | 'newCap' | 'bubbles' | 'foamL1' | 'foamL2' | 'foamR1' | 'foamR2' | 'pop' | 'popGreek'
 type State = 'rest' | 'pressed' | 'clink' | 'rebound' | 'spill' | 'settle'
 
 interface Pose {
@@ -89,7 +90,16 @@ const POSES: Record<State, Partial<Record<Part, Pose>>> = {
   },
 }
 
+// The Greek pop ("γεια μας!") moves exactly like the "+1" pop.
+for (const state of Object.keys(POSES) as State[]) {
+  const pop = POSES[state].pop
+  if (pop) POSES[state].popGreek = pop
+}
+
 const PARTS = Object.keys(POSES.rest) as Part[]
+
+/** One tap in three, the pop says "γεια μας!" instead of "+1" (Billis, 22 Dec 2026). Display only. */
+export const GREEK_POP_CHANCE = 1 / 3
 
 const PRESS_MS = 80
 const CLINK_MS = 110
@@ -189,15 +199,19 @@ export function BeerButton({ onTap }: Props) {
     buzz()
     stopAll()
 
+    // Which words pop out of this tap; the beer counts the same either way.
+    const popPart: Part = Math.random() < GREEK_POP_CHANCE ? 'popGreek' : 'pop'
+
     if (reducedMotion()) {
-      const pop = poseOf('rebound', 'pop')
-      animate('pop', [keyframe('pop', { ...pop, opacity: 0 }), keyframe('pop', pop), keyframe('pop', pop), keyframe('pop', { ...pop, opacity: 0 })], 700)
+      const pop = poseOf('rebound', popPart)
+      animate(popPart, [keyframe(popPart, { ...pop, opacity: 0 }), keyframe(popPart, pop), keyframe(popPart, pop), keyframe(popPart, { ...pop, opacity: 0 })], 700)
       return
     }
 
     // One animation per part from Pressed to Settle, with each step's easing.
     const total = AFTER_RELEASE.reduce((sum, step) => sum + step.ms, 0)
     for (const part of PARTS) {
+      if ((part === 'pop' || part === 'popGreek') && part !== popPart) continue // stays hidden
       const frames: Keyframe[] = [{ ...keyframe(part, poseOf('pressed', part)), offset: 0 }]
       let elapsed = 0
       for (const step of AFTER_RELEASE) {
@@ -359,6 +373,12 @@ export function BeerButton({ onTap }: Props) {
             <BeerPop />
           </g>
         </g>
+        {/* Same centre as the "+1" (150, 99.5), wider and taller. */}
+        <g transform="translate(43.5 67.5)">
+          <g ref={set('popGreek')} className="beer__pop">
+            <BeerPopGreek />
+          </g>
+        </g>
       </svg>
     </button>
   )
@@ -404,6 +424,39 @@ function BeerPop() {
       <path d="M66 6.60004L71 1.10004" strokeWidth="2.2" {...ink} />
       <path d="M70 14.6L77.5 12.6" strokeWidth="2.2" {...ink} />
       <path d="M3 4.60004L7 9.10004" strokeWidth="2.2" {...ink} />
+    </>
+  )
+}
+
+/** "Beer pop / Ink · γεια μας!" (Figma): hand-lettered ink on a wider marker blob, 213x64. */
+function BeerPopGreek() {
+  const ink = { strokeLinecap: 'round', strokeLinejoin: 'round', stroke: '#141414' } as const
+  return (
+    <>
+      <path
+        d="M12 9.60005C26 3.60005 58 4.60005 70 11.6001C79 18.6001 76 37.6001 63 41.6001C45 46.6001 20 45.6001 9.99999 38.6001C1.99999 31.6001 2.99999 15.6001 12 9.60005Z"
+        transform="scale(2.6625 1.3617)"
+        fill="#FFD43B"
+      />
+      <path d="M196 9L201 3" strokeWidth="2.2" {...ink} />
+      <path d="M204 19L212 17" strokeWidth="2.2" {...ink} />
+      <path d="M3 6L7.5 10.5" strokeWidth="2.2" {...ink} />
+      <g transform="translate(22.00 9)">
+        <path d="M1 20C3 27 6 31 8 33" transform="translate(0 0)" strokeWidth="4" {...ink} />
+        <path d="M15 20C12 29 9 37 5 44" transform="translate(0 0)" strokeWidth="4" {...ink} />
+        <path d="M12 21C8 18 3 20 4 24C5 28 9 27 10 27C6 28 3 30 4 33C6 37 11 36 13 33" transform="translate(23 0)" strokeWidth="4" {...ink} />
+        <path d="M2 20L2 31C2 34 4 36 7 35" transform="translate(43 0)" strokeWidth="4" {...ink} />
+        <path d="M13 21C6 17 1 24 3 30C5 36 11 36 14 30" transform="translate(57 0)" strokeWidth="4" {...ink} />
+        <path d="M14 20L14 35" transform="translate(57 0)" strokeWidth="4" {...ink} />
+        <path d="M2 20L2 44" transform="translate(92 0)" strokeWidth="4" {...ink} />
+        <path d="M2 29C3 37 11 38 13 31L13 21" transform="translate(92 0)" strokeWidth="4" {...ink} />
+        <path d="M13 31C13 35 15 36 17 34" transform="translate(92 0)" strokeWidth="4" {...ink} />
+        <path d="M13 21C6 17 1 24 3 30C5 36 11 36 14 30" transform="translate(116 0)" strokeWidth="4" {...ink} />
+        <path d="M14 20L14 35" transform="translate(116 0)" strokeWidth="4" {...ink} />
+        <path d="M13 21C5 17 1 25 4 30C6 34 10 34 10 38C10 41 13 42 15 40" transform="translate(139 0)" strokeWidth="4" {...ink} />
+        <path d="M2.5 9L2.5 27" transform="translate(164 0)" strokeWidth="4.5" {...ink} />
+        <path d="M2.5 33.5L2.6 33.6" transform="translate(164 0)" strokeWidth="5" {...ink} />
+      </g>
     </>
   )
 }

@@ -260,3 +260,13 @@ Triantafyllos asked a project Claude thread to build the approved Figma design a
 - **Left out:** "Send test message", because it needs a device token the app doesn't show. The Review dialog's labels weren't verified.
 - **Figma:** 4f (196:851) redrawn with six steps and the two copy buttons (the frame is taller). The push mechanism itself (FCM, sent by hand from the console) is unchanged.
 
+## The pop says "γεια μας!" one tap in three (Billis, 22 Dec 2026)
+- **Ask (Billis, 22 Dec):** "i want it randomly in 1/3 chance to say 'γεια μας!' instead of +1 just for fun." Later: "fix the other things i mentioned with it since it is a quick fix."
+- **Decided by Billis:** the 1 in 3 chance and the words. **Claude's calls, not asked, easy to change (waiting for Billis's look):**
+  - The chance is rolled on every tap, on release, independently (so two in a row is possible). `GREEK_POP_CHANCE` in `BeerButton.tsx`.
+  - Display only. The beer counts as one, the cling, the vibration, the bottle's motion and the pop's timing and rise are exactly those of the "+1" (same states, same 700 ms fade with reduced motion).
+  - **Hand-lettered ink, not a font:** Bricolage Grotesque (self-hosted, Latin only) has no Greek letters, and a system fallback font would break the ink style. The letters are drawn as round-capped ink strokes like the "+1" (weight 4), on the same marker blob stretched to 213 × 64 (the "+1" is 80 × 46), with the three little burst ticks at the corners. Same centre as the "+1".
+  - Not read out by screen readers (the whole bottle drawing is hidden from them; the button says "Add a beer").
+- **Figma:** component `Beer pop / Ink · γεια μας!` (214:22), next to `Beer pop / Ink` (73:9) on the page "Counter – v12 ink shapes". The letterforms are a first draft; if Billis wants them redrawn, change the component and the paths in `BeerPopGreek` together.
+- **Not built:** a different sound for it, or other phrases. Ideas only.
+

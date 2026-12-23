@@ -268,7 +268,11 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       const stop = onSnapshot(
         query(collection(db, 'members'), where('groupId', '==', groupId)),
         (snapshot) => {
-          devices = snapshot.docs.map((d): Device => ({ uid: d.id, personId: d.get('personId') }))
+          devices = snapshot.docs.map((d): Device => ({
+            uid: d.id,
+            personId: d.get('personId'),
+            fcmToken: (d.get('fcmToken') as string | undefined) ?? null,
+          }))
           send()
         },
         (error) => {

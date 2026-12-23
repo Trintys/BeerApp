@@ -14,7 +14,7 @@ import { InkBox } from '../components/ink/InkBox'
 import { InkButton } from '../components/ink/InkButton'
 import { InkField } from '../components/ink/InkField'
 import { BackLink, InkCircle, InkRule } from '../components/ink/pieces'
-import { backend, useAdminView, type Member, type Person, type Season } from '../data'
+import { backend, useAdminView, type Device, type Member, type Person, type Season } from '../data'
 import { timeLeftText } from '../lib/countdown'
 import { findNextSeason, isTestSeason, SEASON_TIME_ZONE, seasonName } from '../lib/seasons'
 
@@ -64,6 +64,7 @@ export function AdminScreen({ member, seasons, people, now, onBack }: Props) {
         <>
           <Seasons groupId={member.groupId} seasons={seasons} now={now} onReveal={setConfirming} />
           {view.inviteCode && <InviteLink code={view.inviteCode} />}
+          <MessageGroup devices={view.devices} people={people} />
           <Joined people={people} deviceCounts={countDevices(view.devices.map((d) => d.personId))} />
         </>
       )}
@@ -376,10 +377,80 @@ function InviteLink({ code }: { code: string }) {
   return (
     <section className="admin__section">
       <h2 className="admin__heading">Invite link</h2>
-      <p className="small">{link}</p>
-      <button className="secondary-button" type="button" onClick={copy}>
+      <p className="t-small soft">{link}</p>
+      <InkButton kind="secondary" seed="copy-invite-link" onClick={copy}>
         {copied ? 'Copied ✓' : 'Copy link'}
-      </button>
+      </InkButton>
+    </section>
+  )
+}
+
+/**
+ * Message your group (admin only, docs/PLAN.md section 11, fix 9(b)): the
+ * "recap ready" push above reaches every group's phones at once (the
+ * console's campaign targets the whole app, not one group), so anything just
+ * for this group goes out one phone at a time instead, pasted into the
+ * Firebase console's "Send test message" with the phone's own address below.
+ * This only prepares the message and copies it; nothing is sent from here.
+ */
+function MessageGroup({ devices, people }: { devices: Device[]; people: Person[] }) {
+  const [title, setTitle] = useState('Happy New Beer')
+  const [text, setText] = useState('')
+  const [copied, setCopied] = useState<string | null>(null)
+  const withToken = devices.filter((device) => device.fcmToken)
+  const nameOf = (personId: string) => people.find((person) => person.id === personId)?.displayName ?? personId
+
+  async function copy(label: string, value: string) {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopied(label)
+    } catch {
+      setCopied(null)
+    }
+  }
+
+  return (
+    <section className="admin__section">
+      <h2 className="admin__heading">Message your group</h2>
+      <p className="t-small soft">
+        Not the recap push, which reaches every group at once. For anything just for your own group, send it one phone
+        at a time from the Firebase console&apos;s &quot;Send test message&quot;, with the phone&apos;s own address below.
+      </p>
+      <label className="t-label soft" htmlFor="message-title">
+        Title
+      </label>
+      <InkField id="message-title" value={title} onChange={(event) => setTitle(event.target.value)} />
+      <label className="t-label soft admin__message-label" htmlFor="message-text">
+        Message
+      </label>
+      <InkField
+        id="message-text"
+        value={text}
+        placeholder="What's up?"
+        onChange={(event) => setText(event.target.value)}
+      />
+      <div className="admin__message-copy">
+        <InkButton kind="secondary" seed="copy-message-title" onClick={() => copy('title', title)} disabled={!title}>
+          {copied === 'title' ? 'Copied ✓' : 'Copy title'}
+        </InkButton>
+        <InkButton kind="secondary" seed="copy-message-text" onClick={() => copy('text', text)} disabled={!text}>
+          {copied === 'text' ? 'Copied ✓' : 'Copy message'}
+        </InkButton>
+      </div>
+      {withToken.length === 0 ? (
+        <p className="t-small soft">Nobody in this group has notifications on yet.</p>
+      ) : (
+        <ul className="admin__message-tokens">
+          {withToken.map((device) => (
+            <li key={device.uid}>
+              <span className="t-body">{nameOf(device.personId)}</span>
+              <InkButton kind="secondary" seed={`copy-token-${device.uid}`} onClick={() => copy(device.uid, device.fcmToken!)}>
+                {copied === device.uid ? 'Copied ✓' : 'Copy address'}
+              </InkButton>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }

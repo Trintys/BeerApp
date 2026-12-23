@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev-fake",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:fake"],
+      "port": 5173
+    }
+  ]
+}

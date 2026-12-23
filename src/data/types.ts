@@ -35,10 +35,12 @@ export interface Member {
   google: boolean
 }
 
-/** One phone that has joined: its login and whose it is. */
+/** One phone that has joined: its login, whose it is, and its push address if it has one. */
 export interface Device {
   uid: string
   personId: string
+  /** This phone's push address (FCM token), for "Message your group" (admin only); null if it has none yet. */
+  fcmToken: string | null
 }
 
 /** What admin mode can see. Only the group's admin account gets `admin`. */

@@ -845,6 +845,26 @@ button {
   margin: 28px 0 22px;
 }
 
+/* ---- Install first (1e, 1e2, 1h, 1f) */
+
+.install {
+  gap: 20px;
+}
+.install__title {
+  margin-bottom: 2px;
+}
+.install__steps {
+  margin-top: 0;
+}
+.install__copy {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+.install__continue {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
 /* ---- Message screens (Loading…, "Open the invite link") */
 
 .message {
@@ -1551,6 +1571,38 @@ button {
   background: var(--marker-wash);
   border-radius: 4px;
 }
+/* 4c: Message your group (its own push, one phone at a time). */
+.admin__message-label {
+  margin-top: 14px;
+}
+.admin__message-copy {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.admin__message-copy .ink-button {
+  width: auto;
+  flex: 1;
+}
+.admin__message-tokens {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.admin__message-tokens li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin__message-tokens .ink-button {
+  width: auto;
+  flex: none;
+}
+
 .admin__people {
   margin: 0;
   padding: 0;

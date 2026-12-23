@@ -125,7 +125,12 @@ export function createFakeBackend(): Backend {
         const view: AdminView = isAdmin
           ? {
               state: 'admin',
-              devices: people.map((person, i) => ({ uid: `fake-${i}`, personId: person.id })),
+              // Billis and Nikos have push on, to try "Message your group" with and without tokens.
+              devices: people.map((person, i) => ({
+                uid: `fake-${i}`,
+                personId: person.id,
+                fcmToken: i < 2 ? `fake-token-${i}` : null,
+              })),
               inviteCode: 'fake-invite',
             }
           : { state: 'not-admin' }

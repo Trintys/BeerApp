@@ -3,12 +3,14 @@
 
 import { useState } from 'react'
 import { useClockSync, useNow, usePeople, usePush, useSeasons, useSession } from './data'
+import { continueInBrowser, installContinued, isStandalone } from './lib/install'
 import { inviteCodeToFill } from './lib/invite'
 import { notificationsDismissed } from './lib/notificationsPrompt'
 import { hasSeenRecap, markRecapSeen } from './lib/recapSeen'
 import { findCurrentSeason, findNextSeason } from './lib/seasons'
 import { AdminScreen } from './screens/AdminScreen'
 import { CounterScreen } from './screens/CounterScreen'
+import { InstallScreen } from './screens/InstallScreen'
 import { JoinScreen } from './screens/JoinScreen'
 import { MessageScreen } from './screens/MessageScreen'
 import { MySeasonsScreen } from './screens/MySeasonsScreen'
@@ -33,9 +35,24 @@ export function App() {
   const [pickedSeasonId, setPickedSeasonId] = useState<string>()
   // Bumped when a recap gets opened, so the dot on 👤 updates.
   const [, setSeenCount] = useState(0)
+  // Install first (README "Screens"): shown once per browser, before Join,
+  // unless already installed or "Continue in the browser" was chosen before.
+  const [pastInstall, setPastInstall] = useState(() => isStandalone() || installContinued())
 
   if (session.state === 'loading') return <MessageScreen title="Loading…" />
-  if (session.state === 'guest') return <JoinScreen inviteCode={inviteCodeToFill(localStorage, location.pathname, location.search)} />
+  if (session.state === 'guest') {
+    if (!pastInstall) {
+      return (
+        <InstallScreen
+          onContinue={() => {
+            continueInBrowser()
+            setPastInstall(true)
+          }}
+        />
+      )
+    }
+    return <JoinScreen inviteCode={inviteCodeToFill(localStorage, location.pathname, location.search)} />
+  }
   if (!seasons) return <MessageScreen title="Loading…" />
 
   const close = () => setOverlay({ kind: 'none' })

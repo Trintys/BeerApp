@@ -38,3 +38,24 @@ export function installScreenFor(device: Device): InstallScreen {
   if (inApp || /; wv\)/.test(ua)) return 'open-elsewhere'
   return 'browser-install'
 }
+
+/** Running as the installed app (home screen icon), not a browser tab: never shows the Install screen. */
+export function isStandalone(): boolean {
+  return window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
+}
+
+const CONTINUED_KEY = 'happy-new-beer:install-continued'
+
+/**
+ * "Continue in the browser" on the Install screen (README "Screens"):
+ * remembered on this browser so it doesn't ask again (admin and testing on a
+ * laptop, anyone who prefers the tab). Cleared by nothing in the app; a
+ * phone that then installs after all just gets a second, harmless icon.
+ */
+export function installContinued(): boolean {
+  return localStorage.getItem(CONTINUED_KEY) === 'yes'
+}
+
+export function continueInBrowser(): void {
+  localStorage.setItem(CONTINUED_KEY, 'yes')
+}

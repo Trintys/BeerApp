@@ -1,6 +1,6 @@
 // React hooks the screens use to read live data from the backend.
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { correctedNow } from '../lib/clock'
 import { athensDay } from '../lib/days'
 import { backend } from './backend'
@@ -23,14 +23,22 @@ export function useSession(): Session {
   return useSubscription(backend.watchSession, true) ?? { state: 'loading' }
 }
 
-/** All seasons, or null while loading. Only available to members. */
-export function useSeasons(enabled: boolean): Season[] | null {
-  return useSubscription(backend.watchSeasons, enabled)
+/** A group's seasons, or null while loading. Only available to its members (pass null otherwise). */
+export function useSeasons(groupId: string | null): Season[] | null {
+  const subscribe = useCallback(
+    (onChange: (seasons: Season[]) => void) => backend.watchSeasons(groupId!, onChange),
+    [groupId],
+  )
+  return useSubscription(subscribe, groupId !== null)
 }
 
-/** Everyone who has joined, or null while loading. Only available to members. */
-export function usePeople(enabled: boolean): Person[] | null {
-  return useSubscription(backend.watchPeople, enabled)
+/** Everyone who has joined a group, or null while loading. Only available to its members (pass null otherwise). */
+export function usePeople(groupId: string | null): Person[] | null {
+  const subscribe = useCallback(
+    (onChange: (people: Person[]) => void) => backend.watchPeople(groupId!, onChange),
+    [groupId],
+  )
+  return useSubscription(subscribe, groupId !== null)
 }
 
 /** Corrected time, refreshed every `intervalMs`, so countdowns tick and seasons switch at midnight. */
@@ -47,14 +55,14 @@ export function useNow(intervalMs = 1000): number {
  * Today's beers per person in a season (README "Today"), or null while loading.
  * Switches to the new day by itself at midnight (Athens time, corrected).
  */
-export function useToday(seasonId: string | undefined, now: number): DayCounts | null {
+export function useToday(groupId: string, seasonId: string | undefined, now: number): DayCounts | null {
   const dayId = athensDay(now).id
   const [today, setToday] = useState<{ key: string; counts: DayCounts } | null>(null)
   useEffect(() => {
     if (!seasonId) return
     const key = `${seasonId}/${dayId}`
-    return backend.watchDay(seasonId, dayId, (counts) => setToday({ key, counts }))
-  }, [seasonId, dayId])
+    return backend.watchDay(groupId, seasonId, dayId, (counts) => setToday({ key, counts }))
+  }, [groupId, seasonId, dayId])
   return today && today.key === `${seasonId}/${dayId}` ? today.counts : null
 }
 
@@ -79,9 +87,13 @@ export function useClockSync(enabled: boolean): void {
   }, [enabled])
 }
 
-/** Admin mode's view (who has joined), or loading. Only Billis's Google account gets `admin`. */
-export function useAdminView(enabled: boolean): AdminView {
-  return useSubscription(backend.watchAdmin, enabled) ?? { state: 'loading' }
+/** Admin mode's view (who has joined the group), or loading. Only the group's admin account gets `admin`. */
+export function useAdminView(groupId: string, enabled: boolean): AdminView {
+  const subscribe = useCallback(
+    (onChange: (view: AdminView) => void) => backend.watchAdmin(groupId, onChange),
+    [groupId],
+  )
+  return useSubscription(subscribe, enabled) ?? { state: 'loading' }
 }
 
 /**

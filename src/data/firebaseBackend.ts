@@ -25,6 +25,8 @@ import {
   initializeFirestore,
   onSnapshot,
   persistentLocalCache,
+  query,
+  where,
   persistentMultipleTabManager,
   serverTimestamp,
   setDoc,
@@ -96,11 +98,12 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
     return getToken(getMessaging(app), { vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: registration })
   }
 
-  /** Saves the push address on this phone's device record (the rules allow only that field). */
+  /** Saves the push address on this phone's member record (the rules allow only that field). */
   async function savePushToken(member: Member, token: string): Promise<void> {
-    const saved = `${member.uid} ${token}`
+    // Includes the group, so a phone that rejoined a group saves it again on its new record.
+    const saved = `${member.groupId} ${member.uid} ${token}`
     if (localStorage.getItem(PUSH_TOKEN_KEY) === saved) return
-    await updateDoc(doc(db, 'devices', member.uid), { fcmToken: token })
+    await updateDoc(doc(db, 'members', member.uid), { fcmToken: token })
     localStorage.setItem(PUSH_TOKEN_KEY, saved)
   }
 
@@ -110,29 +113,54 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
 
   return {
     watchSession(onChange) {
-      let stopDevice: (() => void) | undefined
+      let stopMember: (() => void) | undefined
+      let stopGroup: (() => void) | undefined
+      const stopListeners = () => {
+        stopGroup?.()
+        stopGroup = undefined
+        stopMember?.()
+        stopMember = undefined
+      }
       const handleUser = (user: User | null) => {
-        stopDevice?.()
-        stopDevice = undefined
+        stopListeners()
         if (!user) {
           onChange({ state: 'guest' })
           return
         }
-        // Signed in: we're a member as long as our device document exists.
-        // Right after joining, wait until the server has confirmed it; asking
-        // for members-only data before that would be refused.
-        stopDevice = keepListening((onError) =>
+        // Signed in: we're a member as long as our member document exists (a
+        // phone from before groups only has a device document, so it joins a
+        // group again). Right after joining, wait until the server has
+        // confirmed it; asking for members-only data before that is refused.
+        stopMember = keepListening((onError) =>
           onSnapshot(
-            doc(db, 'devices', user.uid),
+            doc(db, 'members', user.uid),
             { includeMetadataChanges: true },
             (snapshot) => {
               if (snapshot.metadata.hasPendingWrites) return
+              stopGroup?.()
+              stopGroup = undefined
               const personId = snapshot.get('personId')
+              const groupId = snapshot.get('groupId')
+              if (!snapshot.exists() || typeof personId !== 'string' || typeof groupId !== 'string') {
+                onChange({ state: 'guest' })
+                return
+              }
               const google = user.providerData.some((provider) => provider.providerId === 'google.com')
-              onChange(
-                snapshot.exists() && typeof personId === 'string'
-                  ? { state: 'member', uid: user.uid, personId, google }
-                  : { state: 'guest' },
+              // The group says who its admin is (README "Admin mode").
+              stopGroup = keepListening((onGroupError) =>
+                onSnapshot(
+                  doc(db, 'groups', groupId),
+                  (group) =>
+                    onChange({
+                      state: 'member',
+                      uid: user.uid,
+                      groupId,
+                      personId,
+                      admin: group.get('adminUid') === user.uid,
+                      google,
+                    }),
+                  onGroupError,
+                ),
               )
             },
             onError,
@@ -144,25 +172,25 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       const stopAuth = onAuthStateChanged(auth, handleUser)
       return () => {
         sessionRefreshers.delete(refresh)
-        stopDevice?.()
+        stopListeners()
         stopAuth()
       }
     },
 
-    watchSeasons(onChange) {
+    watchSeasons(groupId, onChange) {
       return keepListening((onError) =>
         onSnapshot(
-          collection(db, 'seasons'),
+          collection(db, 'groups', groupId, 'seasons'),
           (snapshot) => onChange(snapshot.docs.map((d) => toSeason(d.id, d.data({ serverTimestamps: 'estimate' })))),
           onError,
         ),
       )
     },
 
-    watchPeople(onChange) {
+    watchPeople(groupId, onChange) {
       return keepListening((onError) =>
         onSnapshot(
-          collection(db, 'people'),
+          collection(db, 'groups', groupId, 'people'),
           (snapshot) =>
             onChange(snapshot.docs.map((d): Person => ({ id: d.id, displayName: d.get('displayName') }))),
           onError,
@@ -170,10 +198,10 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       )
     },
 
-    watchDay(seasonId, dayId, onChange) {
+    watchDay(groupId, seasonId, dayId, onChange) {
       return keepListening((onError) =>
         onSnapshot(
-          doc(db, 'seasons', seasonId, 'days', dayId),
+          doc(db, 'groups', groupId, 'seasons', seasonId, 'days', dayId),
           (snapshot) => onChange((snapshot.get('counts') as DayCounts | undefined) ?? {}),
           onError,
         ),
@@ -220,29 +248,45 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       await this.signInWithGoogle()
     },
 
-    watchAdmin(onChange) {
+    watchAdmin(groupId, onChange) {
       onChange({ state: 'loading' })
-      // Only the admin may list devices (firestore.rules), so a refusal means
-      // this account isn't the admin.
-      return onSnapshot(
-        collection(db, 'devices'),
-        (snapshot) =>
-          onChange({
-            state: 'admin',
-            devices: snapshot.docs.map((d): Device => ({ uid: d.id, personId: d.get('personId') })),
-          }),
+      let inviteCode: string | null = null
+      let devices: Device[] | null = null
+      let stopped = false
+      const send = () => {
+        if (!stopped && devices) onChange({ state: 'admin', devices, inviteCode })
+      }
+      // The group's invite code, for the Invite link card (4c). Admin only.
+      getDoc(doc(db, 'groups', groupId, 'private', 'invite'))
+        .then((snapshot) => {
+          inviteCode = (snapshot.get('code') as string | undefined) ?? null
+          send()
+        })
+        .catch(() => {})
+      // Only the group's admin may list its members (firestore.rules), so a
+      // refusal means this account isn't the admin.
+      const stop = onSnapshot(
+        query(collection(db, 'members'), where('groupId', '==', groupId)),
+        (snapshot) => {
+          devices = snapshot.docs.map((d): Device => ({ uid: d.id, personId: d.get('personId') }))
+          send()
+        },
         (error) => {
-          if (error.code !== 'permission-denied') console.warn('[admin] could not load devices', error)
+          if (error.code !== 'permission-denied') console.warn('[admin] could not load members', error)
           onChange({ state: 'not-admin' } satisfies AdminView)
         },
       )
+      return () => {
+        stopped = true
+        stop()
+      }
     },
 
-    async reveal(seasonId) {
+    async reveal(groupId, seasonId) {
       if (!navigator.onLine) throw new Error('No signal. Reveal needs to be online.')
       // 1. Make sure this phone's own queued taps have reached the server.
       await waitForPendingWrites(db)
-      const seasonRef = doc(db, 'seasons', seasonId)
+      const seasonRef = doc(db, 'groups', groupId, 'seasons', seasonId)
       const season = await getDocFromServer(seasonRef)
       const status = season.get('status')
       if (status === 'revealed') return
@@ -259,7 +303,7 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       // 3. The whole tap log and everyone's names, from the server, not the cache.
       const [taps, people] = await Promise.all([
         getDocsFromServer(collection(seasonRef, 'taps')),
-        getDocsFromServer(collection(db, 'people')),
+        getDocsFromServer(collection(db, 'groups', groupId, 'people')),
       ])
       const recap = buildRecap(
         taps.docs.map((tap) => ({
@@ -275,9 +319,9 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       await batch.commit()
     },
 
-    async loadRecap(seasonId) {
+    async loadRecap(groupId, seasonId) {
       // getDoc asks the server and falls back to the phone's cache offline.
-      const snapshot = await getDoc(doc(db, 'seasons', seasonId, 'recap', 'final'))
+      const snapshot = await getDoc(doc(db, 'groups', groupId, 'seasons', seasonId, 'recap', 'final'))
       if (!snapshot.exists()) throw new Error(`No recap saved for ${seasonId} yet.`)
       const data = snapshot.data()
       return { total: data.total, people: data.people, taps: data.taps } as RecapSnapshot
@@ -318,10 +362,14 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       // The first clock measurement happens while joining, which is always online.
       await syncClock()
       const personId = toPersonId(name)
-      // 1. The device document proves we have a valid invite (checked by the rules).
-      await setDoc(doc(db, 'devices', user.uid), { personId, inviteCode })
-      // 2. Rejoining with the same name reuses the existing person, so stats don't split.
-      await createPersonIfMissing(db, personId, tidyName(name))
+      // 1. The invite code says which group it opens (one code per group).
+      const invite = await getDocFromServer(doc(db, 'invites', inviteCode))
+      const groupId = invite.get('groupId')
+      if (typeof groupId !== 'string') throw new Error('Not a valid invite code.')
+      // 2. The member document proves we have a valid invite for that group (checked by the rules).
+      await setDoc(doc(db, 'members', user.uid), { groupId, personId, inviteCode })
+      // 3. Rejoining with the same name reuses the existing person, so stats don't split.
+      await createPersonIfMissing(db, groupId, personId, tidyName(name))
     },
 
     tap(member, seasonId, tappedAt) {
@@ -329,7 +377,7 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       // day's record (Today). The rules only accept the tap and the season +1
       // together, and a day +1 only with a tap. Batches queue offline;
       // transactions don't.
-      const seasonRef = doc(db, 'seasons', seasonId)
+      const seasonRef = doc(db, 'groups', member.groupId, 'seasons', seasonId)
       const day = athensDay(tappedAt)
       const tapRef = doc(collection(seasonRef, 'taps'))
       const batch = writeBatch(db)
@@ -396,8 +444,13 @@ function keepListening(start: (onError: (error: FirestoreError) => void) => Unsu
   }
 }
 
-async function createPersonIfMissing(db: Firestore, personId: string, displayName: string): Promise<void> {
-  const personRef = doc(db, 'people', personId)
+async function createPersonIfMissing(
+  db: Firestore,
+  groupId: string,
+  personId: string,
+  displayName: string,
+): Promise<void> {
+  const personRef = doc(db, 'groups', groupId, 'people', personId)
   if ((await getDoc(personRef)).exists()) return
   try {
     await setDoc(personRef, { displayName, joinedAt: serverTimestamp() })

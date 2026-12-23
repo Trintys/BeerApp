@@ -21,8 +21,9 @@ type Overlay = { kind: 'none' } | { kind: 'seasons' } | { kind: 'admin' } | { ki
 export function App() {
   const session = useSession()
   const isMember = session.state === 'member'
-  const seasons = useSeasons(isMember)
-  const people = usePeople(isMember)
+  const groupId = isMember ? session.groupId : null
+  const seasons = useSeasons(groupId)
+  const people = usePeople(groupId)
   const now = useNow()
   useClockSync(isMember)
   const [push, setPush] = usePush(isMember ? session : null)

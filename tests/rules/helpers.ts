@@ -29,6 +29,61 @@ if (!ADMIN_UID) throw new Error('Could not find adminUid() in firestore.rules')
 export const INVITE_CODE = 'test-invite'
 export const SEASON_ID = 'test-season'
 
+/** Two groups (docs/PLAN.md section 11): ours and another one, each with its own admin and invite. */
+export const GROUP_ID = 'friends'
+export const GROUP_ADMIN_UID = 'friends-admin'
+export const GROUP_INVITE = 'friends-invite'
+export const OTHER_GROUP_ID = 'others'
+export const OTHER_GROUP_ADMIN_UID = 'others-admin'
+export const OTHER_GROUP_INVITE = 'others-invite'
+
+/**
+ * Where the season tests run: the test season from before groups (top-level
+ * seasons/, members are devices/) or a group's season (groups/{id}/seasons/,
+ * members are members/). The same season rules must hold in both.
+ */
+export interface Scope {
+  name: string
+  kind: 'test-season' | 'group'
+  /** The season document's path, e.g. "groups/friends/seasons/test-season". */
+  seasonPath: string
+  /** Whoever may Reveal this season and read its tap log. */
+  adminUid: string
+}
+
+export const TEST_SEASON_SCOPE: Scope = {
+  name: 'test season (before groups)',
+  kind: 'test-season',
+  seasonPath: `seasons/${SEASON_ID}`,
+  adminUid: ADMIN_UID,
+}
+
+export const GROUP_SCOPE: Scope = {
+  name: 'group season',
+  kind: 'group',
+  seasonPath: `groups/${GROUP_ID}/seasons/${SEASON_ID}`,
+  adminUid: GROUP_ADMIN_UID,
+}
+
+export const SCOPES = [TEST_SEASON_SCOPE, GROUP_SCOPE]
+
+let scope: Scope = TEST_SEASON_SCOPE
+
+/** Points the helpers below at one scope (call in beforeEach). */
+export function useScope(next: Scope): void {
+  scope = next
+}
+
+/** The current scope's season path, e.g. "seasons/test-season". */
+export function seasonPath(): string {
+  return scope.seasonPath
+}
+
+/** The current scope's admin. */
+export function scopeAdminUid(): string {
+  return scope.adminUid
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000
 export const seasonStart = Timestamp.fromMillis(Date.now() - DAY_MS)
 export const seasonEnd = Timestamp.fromMillis(Date.now() + 30 * DAY_MS)
@@ -49,31 +104,70 @@ export function createTestEnvironment(): Promise<RulesTestEnvironment> {
   })
 }
 
-/** Starting data for every test: one invite, one open season and the reserved admin. */
+const openSeason = () => ({ status: 'open', startsAt: seasonStart, endsAt: seasonEnd, total: 0 })
+
+/**
+ * Starting data for every test: the test season (one invite, one open season,
+ * the reserved admin) and two groups, each with its invite, its reserved admin
+ * and an open season.
+ */
 export async function seedBasics(env: RulesTestEnvironment): Promise<void> {
+  scope = TEST_SEASON_SCOPE
   await env.withSecurityRulesDisabled(async (context) => {
     const db = dbOf(context)
     await setDoc(doc(db, 'invites', INVITE_CODE), { note: 'test' })
-    await setDoc(doc(db, 'seasons', SEASON_ID), {
-      status: 'open',
-      startsAt: seasonStart,
-      endsAt: seasonEnd,
-      total: 0,
-    })
+    await setDoc(doc(db, 'seasons', SEASON_ID), openSeason())
     await setDoc(doc(db, 'people', 'billis'), {
       displayName: 'Billis',
       joinedAt: Timestamp.now(),
       reserved: true,
     })
+    const groups = [
+      { id: GROUP_ID, adminUid: GROUP_ADMIN_UID, invite: GROUP_INVITE, admin: 'billis' },
+      { id: OTHER_GROUP_ID, adminUid: OTHER_GROUP_ADMIN_UID, invite: OTHER_GROUP_INVITE, admin: 'triantafyllos' },
+    ]
+    for (const group of groups) {
+      await setDoc(doc(db, 'groups', group.id), { name: group.id, adminUid: group.adminUid })
+      await setDoc(doc(db, 'groups', group.id, 'private', 'invite'), { code: group.invite })
+      await setDoc(doc(db, 'invites', group.invite), { groupId: group.id })
+      await setDoc(doc(db, 'groups', group.id, 'people', group.admin), {
+        displayName: group.admin,
+        joinedAt: Timestamp.now(),
+        reserved: true,
+      })
+      await setDoc(doc(db, 'groups', group.id, 'seasons', SEASON_ID), openSeason())
+    }
   })
 }
 
-/** Adds someone who has already joined (their device and person documents). */
+/** Adds someone who has joined a group on a phone (member and person documents), bypassing the rules. */
+export async function addGroupMember(
+  env: RulesTestEnvironment,
+  uid: string,
+  personId: string,
+  groupId = GROUP_ID,
+): Promise<void> {
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = dbOf(context)
+    const inviteCode = groupId === GROUP_ID ? GROUP_INVITE : OTHER_GROUP_INVITE
+    await setDoc(doc(db, 'members', uid), { groupId, personId, inviteCode })
+    await setDoc(doc(db, 'groups', groupId, 'people', personId), {
+      displayName: personId,
+      joinedAt: Timestamp.now(),
+    })
+  })
+}
+
+/**
+ * Adds someone who has already joined, in the current scope: a device and
+ * person for the test season, a member and person in the group otherwise.
+ */
 export async function addMember(
   env: RulesTestEnvironment,
   uid: string,
   personId: string,
 ): Promise<void> {
+  if (scope.kind === 'group') return addGroupMember(env, uid, personId)
   await env.withSecurityRulesDisabled(async (context) => {
     const db = dbOf(context)
     await setDoc(doc(db, 'devices', uid), { personId, inviteCode: INVITE_CODE })
@@ -84,13 +178,13 @@ export async function addMember(
   })
 }
 
-/** Changes fields on the test season, bypassing the rules. */
+/** Changes fields on the current scope's season, bypassing the rules. */
 export async function setSeason(
   env: RulesTestEnvironment,
   fields: Record<string, unknown>,
 ): Promise<void> {
   await env.withSecurityRulesDisabled(async (context) => {
-    await setDoc(doc(dbOf(context), 'seasons', SEASON_ID), fields, { merge: true })
+    await setDoc(doc(dbOf(context), seasonPath()), fields, { merge: true })
   })
 }
 
@@ -119,7 +213,7 @@ interface TapOptions {
 
 /** A tap exactly as the app writes it: one batch with the tap and the +1. */
 export function commitTap(db: Firestore, options: TapOptions): Promise<void> {
-  const seasonRef = doc(db, 'seasons', SEASON_ID)
+  const seasonRef = doc(db, seasonPath())
   const tapRef = doc(collection(seasonRef, 'taps'))
   const batch = writeBatch(db)
 
@@ -161,6 +255,6 @@ export async function setDay(
   counts: Record<string, number>,
 ): Promise<void> {
   await env.withSecurityRulesDisabled(async (context) => {
-    await setDoc(doc(dbOf(context), 'seasons', SEASON_ID, 'days', day.id), dayRecord(day, counts))
+    await setDoc(doc(dbOf(context), seasonPath(), 'days', day.id), dayRecord(day, counts))
   })
 }

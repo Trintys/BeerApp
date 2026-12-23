@@ -6,6 +6,13 @@ rules_version = '2';
 // is blocked by these rules. The decisions behind them are in README.md
 // ("Joining", "Tapping", "Server rules for taps", "Reveal & notification") and the
 // data model is in docs/PLAN.md section 3. Every rule has a test in tests/rules.
+//
+// Two parts (docs/PLAN.md section 11, "Two groups in 2027"):
+//   - members/ and groups/{groupId}/...: each friend group's own people and
+//     seasons. Each group has one admin (groups/{id}.adminUid). This is what
+//     the app uses from the group build on.
+//   - devices/, people/, seasons/ at the top: the test season from before
+//     groups, kept for its stats. Its admin is adminUid().
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -74,18 +81,35 @@ service cloud.firestore {
         && get(personPath(personId)).data.get('reserved', false) == true;
     }
 
+    // A day record's startsAt/endsAt must be 00:00 Athens on the ID's date and
+    // the next date. Athens is UTC+2 in winter and UTC+3 in summer, so either
+    // offset is accepted; this stops a phone stretching a day to stay readable.
+    function dayBoundsMatchId(dayId, day) {
+      let parts = dayId.split('-');
+      let date = timestamp.date(int(parts[0]), int(parts[1]), int(parts[2]));
+      let nextDate = date + duration.value(24, 'h');
+      return dayId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && day.startsAt is timestamp
+        && day.endsAt is timestamp
+        && (day.startsAt == date - duration.value(2, 'h') || day.startsAt == date - duration.value(3, 'h'))
+        && (day.endsAt == nextDate - duration.value(2, 'h') || day.endsAt == nextDate - duration.value(3, 'h'));
+    }
+
     // ---------------------------------------------------------------- invites
 
-    // Invite codes are created by hand in the console and never readable by
-    // clients. The rules below only check whether a code exists.
+    // Invite codes are created by scripts/setup-group.ts, one per group, and
+    // hold that group's ID. Someone who already has a code can look it up
+    // (joining needs its group); codes can never be listed or written.
     match /invites/{code} {
-      allow read, write: if false;
+      allow get: if signedIn();
+      allow list, write: if false;
     }
 
     // ---------------------------------------------------------------- devices
 
-    // One document per Firebase login. Joining = creating your device document
-    // with a valid invite code (the admin needs no invite).
+    // Test season: one document per Firebase login from before groups. Joining
+    // = creating your device document with a valid invite code (the admin needs
+    // no invite). Phones now join a group instead (members/ below).
     match /devices/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
 
@@ -214,20 +238,6 @@ service cloud.firestore {
       // batch (that tap's ID is lastTapId on the season). The recap never uses
       // these records, so a tap without a day update only affects Today.
       match /days/{dayId} {
-        // startsAt/endsAt must be 00:00 Athens on the ID's date and the next
-        // date. Athens is UTC+2 in winter and UTC+3 in summer, so either offset
-        // is accepted; this stops a phone stretching a day to keep it readable.
-        function boundsMatchId(day) {
-          let parts = dayId.split('-');
-          let date = timestamp.date(int(parts[0]), int(parts[1]), int(parts[2]));
-          let nextDate = date + duration.value(24, 'h');
-          return dayId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-            && day.startsAt is timestamp
-            && day.endsAt is timestamp
-            && (day.startsAt == date - duration.value(2, 'h') || day.startsAt == date - duration.value(3, 'h'))
-            && (day.endsAt == nextDate - duration.value(2, 'h') || day.endsAt == nextDate - duration.value(3, 'h'));
-        }
-
         // The tap created in this same batch: yours, and tapped on this day.
         function hasTapInThisBatch(day) {
           let tapId = getAfter(seasonPath(seasonId)).data.lastTapId;
@@ -246,7 +256,7 @@ service cloud.firestore {
         // The day's first beer creates the record with your count at 1.
         allow create: if isMember()
           && request.resource.data.keys().hasOnly(['startsAt', 'endsAt', 'counts'])
-          && boundsMatchId(request.resource.data)
+          && dayBoundsMatchId(dayId, request.resource.data)
           && request.resource.data.counts.keys().hasOnly([myDevice().personId])
           && request.resource.data.counts[myDevice().personId] == 1
           && hasTapInThisBatch(request.resource.data);
@@ -275,6 +285,228 @@ service cloud.firestore {
         allow update, delete: if false;
       }
     }
+
+    // ================================================================ groups
+
+    // ---------------------------------------------------------------- group helpers
+
+    function memberPath(uid) {
+      return /databases/$(database)/documents/members/$(uid);
+    }
+
+    function groupPath(groupId) {
+      return /databases/$(database)/documents/groups/$(groupId);
+    }
+
+    function groupPersonPath(groupId, personId) {
+      return /databases/$(database)/documents/groups/$(groupId)/people/$(personId);
+    }
+
+    function groupSeasonPath(groupId, seasonId) {
+      return /databases/$(database)/documents/groups/$(groupId)/seasons/$(seasonId);
+    }
+
+    function groupTapPath(groupId, seasonId, tapId) {
+      return /databases/$(database)/documents/groups/$(groupId)/seasons/$(seasonId)/taps/$(tapId);
+    }
+
+    function groupRecapPath(groupId, seasonId) {
+      return /databases/$(database)/documents/groups/$(groupId)/seasons/$(seasonId)/recap/final;
+    }
+
+    function myMember() {
+      return get(memberPath(request.auth.uid)).data;
+    }
+
+    // Joined this group on this phone. One group per phone (README).
+    function isGroupMember(groupId) {
+      return signedIn()
+        && exists(memberPath(request.auth.uid))
+        && myMember().groupId == groupId;
+    }
+
+    // The group's one admin: the account ID the setup script put on the group.
+    function isGroupAdmin(groupId) {
+      return signedIn()
+        && exists(groupPath(groupId))
+        && get(groupPath(groupId)).data.get('adminUid', '') == request.auth.uid;
+    }
+
+    // A group's reserved name (its admin's) can't be claimed by typing it.
+    function isReservedInGroup(groupId, personId) {
+      return exists(groupPersonPath(groupId, personId))
+        && get(groupPersonPath(groupId, personId)).data.get('reserved', false) == true;
+    }
+
+    // ---------------------------------------------------------------- members
+
+    // One document per Firebase login: which group this phone joined, as whom.
+    // Joining = creating it with an invite code of that group (invites/{code}
+    // holds its groupId). The group can never change afterwards.
+    match /members/{uid} {
+      allow get: if signedIn()
+        && (request.auth.uid == uid || isGroupAdmin(resource.data.groupId));
+      // The admin's "who has joined" (the query asks for their group only).
+      allow list: if signedIn() && isGroupAdmin(resource.data.groupId);
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['groupId', 'personId', 'inviteCode'])
+        && isValidPersonId(request.resource.data.personId)
+        && request.resource.data.groupId is string
+        && request.resource.data.inviteCode is string
+        && exists(invitePath(request.resource.data.inviteCode))
+        && get(invitePath(request.resource.data.inviteCode)).data.get('groupId', '') == request.resource.data.groupId
+        && (!isReservedInGroup(request.resource.data.groupId, request.resource.data.personId)
+            || isGroupAdmin(request.resource.data.groupId));
+
+      // Only the push token may change later (for "recap ready" notifications).
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fcmToken']);
+
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------------- groups
+
+    // Groups are made by scripts/setup-group.ts (Admin SDK), never by clients.
+    match /groups/{groupId} {
+      allow get: if isGroupMember(groupId) || isGroupAdmin(groupId);
+      allow list, write: if false;
+
+      // The group's invite code, for the admin's Invite link card (4c).
+      match /private/{docId} {
+        allow read: if isGroupAdmin(groupId);
+        allow write: if false;
+      }
+
+      // One document per human; the ID is the normalised name. The admin's own
+      // person is created reserved by the setup script.
+      match /people/{personId} {
+        allow read: if isGroupMember(groupId) || isGroupAdmin(groupId);
+
+        allow create: if isGroupMember(groupId)
+          && myMember().personId == personId
+          && request.resource.data.keys().hasOnly(['displayName', 'joinedAt'])
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.lower() == personId
+          && request.resource.data.joinedAt == request.time;
+
+        allow update, delete: if false;
+      }
+
+      // The same season rules as the test season below, inside the group.
+      // Seasons are created ahead of time by scripts/create-season (Admin SDK).
+      match /seasons/{seasonId} {
+        allow read: if isGroupMember(groupId) || isGroupAdmin(groupId);
+        allow create, delete: if false;
+
+        function isGroupTapUpdate() {
+          return isGroupMember(groupId)
+            && resource.data.status == 'open'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['total', 'lastTapId'])
+            && request.resource.data.total == resource.data.total + 1
+            && !exists(groupTapPath(groupId, seasonId, request.resource.data.lastTapId))
+            && existsAfter(groupTapPath(groupId, seasonId, request.resource.data.lastTapId));
+        }
+
+        // Closing a season that is running right now may also pull its end
+        // date forward to this moment (22 Dec 2026: Reveal ends the season
+        // itself), exactly as the test season above.
+        function isGroupCloseStep() {
+          return resource.data.status == 'open'
+            && request.resource.data.status == 'closed'
+            && (
+              request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+              || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endsAt'])
+                  && request.resource.data.endsAt == request.time
+                  && resource.data.startsAt <= request.time
+                  && request.time < resource.data.endsAt)
+            );
+        }
+
+        function isGroupRevealStep() {
+          return isGroupAdmin(groupId)
+            && (
+              isGroupCloseStep()
+              || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+                  && resource.data.status == 'closed'
+                  && request.resource.data.status == 'revealed'
+                  && existsAfter(groupRecapPath(groupId, seasonId)))
+            );
+        }
+
+        allow update: if isGroupTapUpdate() || isGroupRevealStep();
+
+        match /taps/{tapId} {
+          function groupSeason() {
+            return get(groupSeasonPath(groupId, seasonId)).data;
+          }
+
+          allow read: if isGroupAdmin(groupId);
+
+          allow create: if isGroupMember(groupId)
+            && request.resource.data.keys().hasOnly(['personId', 'uid', 'tappedAt', 'serverAt'])
+            && request.resource.data.personId == myMember().personId
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.serverAt == request.time
+            && request.resource.data.tappedAt is timestamp
+            && groupSeason().status == 'open'
+            && request.resource.data.tappedAt >= groupSeason().startsAt
+            && request.resource.data.tappedAt < groupSeason().endsAt
+            && request.resource.data.tappedAt <= request.time + duration.value(5, 'm')
+            && getAfter(groupSeasonPath(groupId, seasonId)).data.lastTapId == tapId
+            && getAfter(groupSeasonPath(groupId, seasonId)).data.total == groupSeason().total + 1;
+
+          allow update, delete: if false;
+        }
+
+        match /days/{dayId} {
+          function groupHasTapInThisBatch(day) {
+            let tapId = getAfter(groupSeasonPath(groupId, seasonId)).data.lastTapId;
+            let tap = getAfter(groupTapPath(groupId, seasonId, tapId)).data;
+            return !exists(groupTapPath(groupId, seasonId, tapId))
+              && tap.personId == myMember().personId
+              && tap.tappedAt >= day.startsAt
+              && tap.tappedAt < day.endsAt;
+          }
+
+          allow read: if isGroupAdmin(groupId)
+            || (isGroupMember(groupId)
+                && (resource == null
+                    || (request.time >= resource.data.startsAt && request.time < resource.data.endsAt)));
+
+          allow create: if isGroupMember(groupId)
+            && request.resource.data.keys().hasOnly(['startsAt', 'endsAt', 'counts'])
+            && dayBoundsMatchId(dayId, request.resource.data)
+            && request.resource.data.counts.keys().hasOnly([myMember().personId])
+            && request.resource.data.counts[myMember().personId] == 1
+            && groupHasTapInThisBatch(request.resource.data);
+
+          allow update: if isGroupMember(groupId)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['counts'])
+            && request.resource.data.counts.diff(resource.data.counts).affectedKeys().hasOnly([myMember().personId])
+            && request.resource.data.counts[myMember().personId] == resource.data.counts.get(myMember().personId, 0) + 1
+            && groupHasTapInThisBatch(resource.data);
+
+          allow delete: if false;
+        }
+
+        match /recap/{docId} {
+          allow read: if (isGroupMember(groupId) || isGroupAdmin(groupId))
+            && get(groupSeasonPath(groupId, seasonId)).data.status == 'revealed';
+
+          allow create: if isGroupAdmin(groupId)
+            && docId == 'final'
+            && getAfter(groupSeasonPath(groupId, seasonId)).data.status == 'revealed';
+
+          allow update, delete: if false;
+        }
+      }
+    }
+
+    // ================================================================ everyone
 
     // ---------------------------------------------------------------- time sync
 

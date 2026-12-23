@@ -12,7 +12,6 @@ import { Countdown, InkCircle } from '../components/ink/pieces'
 import { ProfileMenu } from '../components/ink/ProfileMenu'
 import { usePeople, type Member, type Season } from '../data'
 import { startsInText } from '../lib/countdown'
-import { ADMIN_PERSON_ID } from '../lib/names'
 
 interface Props {
   member: Member
@@ -21,19 +20,19 @@ interface Props {
   /** A revealed recap this phone hasn't opened yet: the dot on 👤. */
   unseenRecap: boolean
   onOpenSeasons: () => void
-  /** Opens admin mode (only offered on phones joined as Billis). */
+  /** Opens admin mode (only offered to the group's admin). */
   onOpenAdmin: () => void
 }
 
 export function StartsInScreen({ member, nextSeason, now, unseenRecap, onOpenSeasons, onOpenAdmin }: Props) {
-  const people = usePeople(true)
+  const people = usePeople(member.groupId)
 
   return (
     <main className="screen starts-in screen-fade">
       <div className="counter__bar">
         <Countdown>{nextSeason ? `Starts ${startsInText(nextSeason.startsAt - now)}` : 'No season yet'}</Countdown>
         <ProfileMenu
-          showAdmin={member.personId === ADMIN_PERSON_ID}
+          showAdmin={member.admin}
           dot={unseenRecap}
           onOpenSeasons={onOpenSeasons}
           onOpenAdmin={onOpenAdmin}

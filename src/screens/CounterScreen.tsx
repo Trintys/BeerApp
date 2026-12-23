@@ -14,7 +14,6 @@ import { InkButton } from '../components/ink/InkButton'
 import { Countdown } from '../components/ink/pieces'
 import { ProfileMenu } from '../components/ink/ProfileMenu'
 import { backend, useToday, type DayCounts, type Member, type Person, type Season } from '../data'
-import { ADMIN_PERSON_ID } from '../lib/names'
 import { correctedNow } from '../lib/clock'
 import { timeLeftText } from '../lib/countdown'
 import { findCurrentSeason, seasonName, seasonYear } from '../lib/seasons'
@@ -34,14 +33,14 @@ interface Props {
   /** A revealed recap this phone hasn't opened yet: the dot on 👤. */
   unseenRecap: boolean
   onOpenSeasons: () => void
-  /** Opens admin mode (only offered on phones joined as Billis). */
+  /** Opens admin mode (only offered to the group's admin). */
   onOpenAdmin: () => void
   onOpenRecap: (seasonId: string) => void
 }
 
 export function CounterScreen(props: Props) {
   const { member, season, live, seasons, people, now, unseenRecap } = props
-  const today = useToday(live ? season.id : undefined, now)
+  const today = useToday(member.groupId, live ? season.id : undefined, now)
 
   function addBeer() {
     // A tap belongs to the season containing its tap time (README "Seasons"),
@@ -64,7 +63,7 @@ export function CounterScreen(props: Props) {
             <Countdown dot={false}>{seasonName(season)} · ended</Countdown>
           )}
           <ProfileMenu
-            showAdmin={member.personId === ADMIN_PERSON_ID}
+            showAdmin={member.admin}
             dot={unseenRecap}
             onOpenSeasons={props.onOpenSeasons}
             onOpenAdmin={props.onOpenAdmin}

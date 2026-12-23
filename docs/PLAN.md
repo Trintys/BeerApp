@@ -10,6 +10,16 @@
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
+**Two groups are live (23 Dec 2026, Billis: "make all u said and deploy"):** everything below (the merge, the Install screens, Message your group) is deployed. Billis revealed `phone-tests` himself first (confirmed read-only in the console: `status: "revealed"`, total 218, before anything else ran). Then, in order:
+1. `setup-group` for **karthsh-gang** (Billis's group, admin set directly from his known account ID) and **sxolari-gang** (Triantafyllos's group; group and invite code made, admin not set yet — see below). Group ids were generated as asked; names are Billis's own words, unchanged.
+2. `create-season --group <id> --from 2027 --until 2031` for both groups.
+3. `firebase deploy --only firestore:rules`, then `firebase deploy --only hosting`. Both succeeded.
+- **Install screens checked against the real Figma frames and fixed** (session ran as Remote Control on Billis's own machine, so Claude in Chrome reached his signed-in Figma and Firebase console directly): 1h's lead line and its "No button?" fallback, plain (non-bold) step text in 1e/1e2, 1e2's exact step wording, 1f's device-general copy, and the swash heading to match Join. Commit `1e7ee2c`.
+- **Not done, by design:** the old top-level `2027` season and the old test-season invite code are still in the console (harmless now: nothing in the new build reads them, and `src/updates.ts` moves every open phone onto the new code within moments; cleanup is optional, not deploy-blocking).
+- **Still waiting on Triantafyllos:** he needs to open `sxolari-gang`'s invite link and join as "Triantafyllos" first; then `setup-group` run again (no `--admin-uid` needed, found by name) sets him as that group's admin. He does **not** need Google sign-in before that step — only afterwards, to actually use Admin mode (the rules check the signed-in account, which is why that step waits for him specifically).
+- **A service-account key now exists** (`happynewbeeer-firebase-adminsdk-fbsvc-a207104eec.json`, generated 23 Dec 2026, on Billis's own machine in `Downloads`). Its content was never printed anywhere in a chat, committed, or stored outside Downloads; only its path was passed to `setup-group`/`create-season`. Billis may want to move or delete it once the two groups are fully set up.
+- Checked before deploying: 59 unit tests, 112 rule tests, lint, build. Not checked: real phones with the two new invite links (that's next, once people actually join).
+
 **The `two-groups` branch is merged onto `main` (23 Dec 2026, local commit only, not pushed or deployed):** Billis asked to move to the two final groups for the real 2027 run. The `two-groups` branch (12 Dec 2026, section 11: `members/`/`groups/{id}/…`, per-group admin and invite codes, `setup-group`, `create-season --group`, `src/updates.ts`) was built before UI v1, the log-in page, Reveal-ends-the-season and the 👤-menu/My-seasons/γεια-μας work, so a straight merge conflicted in `src/App.tsx`, `src/main.tsx`, `src/data/firebaseBackend.ts`, `src/screens/AdminScreen.tsx`, `src/screens/StartsInScreen.tsx` and `tests/rules/firestore.rules.test.ts`; `firestore.rules`, `README.md` and `docs/PLAN.md` merged cleanly. Each conflict was resolved by keeping the current UI v1 ink screens and threading the group's data (`member.groupId`, `member.admin`, the group-scoped backend calls) through them, not by reverting to the plainer `two-groups` versions.
 - **Gap found and fixed while merging:** the group season rules (`isGroupRevealStep` in `firestore.rules`) didn't carry over the 22 Dec "Reveal ends the season itself" change (`isCloseStep`), so a group's admin could only Reveal an already-ended season, not end a running one early as Billis asked for and as Admin's UI already offers for any season. Added the matching `isGroupCloseStep()` and widened `isGroupRevealStep()` to use it, mirroring the test season's rule exactly. The "closing a running season ends it now" rule tests now run for both scopes (the test season and a group season) via `describe.each(SCOPES)`, 7 tests × 2 scopes.
 - **Checked after merging:** 59 unit tests, 112 rule tests (was 98 on the `two-groups` branch; +14 from running the Reveal/close-step suite over both scopes), lint (one pre-existing warning, unrelated), build. Not checked: a browser with the Emulator (no UI change was needed beyond the merge itself, since `CounterScreen`/`RecapScreen` already used `member.groupId` after merging without a conflict).
@@ -628,16 +638,16 @@ devices/{uid}                        groupId, personId, fcmToken
 
 **Group ids (Billis, 23 Dec 2026: "you can generate the id"; names his own words, kept exactly):**
 
-| Group | id (`--group`) | Admin |
-|---|---|---|
-| KARTHSH GANG | `karthsh-gang` | Billis |
-| SXOLARI GANG | `sxolari-gang` | Triantafyllos |
+| Group | id (`--group`) | Admin | Status |
+|---|---|---|---|
+| KARTHSH GANG | `karthsh-gang` | Billis | **Live** (admin set, seasons 2027–2031 created) |
+| SXOLARI GANG | `sxolari-gang` | Triantafyllos | **Live**, group and seasons created; admin not set yet, waiting on him to join |
 
-**To go live, in this order** (each step needs Billis's go; nothing here has been done):
-1. Billis presses **Reveal** on the test season in today's app and everyone looks at the test recap. This must happen **before** step 3: the group build never shows the test season. **Waiting on Billis to confirm this is done** before any of the steps below run.
-2. `npm run setup-group -- --group karthsh-gang --name "KARTHSH GANG" --admin Billis --admin-uid 2SyegCwwWwhVdXgSXrrFGUmfm752 --key <key.json> --yes` (his phone keeps that account ID, so it's done in one run), and `npm run setup-group -- --group sxolari-gang --name "SXOLARI GANG" --admin Triantafyllos --key <key.json> --yes` (Triantafyllos becomes admin when it's run again after he's joined that group with his name; he does need a Google sign-in for that, same as Billis's, since the admin's account is what the rules check). Then `npm run create-season -- --group <id> --from 2027 --until 2031 --key <key.json> --yes` for each group.
-3. Deploy the rules, then the app (README "Deploying").
-4. Delete the old top-level `2027` season in the console (empty; phones still on the old build would otherwise tap into it after midnight), and the old invite code.
-5. Everyone opens their group's invite link and joins; Triantafyllos runs step 2 again for his group once he has.
+**Went live 23 Dec 2026** (Billis: "make all u said and deploy"; "Where we are" at the top of this file has the full account):
+1. ✅ Billis pressed Reveal on the test season (confirmed read-only in the console before anything else ran: `status: "revealed"`, total 218).
+2. ✅ `setup-group` run for both groups; `create-season --from 2027 --until 2031` run for both. Invite links are in the console (`groups/{id}/private/invite`) and in each group's Admin screen, not repeated here.
+3. ✅ Rules deployed, then the app. Both succeeded.
+4. **Not done** (optional cleanup, not blocking): the old top-level `2027` season and the test season's old invite code are still in the console.
+5. **Still open:** Triantafyllos opens `sxolari-gang`'s invite link, joins as "Triantafyllos" (no Google sign-in needed yet), then `setup-group` is run again for `sxolari-gang` (no `--admin-uid` needed) to make him that group's admin; only then does he sign in with Google to use Admin mode.
 
 **Suggested order (12 Dec, before the build):** (a) Triantafyllos as test-season admin (small, now; dropped, see above); (b) the group build together with the log-in page and Install screens, before the 20 Dec installs, so people install and join once, straight into their group; (c) before 1 January: delete the top-level `2027`, run the group list script, `create-season` per group, check every phone has the new build.

@@ -1,4 +1,5 @@
-// Install first, on every system (README "Screens"; Figma 1e, 1e2, 1h, 1f):
+// Install first, on every system (README "Screens"; Figma page "UI v1 · style
+// & screens", frames 1e, 1e2, 1h, 1f, checked against Figma 23 Dec 2026):
 // shown before Join in a browser tab that isn't installed yet, so friends add
 // the icon before typing their name (on iPhone the installed app starts with
 // empty storage, so joining in the browser first is wasted). A small, quiet
@@ -9,7 +10,7 @@
 
 import { useState, type ReactNode } from 'react'
 import { InkButton } from '../components/ink/InkButton'
-import { isApple, installScreenFor } from '../lib/install'
+import { installScreenFor } from '../lib/install'
 import { promptInstall, useInstallPrompt } from '../lib/installPrompt'
 
 interface Props {
@@ -19,15 +20,22 @@ interface Props {
 export function InstallScreen({ onContinue }: Props) {
   const device = { userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints }
   const screen = installScreenFor(device)
-  const apple = isApple(device)
 
   return (
     <main className="screen install screen-fade">
-      <h1 className="t-title install__title">Install Happy New Beer</h1>
+      <h1 className="t-title join__title">
+        Happy New{' '}
+        <span className="join__swash-word">
+          <svg className="swash join__swash" viewBox="0 0 84 16.88" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 3.2L42 0L84 2.6L83 16.88L40 15.5L1.5 16.2Z" fill="var(--marker)" />
+          </svg>
+          Beer
+        </span>
+      </h1>
       {screen === 'ios-safari' && <IosSafari />}
       {screen === 'ios-chrome-edge' && <IosChromeEdge />}
       {screen === 'browser-install' && <BrowserInstall />}
-      {screen === 'open-elsewhere' && <OpenElsewhere apple={apple} />}
+      {screen === 'open-elsewhere' && <OpenElsewhere />}
       <InkButton kind="quiet" className="install__continue" onClick={onContinue}>
         Continue in the browser
       </InkButton>
@@ -35,7 +43,7 @@ export function InstallScreen({ onContinue }: Props) {
   )
 }
 
-/** 1e, 1e2, 1h: the numbered steps, reusing the push steps' marker badges (admin, PushSteps). */
+/** 1e, 1e2: the numbered steps, reusing the push steps' marker badges (admin, PushSteps). Figma's steps are plain text, no bolding. */
 function Steps({ steps }: { steps: ReactNode[] }) {
   return (
     <div className="admin__steps install__steps">
@@ -48,26 +56,15 @@ function Steps({ steps }: { steps: ReactNode[] }) {
   )
 }
 
-const LEAD = 'Add it to your Home Screen first, then open it from there.'
+const HOME_SCREEN_LEAD = 'Add it to your Home Screen first, then open it from there.'
 
 /** 1e: iPhone/iPad in Safari. */
 function IosSafari() {
   return (
     <>
-      <p className="t-body">{LEAD}</p>
+      <p className="t-body">{HOME_SCREEN_LEAD}</p>
       <Steps
-        steps={[
-          <>
-            Tap <strong>•••</strong> next to the address bar.
-          </>,
-          <>
-            Tap <strong>Share</strong>.
-          </>,
-          <>
-            Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.
-          </>,
-          <>Open Happy New Beer from your Home Screen.</>,
-        ]}
+        steps={['Tap ••• next to the address bar', 'Tap Share', 'Tap Add to Home Screen, then Add', 'Open Happy New Beer from your Home Screen']}
       />
     </>
   )
@@ -77,21 +74,15 @@ function IosSafari() {
 function IosChromeEdge() {
   return (
     <>
-      <p className="t-body">{LEAD}</p>
+      <p className="t-body">{HOME_SCREEN_LEAD}</p>
       <Steps
-        steps={[
-          <>Tap the Share icon in the address bar.</>,
-          <>
-            Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.
-          </>,
-          <>Open Happy New Beer from your Home Screen.</>,
-        ]}
+        steps={['Tap Share in the address bar', 'Tap Add to Home Screen, then Add', 'Open Happy New Beer from your Home Screen']}
       />
     </>
   )
 }
 
-/** 1h: Android and laptops: the browser's own install prompt, or its menu. */
+/** 1h: Android and laptops: the browser's own install prompt, or its menu (Figma shows both lines together). */
 function BrowserInstall() {
   const prompt = useInstallPrompt()
   const [outcome, setOutcome] = useState<'accepted' | 'dismissed' | null>(null)
@@ -103,23 +94,21 @@ function BrowserInstall() {
 
   return (
     <>
-      <p className="t-body">{LEAD}</p>
+      <p className="t-body">Install it first, then open it from your home screen.</p>
       {outcome === 'accepted' ? (
         <p className="t-body">Installed. Open Happy New Beer from your Home Screen or app list.</p>
-      ) : prompt ? (
-        <InkButton onClick={install}>Install app</InkButton>
       ) : (
-        <p className="t-small soft">
-          No button? Open the browser menu (⋮) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.
-        </p>
+        <>
+          {prompt && <InkButton onClick={install}>Install app</InkButton>}
+          <p className="t-small soft">No button? Open the browser menu (⋮) and tap Install app or Add to Home screen.</p>
+        </>
       )}
     </>
   )
 }
 
 /** 1f: inside another app (WhatsApp, Instagram, …) or a browser that can't install. */
-function OpenElsewhere({ apple }: { apple: boolean }) {
-  const browser = apple ? 'Safari' : 'Chrome'
+function OpenElsewhere() {
   const [copied, setCopied] = useState(false)
 
   async function copy() {
@@ -133,11 +122,11 @@ function OpenElsewhere({ apple }: { apple: boolean }) {
 
   return (
     <>
-      <p className="t-body">Open this link in {browser} to install the app. This browser can&apos;t add it to your Home Screen.</p>
+      <p className="t-body">Open this link in Safari (iPhone) or Chrome (Android) to install the app. This app can&apos;t add it to your Home Screen.</p>
       <InkButton kind="secondary" className="install__copy" onClick={copy}>
         {copied ? 'Copied ✓' : 'Copy link'}
       </InkButton>
-      <p className="t-small soft">Then open {browser} and paste it in the address bar.</p>
+      <p className="t-small soft">Then open Safari and paste it in the address bar.</p>
     </>
   )
 }

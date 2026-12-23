@@ -850,9 +850,6 @@ button {
 .install {
   gap: 20px;
 }
-.install__title {
-  margin-bottom: 2px;
-}
 .install__steps {
   margin-top: 0;
 }

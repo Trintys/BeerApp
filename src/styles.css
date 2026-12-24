@@ -851,7 +851,50 @@ button {
   gap: 20px;
 }
 .install__steps {
-  margin-top: 0;
+  margin-top: 20px;
+}
+/* 1e2: the title block sits in the middle of the screen, not at the top; the lead is soft ink, 14 px under the title. */
+.install > .join__title {
+  margin-top: auto;
+  margin-bottom: -6px;
+}
+.install > .t-body {
+  color: var(--ink-soft);
+}
+/* 1e2: text on the left, the ink key for that button on the right (Figma 191:700). */
+.install__steps li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+.install__step-text {
+  max-width: 220px;
+}
+.install__key {
+  flex: none;
+  width: 65px;
+  height: 35px;
+  margin-top: -2px;
+}
+.install__key img {
+  display: block;
+}
+.install__key-add {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 34.6px;
+}
+.install__key-add img {
+  position: absolute;
+  inset: 0;
+}
+.install__key-add .t-label {
+  position: relative;
+  color: var(--ink);
 }
 .install__copy {
   align-self: flex-start;

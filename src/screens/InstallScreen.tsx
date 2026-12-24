@@ -12,6 +12,9 @@ import { useState, type ReactNode } from 'react'
 import { InkButton } from '../components/ink/InkButton'
 import { installScreenFor } from '../lib/install'
 import { promptInstall, useInstallPrompt } from '../lib/installPrompt'
+import keyShare from '../assets/ui/key-share.svg'
+import keyAddInk from '../assets/ui/key-add-ink.svg'
+import keyIcon from '../assets/ui/key-icon.svg'
 
 interface Props {
   onContinue: () => void
@@ -42,18 +45,37 @@ export function InstallScreen({ onContinue }: Props) {
   )
 }
 
-/** 1e2: the numbered steps, reusing the push steps' marker badges (admin, PushSteps). Figma's steps are plain text, no bolding. */
-function Steps({ steps }: { steps: ReactNode[] }) {
+/**
+ * 1e2: the numbered steps, reusing the push steps' marker badges (admin,
+ * PushSteps), each with the small ink key Figma draws on its right: the
+ * button to look for on the phone. Figma's steps are plain text, no bolding.
+ */
+function Steps({ steps }: { steps: { text: ReactNode; key: ReactNode }[] }) {
   return (
     <div className="admin__steps install__steps">
       <ol className="t-body">
         {steps.map((step, i) => (
-          <li key={i}>{step}</li>
+          <li key={i}>
+            <span className="install__step-text">{step.text}</span>
+            <span className="install__key" aria-hidden="true">
+              {step.key}
+            </span>
+          </li>
         ))}
       </ol>
     </div>
   )
 }
+
+/** Figma 1e2's keys: Share (191:709), Add (191:716), the app icon (191:723, a stand-in until the icon is designed). */
+const KEY_SHARE = <img src={keyShare} alt="" width={65} height={35} />
+const KEY_ADD = (
+  <span className="install__key-add">
+    <img src={keyAddInk} alt="" width={64} height={34.6} />
+    <span className="t-label">Add</span>
+  </span>
+)
+const KEY_ICON = <img src={keyIcon} alt="" width={65} height={35} />
 
 const HOME_SCREEN_LEAD = 'Add it to your Home Screen first, then open it from there.'
 
@@ -63,7 +85,11 @@ function Ios() {
     <>
       <p className="t-body">{HOME_SCREEN_LEAD}</p>
       <Steps
-        steps={['Tap Share in the address bar', 'Tap Add to Home Screen, then Add', 'Open Happy New Beer from your Home Screen']}
+        steps={[
+          { text: 'Tap Share in the address bar', key: KEY_SHARE },
+          { text: 'Tap Add to Home Screen, then Add', key: KEY_ADD },
+          { text: 'Open Happy New Beer from your Home Screen', key: KEY_ICON },
+        ]}
       />
     </>
   )

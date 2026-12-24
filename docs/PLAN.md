@@ -11,6 +11,7 @@
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
 **One Install screen for every iPhone browser (24 Dec 2026, Triantafyllos; deployed 24 Dec, hosting only, commit `070a114`):** Safari, Chrome and Edge on iPhone all get 1e2 (Firefox keeps "open in Safari") (Share → Add to Home Screen); 1e is retired (DESIGN-NOTES, "One Install screen for every iPhone browser"). Checked: unit tests, type check, lint, build. Not checked on a real iPhone yet. Figma 1e still to be archived.
+- **Ink keys deployed** (24 Dec 2026, Triantafyllos): the Share, Add and app-icon keys next to each step, hosting only, commit `9054c75`. Tests, lint and build passed first.
 - **Same evening: the ink keys next to each step** (Share, Add, the app icon, as in Figma 1e2), and the title block centred like the frame. Checked in a browser at iPhone 13 and SE sizes; tests and build pass.
 
 **Two groups are live (23 Dec 2026, Billis: "make all u said and deploy"):** everything below (the merge, the Install screens, Message your group) is deployed. Billis revealed `phone-tests` himself first (confirmed read-only in the console: `status: "revealed"`, total 218, before anything else ran). Then, in order:

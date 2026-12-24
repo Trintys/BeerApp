@@ -57,7 +57,7 @@ function Steps({ steps }: { steps: ReactNode[] }) {
 
 const HOME_SCREEN_LEAD = 'Add it to your Home Screen first, then open it from there.'
 
-/** 1e2: iPhone/iPad in any browser (Safari, Chrome, Edge, Firefox; 1e retired 24 Dec 2026). */
+/** 1e2: iPhone/iPad in any browser (Safari, Chrome, Edge; 1e retired 24 Dec 2026). */
 function Ios() {
   return (
     <>

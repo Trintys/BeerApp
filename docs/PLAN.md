@@ -6,9 +6,11 @@
 
 **Scope:** everything here is **v1**: the 2027 season, ~~one friend group, Billis as the only admin~~ **two friend groups, each with its own admin (Billis, Triantafyllos; decided 12 Dec 2026, section 11)**, Athens time for everyone. Improvements and next versions get built during 2027 (README "Out of scope for v1").
 
-## Where we are (start here) · updated 23 Dec 2026
+## Where we are (start here) · updated 24 Dec 2026
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
+
+**One Install screen for every iPhone browser (24 Dec 2026, Triantafyllos; on `main`, not deployed, hosting only when it is):** Safari, Chrome, Edge and Firefox on iPhone all get 1e2 (Share → Add to Home Screen); 1e is retired (DESIGN-NOTES, "One Install screen for every iPhone browser"). Checked: unit tests, type check, lint, build. Not checked on a real iPhone yet. Figma 1e still to be archived.
 
 **Two groups are live (23 Dec 2026, Billis: "make all u said and deploy"):** everything below (the merge, the Install screens, Message your group) is deployed. Billis revealed `phone-tests` himself first (confirmed read-only in the console: `status: "revealed"`, total 218, before anything else ran). Then, in order:
 1. `setup-group` for **karthsh-gang** (Billis's group, admin set directly from his known account ID) and **sxolari-gang** (Triantafyllos's group; group and invite code made, admin not set yet — see below). Group ids were generated as asked; names are Billis's own words, unchanged.

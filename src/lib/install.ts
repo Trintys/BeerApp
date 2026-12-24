@@ -3,10 +3,13 @@
 // browser's user agent, so it's a best guess: the escape covers any miss.
 
 export type InstallScreen =
-  /** 1e: iPhone/iPad Safari: ••• → Share → Add to Home Screen. */
-  | 'ios-safari'
-  /** 1e2: iPhone Chrome or Edge: Share in the address bar → Add to Home Screen. */
-  | 'ios-chrome-edge'
+  /**
+   * 1e2: iPhone/iPad in any real browser (Safari, Chrome, Edge, Firefox):
+   * Share in the address bar → Add to Home Screen. Safari used to get its own
+   * steps (1e, via •••), but on a real iPhone Safari works like Chrome and Edge,
+   * so every iPhone browser gets 1e2 (Triantafyllos, 24 Dec 2026).
+   */
+  | 'ios'
   /** 1h: Android and laptops: the browser's own install prompt, or its menu. */
   | 'browser-install'
   /** 1f: inside an app (WhatsApp, Instagram, …) or a browser that can't install. */
@@ -28,11 +31,9 @@ export function installScreenFor(device: Device): InstallScreen {
   const inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|Snapchat|MicroMessenger|Viber|WhatsApp/i.test(ua)
   if (isApple(device)) {
     if (inApp) return 'open-elsewhere'
-    if (/CriOS|EdgiOS/.test(ua)) return 'ios-chrome-edge'
-    if (/FxiOS/.test(ua)) return 'open-elsewhere'
     // Real browsers say "Safari/"; an app's built-in browser usually doesn't.
     if (!/Safari\//.test(ua)) return 'open-elsewhere'
-    return 'ios-safari'
+    return 'ios'
   }
   // "; wv)" marks an Android app's built-in browser.
   if (inApp || /; wv\)/.test(ua)) return 'open-elsewhere'

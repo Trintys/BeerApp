@@ -29,18 +29,16 @@ const WINDOWS_CHROME =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 
 describe('installScreenFor', () => {
-  it('iPhone Safari gets the Safari steps (1e)', () => {
-    expect(installScreenFor(phone(IOS_SAFARI))).toBe('ios-safari')
+  it('every iPhone browser gets the same steps (1e2): Safari, Chrome, Edge, Firefox', () => {
+    expect(installScreenFor(phone(IOS_SAFARI))).toBe('ios')
+    expect(installScreenFor(phone(IOS_CHROME))).toBe('ios')
+    expect(installScreenFor(phone(IOS_EDGE))).toBe('ios')
+    expect(installScreenFor(phone(IOS_FIREFOX))).toBe('ios')
   })
   it('an iPad asking for the desktop site is still an Apple tablet', () => {
-    expect(installScreenFor(phone(IPAD_DESKTOP))).toBe('ios-safari')
+    expect(installScreenFor(phone(IPAD_DESKTOP))).toBe('ios')
   })
-  it('iPhone Chrome and Edge get their own steps (1e2)', () => {
-    expect(installScreenFor(phone(IOS_CHROME))).toBe('ios-chrome-edge')
-    expect(installScreenFor(phone(IOS_EDGE))).toBe('ios-chrome-edge')
-  })
-  it('iPhone Firefox, in-app browsers and bare web views get "open elsewhere" (1f)', () => {
-    expect(installScreenFor(phone(IOS_FIREFOX))).toBe('open-elsewhere')
+  it('iPhone in-app browsers and bare web views get "open elsewhere" (1f)', () => {
     expect(installScreenFor(phone(IOS_INSTAGRAM))).toBe('open-elsewhere')
     expect(installScreenFor(phone(IOS_WEBVIEW))).toBe('open-elsewhere')
   })

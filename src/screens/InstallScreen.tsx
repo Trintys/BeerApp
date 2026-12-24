@@ -1,5 +1,5 @@
 // Install first, on every system (README "Screens"; Figma page "UI v1 · style
-// & screens", frames 1e, 1e2, 1h, 1f, checked against Figma 23 Dec 2026):
+// & screens", frames 1e2, 1h, 1f, checked against Figma 23 Dec 2026):
 // shown before Join in a browser tab that isn't installed yet, so friends add
 // the icon before typing their name (on iPhone the installed app starts with
 // empty storage, so joining in the browser first is wasted). A small, quiet
@@ -32,8 +32,7 @@ export function InstallScreen({ onContinue }: Props) {
           Beer
         </span>
       </h1>
-      {screen === 'ios-safari' && <IosSafari />}
-      {screen === 'ios-chrome-edge' && <IosChromeEdge />}
+      {screen === 'ios' && <Ios />}
       {screen === 'browser-install' && <BrowserInstall />}
       {screen === 'open-elsewhere' && <OpenElsewhere />}
       <InkButton kind="quiet" className="install__continue" onClick={onContinue}>
@@ -43,7 +42,7 @@ export function InstallScreen({ onContinue }: Props) {
   )
 }
 
-/** 1e, 1e2: the numbered steps, reusing the push steps' marker badges (admin, PushSteps). Figma's steps are plain text, no bolding. */
+/** 1e2: the numbered steps, reusing the push steps' marker badges (admin, PushSteps). Figma's steps are plain text, no bolding. */
 function Steps({ steps }: { steps: ReactNode[] }) {
   return (
     <div className="admin__steps install__steps">
@@ -58,20 +57,8 @@ function Steps({ steps }: { steps: ReactNode[] }) {
 
 const HOME_SCREEN_LEAD = 'Add it to your Home Screen first, then open it from there.'
 
-/** 1e: iPhone/iPad in Safari. */
-function IosSafari() {
-  return (
-    <>
-      <p className="t-body">{HOME_SCREEN_LEAD}</p>
-      <Steps
-        steps={['Tap ••• next to the address bar', 'Tap Share', 'Tap Add to Home Screen, then Add', 'Open Happy New Beer from your Home Screen']}
-      />
-    </>
-  )
-}
-
-/** 1e2: iPhone/iPad in Chrome or Edge. */
-function IosChromeEdge() {
+/** 1e2: iPhone/iPad in any browser (Safari, Chrome, Edge, Firefox; 1e retired 24 Dec 2026). */
+function Ios() {
   return (
     <>
       <p className="t-body">{HOME_SCREEN_LEAD}</p>

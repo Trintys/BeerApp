@@ -22,18 +22,20 @@ const manifest: Partial<ManifestOptions> = {
 }
 
 /**
- * The iPhone's copy of the manifest, without start_url, so a home-screen icon
- * opens the address it was added from: added from the invite link, it keeps
- * the code (README "Joining"). An iPhone's installed app can't read Safari's
- * storage, so the address is the only way the code gets there. src/appleManifest.ts
- * points iPhones and iPads at this file.
+ * Writes the two manifests. The HTML links neither: src/lib/manifest.ts adds
+ * the right one by script, because an iPhone keeps the first link it reads.
+ * The iPhone's copy has no start_url, so a home-screen icon opens the address
+ * it was added from: added from the invite link, it keeps the code (README
+ * "Joining").
  */
-function appleManifest(): Plugin {
+function manifests(): Plugin {
   return {
-    name: 'happy-new-beer:apple-manifest',
+    name: 'happy-new-beer:manifests',
     generateBundle() {
-      const { start_url: _dropped, ...apple } = manifest
-      this.emitFile({ type: 'asset', fileName: 'manifest-apple.webmanifest', source: JSON.stringify({ lang: 'en', scope: '/', ...apple }) })
+      const full = { lang: 'en', scope: '/', ...manifest }
+      const { start_url: _dropped, ...apple } = full
+      this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: JSON.stringify(full) })
+      this.emitFile({ type: 'asset', fileName: 'manifest-apple.webmanifest', source: JSON.stringify(apple) })
     },
   }
 }
@@ -48,13 +50,14 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.ts',
       injectRegister: false,
-      manifest,
+      // Ours (below): the plugin would write its link into the HTML.
+      manifest: false,
       injectManifest: {
         // wav: the cheers sound (src/cling.ts), so it clinks offline too.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,wav}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,wav,webmanifest}'],
       },
     }),
-    appleManifest(),
+    manifests(),
   ],
   server: {
     // Lets a phone on the same Wi-Fi open the dev server (http://<laptop-ip>:5173).

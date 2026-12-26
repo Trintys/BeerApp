@@ -26,17 +26,23 @@ export function inviteCodeFromText(text: string): string | null {
 const REMEMBERED_KEY = 'happy-new-beer:invite-code'
 
 /**
+ * Saves the code in the address, if there is one. Called as soon as the app
+ * opens (main.tsx), not only on the log-in page: an invite link shows the
+ * Install screen first, and the installed app must still find the code.
+ */
+export function rememberInviteCode(storage: Pick<Storage, 'setItem'>, pathname: string, search: string): void {
+  const fromAddress = inviteCodeFromLocation(pathname, search)
+  if (fromAddress) storage.setItem(REMEMBERED_KEY, fromAddress)
+}
+
+/**
  * The invite code to fill in on the log-in page: the one in the address, or
  * the last one this browser saw. Android and laptops install with a fixed
  * start page, and their installed app shares the browser's storage, so this is
  * how the code gets there (README "Joining"). On an iPhone the icon keeps the
- * address instead (src/appleManifest.ts).
+ * address instead (manifest.ts).
  */
 export function inviteCodeToFill(storage: Pick<Storage, 'getItem' | 'setItem'>, pathname: string, search: string): string | null {
-  const fromAddress = inviteCodeFromLocation(pathname, search)
-  if (fromAddress) {
-    storage.setItem(REMEMBERED_KEY, fromAddress)
-    return fromAddress
-  }
-  return storage.getItem(REMEMBERED_KEY)
+  rememberInviteCode(storage, pathname, search)
+  return inviteCodeFromLocation(pathname, search) ?? storage.getItem(REMEMBERED_KEY)
 }

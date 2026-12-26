@@ -312,3 +312,20 @@ Billis wanted only the log-in part of the 13 Dec `two-groups` work on the runnin
 
 Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does not work in safari iphone like that, it works like in the right side chrome or edge. I want in iphone to have the same popup for all browsers (chrome, edge, safari..) like the one on the right the 1e2." So iPhone/iPad Safari, Chrome and Edge now get **1e2** (Share in the address bar → Add to Home Screen, then Add → open it). **1e (Safari via •••) is retired**: its four steps described a Safari layout the phone doesn't show. Firefox keeps 1f "open in Safari" (Triantafyllos, asked the same evening: "keep it as it was"). In-app browsers (WhatsApp, Instagram, …) and bare web views still get 1f. Code: `src/lib/install.ts` (`'ios'` replaces `'ios-safari'` and `'ios-chrome-edge'`). Figma: 1e should move to the Archive section with "retired 24 Dec: every iPhone browser gets 1e2" (not done yet).
 - **Ink keys added (24 Dec 2026, Triantafyllos asked "why there are no illustrations next to the text just like in the figma?"):** the 23 Dec build left out 1e2's small ink key on each step (Share 191:709, Add 191:716, the app-icon stand-in 191:723). Now drawn from the Figma SVGs (`src/assets/ui/key-*.svg`) on the right of each step. Also matched to the frame: the title block sits mid-screen instead of at the top, and the lead line is soft ink (applies to every Install screen).
+
+## Send a message to your group (26 Dec 2026)
+
+**Billis's ask (voice call), their words:** "I want to have a text field in my admin side in a sub screen. I don't care. It doesn't have to be in the main admin screen. That I can go and type stuff and click, and it fires, and it goes to my group's people only." It should be free. The worry behind it: people will drink and forget to add beers once the season starts.
+
+**Today:** Admin has "Message your group" (23 Dec), which only copies the text and each phone's push address for the Firebase console's test message, one phone at a time. Nothing is sent from the app.
+
+**Proposal (Claude, waiting for Billis's review; nothing built):**
+- **Sender (recommended): a free Cloudflare Worker.** The app calls it with the admin's signed-in Firebase login. The Worker reads the group and its members with that same login, so the existing security rules decide who is the admin, then sends to those phones through FCM. Its key can only send messages (role "Firebase Cloud Messaging API Admin"), lives as a Cloudflare secret, and is never in the app or the repo. Free limits checked 26 Dec: 100,000 requests a day, 10 ms CPU each, 50 outgoing requests per call. Needs one new account (Cloudflare), so README "only a Google account is needed" would change. Not tried yet: whether signing fits the 10 ms.
+- **Alternative: a Google Apps Script web app** under Billis's Google account. No new account and no key file, but the setup is fiddlier (linking it to the Firebase project, browser cross-origin quirks). Not verified in practice.
+- **Ruled out: a Firebase Cloud Function.** Deploying one needs the Blaze plan with a payment card (README "Reveal & notification").
+- **Wireframes (layout only):** Figma "Wireframes – v1 (layout only)", section 4 Admin: **4g** Admin home with one "Message your group" button (replaces the fields and copy-address buttons), **4h** write (one field, title always "Happy New Beer", 140 characters, who won't get it), **4i** confirm with a preview (a push can't be taken back), **4j** sent (how many it reached, who it missed).
+- **Claude's defaults, easy to change:** the sender's own phone gets it too; show it even when the app is open (today a push arriving then shows nothing).
+
+**Open, asked 26 Dec:**
+- Does Triantafyllos get the same screen for their group? (Claude suggests yes.)
+- The Allow notifications screen (1d) promises "One notification on 1 January when the year's results are in. Nothing else." Messages from the admin break that, so the wording has to change. Suggested: "The recap on 1 January, and now and then a message from your group's admin."

@@ -6,9 +6,11 @@
 
 **Scope:** everything here is **v1**: the 2027 season, ~~one friend group, Billis as the only admin~~ **two friend groups, each with its own admin (Billis, Triantafyllos; decided 12 Dec 2026, section 11)**, Athens time for everyone. Improvements and next versions get built during 2027 (README "Out of scope for v1").
 
-## Where we are (start here) · updated 24 Dec 2026
+## Where we are (start here) · updated 26 Dec 2026
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
+
+**Send a message to your group (26 Dec 2026, Billis; waiting for their approval, nothing built):** a push from an Admin sub-screen to the admin's own group. Proposal (free Cloudflare Worker as the sender) and open questions in DESIGN-NOTES, "Send a message to your group"; Figma wireframes 4g to 4j.
 
 **One Install screen for every iPhone browser (24 Dec 2026, Triantafyllos; deployed 24 Dec, hosting only, commit `070a114`):** Safari, Chrome and Edge on iPhone all get 1e2 (Firefox keeps "open in Safari") (Share → Add to Home Screen); 1e is retired (DESIGN-NOTES, "One Install screen for every iPhone browser"). Checked: unit tests, type check, lint, build. Not checked on a real iPhone yet. Figma 1e still to be archived.
 - **Ink keys deployed** (24 Dec 2026, Triantafyllos): the Share, Add and app-icon keys next to each step, hosting only, commit `9054c75`. Tests, lint and build passed first.

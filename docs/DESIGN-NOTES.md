@@ -330,8 +330,17 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 
 **Answered 26 Dec:** both questions that were open (Triantafyllos gets the screen; the 1d line becomes "The recap on 1 January, and now and then a message from your group's admin.").
 
-**Built (26 Dec; the Worker is up but has no key yet, the app is not deployed):** `src/screens/GroupMessageScreen.tsx`, `worker/sender.ts`, the push handler in `src/sw.ts`, new wording on 1d. Small calls made while building, on top of the wireframes:
+**Built (26 Dec; the Worker is up and has its key, the app is not deployed yet):** `src/screens/GroupMessageScreen.tsx`, `worker/sender.ts`, the push handler in `src/sw.ts`, new wording on 1d. Small calls made while building, on top of the wireframes:
 - A third error, "Lost the connection while sending. Check your phone before trying again.", for when the answer never comes back: "Nothing went out" could be false then, and sending again would double the message.
 - Send is off while nobody in the group has notifications on.
 - "yours included" only shows when the admin's own phone has notifications on.
 - "Not reached" says "(didn't go through)" for a phone that has notifications on but couldn't be reached.
+
+## Wireframes, UI v1 and the app brought in line (26 Dec 2026, Billis's ask)
+- **Why:** Billis (26 Dec, voice): the wireframes, the UI screens and the app must show the same things, so nothing gets made in one place and left out of the others. A project Claude thread compared frame names and notes on both Figma pages with `main` (724fd41); Billis said yes to fixing the gaps.
+- **Drawn on the UI v1 page (new row at the bottom of the section):** **4h** Message your group: write (`244:839`), **4i** Send: confirm (`244:878`), **4j** Sent (`244:917`), styled from the 4d/4c pieces (ink field, primary and secondary buttons). 4h's field is a detached copy of `Beer / Field` with a plain ink rectangle, because the field's ink outline vector wouldn't stretch taller.
+- **Updated:** Admin home is now **4c** (`220:778`) and **4c-2** (`220:834`), the former "-g" frames: they carry the Invite link card and a **Message** card (label, one line, "Message your group" button), as the app does. The wireframe's 4g is this frame.
+- **Archived** (UI page, section "Archive · replaced or retired (26 Dec 2026)", each name says why): the old 4c and 4c-2 without invite link or message, **1a-main** (the app asks for the invite code now), **Message · Open the invite link** (the app no longer shows it), **1e** (retired 24 Dec). On the wireframe page 1e moved to its Archive section.
+- **1d wording** on both pages: "The recap on 1 January, and now and then a message from your group's admin."
+- **Still different on purpose / still open:** Starts in… variant "No season yet" is built but not drawn; R8a's dashed warm-picture box and the "Press the beer" hint are in Figma and not in the app. 4h to 4j use sample names and counts (KARTHSH GANG, 5 of 6); not checked pixel for pixel against the running screen.
+- **Rule going forward:** a feature isn't done until it exists as a wireframe, a styled frame and in the app (or this section says why not).

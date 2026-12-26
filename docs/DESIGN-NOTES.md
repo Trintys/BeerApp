@@ -423,3 +423,28 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - "Paste the code" also takes a whole invite link. If nothing with a code was copied: "There's no group code in what you copied." If the phone refuses the paste: "Couldn't paste. Hold the field and choose Paste."
 - Error texts now say "group code" instead of "invite code".
 - Checked: unit tests, and Chromium with fake data (iPhone and Android user agents, copy, paste, Admin). Not checked on a real phone.
+
+## Notifications: hard to miss (Billis, 26 Dec 2026; wireframes waiting for his review, app unchanged)
+
+**Billis's ask (voice call):** some people haven't accepted push notifications. It must not be mandatory, but hard to miss, also when someone made the account in the browser and then installed the app. He said yes to all three suggested in a voice reply: (1) a short ask explaining why, after joining or a similar moment, (2) a dismissible banner or a settings row while permission is missing, (3) a check on every app launch. His condition: "make sure it doesn't show up to people that actually have the notifications on... let's be logical."
+
+**How it works today (read from the code, not tried on phones):**
+- 1d asks once after joining. That is item 1, already built.
+- "Not now" hides 1d for good on that phone. "Don't allow" means nothing is ever shown again. There's no way to turn notifications on from inside the app.
+- Android: the browser and the installed app share storage, so "Not now" in the browser also silences the installed app. That is the browser-then-installed case.
+- iPhone: a browser tab can't get notifications at all. The installed app has its own storage, so the person logs in again and sees 1d.
+- Once a phone was told "Don't allow", a web app can't show the phone's question again (standard browser behaviour). Only the phone's settings can change it.
+
+**Wireframes (layout only):** Figma "Wireframes – v1 (layout only)", section "Notifications: hard to miss", N1 to N7: after-join ask (unchanged), banner on the counter and on Starts in…, menu row, turn-on steps for iPhone and Android, banner for an iPhone still in the browser. New component `WF / Notification banner`; the counter and menu components got a hidden banner and a hidden row.
+
+**Claude's calls, waiting for Billis:**
+- Both a banner and a menu row. The banner sits in the empty bottom slot, so the + doesn't move.
+- × hides the banner until the app is next opened. After "Not now" on 1d there's no banner until the next open.
+- The check also runs when the app is brought back to the front, not only on launch, because phones keep it open for days.
+- No banner on an ended season, My seasons, the recap or Admin. No dot on 👤 (it means a waiting recap).
+- If tapping "Turn on" changes nothing, the steps screen opens.
+- An iPhone in the browser gets "Get the app", which opens the Install steps (N7).
+
+**Not known:** whether iPhone and Android tell the app when notifications were switched off later in the phone's settings. The app can only go by what the browser reports. The Android step names differ between phones. None of this is tried on a real phone.
+
+**To check at the styled stage:** the app pins the + near the bottom (the wireframe has a fixed slot higher up), so the banner has to fit without moving the bottle, especially on small phones.

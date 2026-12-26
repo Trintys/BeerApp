@@ -16,6 +16,8 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - **Copy code and Paste the code:** same as above, harmless up to pressing Join.
 - **Triantafyllos's Google sign-in in Admin:** unconfirmed. Only they can check it, and it sends nothing to the group.
 
+**Notifications hard to miss (26 Dec 2026, Billis; wireframes drawn, waiting for his review; app unchanged):** some people haven't allowed pushes. Never required, never shown to a phone that has them on. Today the ask after joining is the only one. Wireframes N1 to N7 are on the Figma wireframes page. Next: his OK, then styled screens, his OK again, then build. DESIGN-NOTES, "Notifications: hard to miss".
+
 **Joining with the group code (26 Dec 2026, Billis's report):** the code didn't reach the installed app, on iPhone or Android. **The fix is deployed** (hosting, commit 8b933b1), not checked on real phones. Billis chose option 2 (copy and paste for the group code); its screens are approved, built and **live** (26 Dec, commit 491bdf4), not yet tried on a real phone. DESIGN-NOTES, "Joining with the group code".
 
 **Delete and reinstall, and a new app icon (26 Dec 2026, Billis; checked in the code, app unchanged):** members keep everything (same name and the group's invite link), but an admin who loses the phone's storage (deleting the app on iPhone) is locked out: **Triantafyllos shouldn't delete theirs**. An icon with the bottle is drawn in three versions, **waiting for Billis's pick**; nothing is live. Details and a suggested fix (waiting): DESIGN-NOTES, "Reinstalling, and the app icon".
@@ -515,6 +517,8 @@ These are additions, not swaps, and are now listed in the README's stack.
 ---
 
 - **22 Dec 2026, log-in page on `main` (Billis; deployed 22 Dec, hosting only):** `src/screens/JoinScreen.tsx` is the log-in page (1a code filled from the link, 1c paste a link or code, a wrong code makes the field editable again), `src/lib/invite.ts` (+ test, from the `two-groups` branch), the Apple-only manifest (`src/appleManifest.ts`, `src/lib/install.ts` for `isApple`, `vite.config.ts`, `src/main.tsx`), a "wrong" code in the fake backend to try the error. Checked: 59 unit tests, lint, build (both manifests), browser with fake data at 390×844. Rule tests not run (no rule or data change). Not checked on real phones.
+
+- **26 Dec 2026, notification reminders:** wireframes N1 to N7 drawn in Figma, waiting for Billis's review. No code.
 
 ## 9. Known risks
 

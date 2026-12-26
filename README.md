@@ -113,6 +113,8 @@ Added to v1 on 27 Nov 2026 (was a future idea from 13 Nov). The counter screen s
 
 Notification permission is granted during the initial phone setup, and each phone's notification subscription is saved so the sender can reach it.
 
+**Notifications: never required, but hard to miss** (Billis, 26 Dec 2026; wireframes waiting for his review, **not built**): while a phone doesn't have notifications on, the app keeps reminding: the ask after joining (already built), a reminder that can be closed or a row in the menu, and a check every time the app opens. **A phone that already has notifications on never sees any of it.** Details: `docs/DESIGN-NOTES.md`, "Notifications: hard to miss"
+
 ### Server rules for taps
 The Firestore security rules accept a tap only if:
 - the user has joined (valid invite) and the tap is under their own ID

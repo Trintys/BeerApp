@@ -12,7 +12,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **Admin lockout happened and is fixed (26 Dec 2026):** Triantafyllos reinstalled the app and couldn't log back in (their name is reserved as admin). On Billis's OK, `adminUid` on `sxolari-gang` was moved in the Firebase console to the new install's login. Confirmed in the console: they rejoined as the same person, are admin again, notifications are on, and Google sign-in is now linked. No code, rules or deploy changed. How to do it again: DESIGN-NOTES, "Reinstalling, and the app icon". Billis confirmed the Google sign-in was done inside the installed iPhone app (test C passed). **Decided by Billis:** build an easy way for an admin to get back in with Google; being sketched first. Built since, see the next entry.
 
-**Admin log-in by name (26 Dec 2026, Billis's idea; built, NOT on `main` or live, waiting for Billis's OK to deploy):** typing an admin's name with the right group code and pressing Join offers Google sign-in; friends see no Google anywhere. No rules change. The code is a patch in the project files (`patches/2026-12-26-admin-login/`), kept off `main` so another deploy can't ship it. Checked on a local Firebase with a stand-in for Google's window, not on a real phone. **Until it's live, neither admin should remove their app.** DESIGN-NOTES, "Admin log-in by name".
+**Admin log-in by name (26 Dec 2026, Billis's idea; built and deployed 26 Dec, hosting only, commit `80ac81c`; not tried on a real phone):** typing an admin's name with the right group code and pressing Join offers Google sign-in; friends see no Google anywhere. No rules change. Checked on a local Firebase with a stand-in for Google's window. DESIGN-NOTES, "Admin log-in by name".
 
 **Not yet tested on a real phone (26 Dec 2026; no testing for now, Billis's call):**
 - **Message your group:** never sent for real, so arrival, timing and whether a tap opens the app are unknown. **A test reaches real users:** everyone in the sender's group gets the notification.
@@ -20,6 +20,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - **Copy code and Paste the code:** same as above, harmless up to pressing Join.
 - **Triantafyllos's Google sign-in in Admin:** done on 26 Dec (the console shows Google linked to their login). It was inside the installed iPhone app (Billis).
 - **Notification reminders:** the banner shows on a phone with notifications off; unknown are the real permission question, turning them on from Settings (does the banner go away), and the iPhone browser tab. Only affects the phone you try it on.
+- **Admin log-in by name:** unknown is whether Google's window opens from the log-in page in the installed app. An admin who tries it by deleting the app can be let back in by hand if it fails (DESIGN-NOTES, "Reinstalling, and the app icon").
 
 **Notifications hard to miss (26 Dec 2026, Billis; built and deployed 26 Dec, hosting only, commit `cacae7a`; not tried on a real phone):** a phone without notifications gets a banner (on the counter's "days left" line, at the bottom of Starts in…), a row in the 👤 menu and steps to turn them on; a phone with them on sees nothing. Deployed on Billis's OK together with the new icon. DESIGN-NOTES, "Notifications: hard to miss".
 

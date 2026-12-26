@@ -344,3 +344,14 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - **1d wording** on both pages: "The recap on 1 January, and now and then a message from your group's admin."
 - **Still different on purpose / still open:** Starts in… variant "No season yet" is built but not drawn; R8a's dashed warm-picture box and the "Press the beer" hint are in Figma and not in the app. 4h to 4j use sample names and counts (KARTHSH GANG, 5 of 6); not checked pixel for pixel against the running screen.
 - **Rule going forward:** a feature isn't done until it exists as a wireframe, a styled frame and in the app (or this section says why not).
+
+## Today behind a ranking button (Billis, 26 Dec 2026; a direction "for now", not built)
+- **Why:** next to the number the Today list feels cluttered, but it should stay reachable from the counter. (Voice calls; speech recognition may have changed single words.)
+- **Sketches:** Figma page "Sketches · Today list placement" (`245:1166`), layout only, counter frames without the list. Each shows in grey how far the tap animation reaches.
+- **Billis's direction:** a **ranking button** (podium symbol) **beside the number** (frame A), with **no count** on it: "it doesn't give away the number of the day". Tapping it shows the ranking, titled "Today", with the people. "Let's go with that for now."
+- **Rejected:** C, a "Today" chip in the top bar ("it doesn't make sense at all"; it isn't part of the number, and it's unclear where the list would open).
+- **Also tried, not chosen:** a "Today 6" chip with the day's total, under the number (it felt asymmetrical; since replaced on the page) or beside it. Claude's other ideas, neither picked: a handle at the bottom edge sliding up a sheet, and tapping the big number itself (rejected: nothing links that number to today's ranking).
+- **Room:** between the number and the tap animation there are about 220 px at 390 × 844 and about 70 px on an iPhone SE (worked out from the layout code, not tried on a phone).
+- **Open state (second frame, Billis asked):** the list drops down from the button, titled "Today"; drawn with all 6 people it still ends above the tap animation. The drop-down is Claude's drawing of Billis's earlier words ("it drops down the list"); not reviewed yet.
+- **Button spot, under discussion:** Billis: "I don't like very much the location of the ranking symbol." Claude's suggestion, not reviewed: line its right edge up with the profile icon.
+- **Not decided:** the button's spot and the look of the open list. README "Today" stays as it is until this is final; if it's built, check that the day's record is still only readable the way README says.

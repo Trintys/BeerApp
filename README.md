@@ -73,7 +73,7 @@ Added to v1 on 27 Nov 2026 (was a future idea from 13 Nov). The counter screen s
 - Only today, and it resets at **midnight Athens time**, like the season (one timezone for everyone in v1).
 - One day of numbers out of 365 doesn't give the recap away.
 - **Hidden at the server too, not just in the UI:** each day has its own small record with that day's per-person counts, updated in the same write as every tap. Members can read **only the current day's record**; once the day is over, it's admin-only like the tap log. So nobody can piece together past days from outside the app either. (Details in `docs/PLAN.md`, sections 3 and 4.)
-- Where it sits on the counter screen: **on the right of the big number** (decided 3 Dec 2026, wireframe 2a), so the bottom half holds only the + button. The number gets smaller to make room (see "Counter screen" below).
+- Where it sits on the counter screen: **on the right of the big number** (decided 3 Dec 2026, wireframe 2a), so the bottom half holds only the + button. The number gets smaller to make room (see "Counter screen" below). *(Being reconsidered 26 Dec 2026, Billis: for now the direction is a ranking button beside the number that opens today's ranking. Sketched in Figma only, not final; the app is unchanged. See `docs/DESIGN-NOTES.md`, "Today behind a ranking button".)*
 
 ### Offline / bad signal
 - Taps work without signal: the number goes up immediately on the phone, and the tap is saved in the phone's storage (not just in memory), then synced silently when the app is open and has signal again.

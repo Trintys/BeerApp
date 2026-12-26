@@ -393,3 +393,18 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 **The new icon on phones:** an iPhone keeps the icon it was added with, so it has to be deleted and added again. Android updates it by itself, usually a day or more later, and Chrome (144 on) may ask to approve it; the icon files need new names for that ([Chrome](https://developer.chrome.com/blog/improvements-to-web-app-updates)).
 
 **Icon options, waiting for Billis's pick** (the bottle's own drawing, ink thickened so it reads small): **A** upright on white (Claude's pick: exactly the button), **B** upright on light yellow, **C** tilted on white. Once picked, the install screen's stand-in icon on its last step gets the real one too.
+
+## Joining with the group code (26 Dec 2026, Billis's report; options waiting for Billis, nothing built)
+
+**Billis's report (voice call):** friends open the link in Messenger, are told to open it in a browser, the browser shows the code filled in, but the installed app no longer has it. Nothing tells them the code inside the link is the "password", they can't copy only the code, and the admin can't either. "It needs to be simplified."
+
+**Cause: two bugs, so the agreed "the home-screen icon keeps the invite link" doesn't work.**
+1. **iPhone:** `index.html` ships the Android manifest link (with `start_url: '/'`) and `src/appleManifest.ts` swaps it by script. WebKit loads the first manifest link once and ignores later changes (`DocumentLoader::loadApplicationManifest` returns while a loader exists), so the icon opens `/` without the code, and the installed app has its own storage. Checked: WebKit source and the live page's HTML (26 Dec). Not checked on a real iPhone.
+2. **Android and laptops:** the code is remembered only when the Join screen is shown (`App.tsx`), and since 23 Dec the Install screen comes first, so it is never saved and the installed app opens with an empty field. Reproduced in Chromium with fake data.
+
+**Proposed fix, in every option:** iPhone: no manifest link in the HTML; a script adds the right one (a manifest setup change; Android installing must be rechecked on a real phone). Android: remember the code as soon as the link is opened. Icons already on a home screen keep the old behaviour: add again from the link, or paste the code once. An admin must not delete the app (lockout, "Reinstalling, and the app icon").
+
+**Options** (wireframes: Figma "Wireframes – v1 (layout only)", section "Joining with the group code · options (26 Dec, waiting for Billis)"):
+1. Only the fix. No screen changes.
+2. **Recommended (Claude):** the fix, plus "group code" (not "invite code"), shown with **Copy code** on the Install screens (2A), a **Paste the code** button on the log-in page (2B), and **Copy code** next to **Copy link** in Admin (2C). Why: the iPhone fix can't be proven without a real iPhone, so there should be an obvious way through if the code doesn't travel.
+3. The fix, plus one **Copy invite** button in Admin that copies a message with the link, the steps and the code (3A, 3B).

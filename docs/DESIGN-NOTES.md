@@ -398,7 +398,7 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 
 **Billis, on seeing them (26 Dec):** they like the tilted one best and asked for it on the yellow background too. Drawn as **D** (tilted on light yellow); waiting for their yes.
 
-## Joining with the group code (26 Dec 2026, Billis's report; option 2 chosen, fix deployed, screens approved and built)
+## Joining with the group code (26 Dec 2026, Billis's report; option 2 chosen, fix and screens live)
 
 **Billis's report (voice call):** friends open the link in Messenger, are told to open it in a browser, the browser shows the code filled in, but the installed app no longer has it. Nothing tells them the code inside the link is the "password", they can't copy only the code, and the admin can't either. "It needs to be simplified."
 
@@ -417,7 +417,7 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 
 **Bug fix built and deployed (26 Dec, Billis's OK on a card):** `src/lib/manifest.ts` adds the manifest link by script, `vite.config.ts` makes both manifests itself, and `src/main.tsx` saves the code when the app opens. Checked: 84 unit tests, lint (one old warning), build, and Chromium with fake data (the code is filled at the plain address after the Install screen; no installability errors with an Android or iPhone user agent). **Not checked: a real iPhone, or installing on a real Android phone.**
 
-**Styled screens: approved by Billis on 26 Dec ("Yes, they can.", to building them) and built the same day; not deployed.** Figma "UI v1 · style & screens", section "Group code with copy and paste (approved 26 Dec, built)"; frames 1a, 1b, 1c, 1e2, 1h, 4c and 4c-2 updated to match. Claude's calls, easy to change:
+**Styled screens: approved by Billis on 26 Dec ("Yes, they can.", to building them) and built the same day; deployed on his OK (commit 491bdf4).** Figma "UI v1 · style & screens", section "Group code with copy and paste (approved 26 Dec, built)"; frames 1a, 1b, 1c, 1e2, 1h, 4c and 4c-2 updated to match. Claude's calls, easy to change:
 - The line "If the app asks for a group code, paste this one.", with Copy code and Paste the code as secondary buttons.
 - The Install screen shows no code block on a phone that has no code (opened from the plain address).
 - "Paste the code" also takes a whole invite link. If nothing with a code was copied: "There's no group code in what you copied." If the phone refuses the paste: "Couldn't paste. Hold the field and choose Paste."

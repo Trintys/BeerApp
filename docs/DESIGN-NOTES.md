@@ -370,3 +370,18 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - **Three edges drawn under the whole row (waiting for his pick):** rising bubbles; a dashed line with one drip hanging under the ranking button (Claude's pick: it points to where the list comes from); tally marks like on a beer mat (decoration only, or it would read as a count). Small strips of the closed state; closed and open get the chosen one.
 - **Next:** when Billis is done, the frames move from the sketch page to the wireframe page and the UI page.
 - **Not decided:** the button's final spot and how the list opens. README "Today" stays as it is until this is final; if it's built, check that the day's record is still only readable the way README says.
+
+## Reinstalling, and the app icon (26 Dec 2026)
+
+**Billis's asks (voice call):** replace the app icon (still the old plus button) with the new bottle button, and check that someone who deletes and reinstalls the app, admins included, loses nothing by typing their name and the "password" (the group's invite code).
+
+**What a reinstall keeps (read from the code and rules, not tried on phones):**
+- **Members:** the same name (capitals and extra spaces don't matter) with the group's invite link or code gives the same person, so beers and the recap stay. A different spelling makes a second person.
+- **iPhone:** deleting the app wipes its storage: a new login, the notification permission is asked again, beers tapped offline and not yet synced are lost. The old phone record stays, so Admin shows that person with 2 phones.
+- **Android:** uninstalling normally leaves Chrome's site data, so the phone stays logged in.
+- **Admins (gap):** the admin's name is reserved and the log-in page has no Google sign-in, so an admin with empty storage can't join ("That invite code doesn't work", which is misleading). Today's way back is by hand in the Firebase console. **Triantafyllos (iPhone) shouldn't delete the app.**
+- **Suggested by Claude, waiting for Billis:** a quiet "Admin? Sign in with Google" link on the log-in page, drawn in Figma first. It only helps an admin whose phone login was already linked to Google in Admin (Triantafyllos's isn't confirmed). Google sign-in inside an installed iPhone app is still untested (test C).
+
+**The new icon on phones:** an iPhone keeps the icon it was added with, so it has to be deleted and added again. Android updates it by itself, usually a day or more later, and Chrome (144 on) may ask to approve it; the icon files need new names for that ([Chrome](https://developer.chrome.com/blog/improvements-to-web-app-updates)).
+
+**Icon options, waiting for Billis's pick** (the bottle's own drawing, ink thickened so it reads small): **A** upright on white (Claude's pick: exactly the button), **B** upright on light yellow, **C** tilted on white. Once picked, the install screen's stand-in icon on its last step gets the real one too.

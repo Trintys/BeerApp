@@ -10,7 +10,7 @@
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
-**Joining is broken after installing (26 Dec 2026, Billis's report; cause found, options waiting for Billis, nothing built):** the invite code doesn't reach the installed app, on iPhone (WebKit ignores the script-swapped manifest) and on Android (the Install screen never saves the code). Options 1 to 3 are in DESIGN-NOTES, "Joining with the group code".
+**Joining with the group code (26 Dec 2026, Billis's report):** the code didn't reach the installed app, on iPhone or Android. **Fixed on `main`, not pushed or deployed**, not checked on real phones. Billis chose option 2 (copy and paste for the group code); its styled screens are in Figma **waiting for his OK**, then build. DESIGN-NOTES, "Joining with the group code".
 
 **Delete and reinstall, and a new app icon (26 Dec 2026, Billis; checked in the code, app unchanged):** members keep everything (same name and the group's invite link), but an admin who loses the phone's storage (deleting the app on iPhone) is locked out: **Triantafyllos shouldn't delete theirs**. An icon with the bottle is drawn in three versions, **waiting for Billis's pick**; nothing is live. Details and a suggested fix (waiting): DESIGN-NOTES, "Reinstalling, and the app icon".
 

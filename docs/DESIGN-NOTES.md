@@ -394,7 +394,7 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 
 **Icon options, waiting for Billis's pick** (the bottle's own drawing, ink thickened so it reads small): **A** upright on white (Claude's pick: exactly the button), **B** upright on light yellow, **C** tilted on white. Once picked, the install screen's stand-in icon on its last step gets the real one too.
 
-## Joining with the group code (26 Dec 2026, Billis's report; options waiting for Billis, nothing built)
+## Joining with the group code (26 Dec 2026, Billis's report; option 2 chosen, bug fix built, screens waiting for his OK)
 
 **Billis's report (voice call):** friends open the link in Messenger, are told to open it in a browser, the browser shows the code filled in, but the installed app no longer has it. Nothing tells them the code inside the link is the "password", they can't copy only the code, and the admin can't either. "It needs to be simplified."
 
@@ -408,3 +408,9 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 1. Only the fix. No screen changes.
 2. **Recommended (Claude):** the fix, plus "group code" (not "invite code"), shown with **Copy code** on the Install screens (2A), a **Paste the code** button on the log-in page (2B), and **Copy code** next to **Copy link** in Admin (2C). Why: the iPhone fix can't be proven without a real iPhone, so there should be an obvious way through if the code doesn't travel.
 3. The fix, plus one **Copy invite** button in Admin that copies a message with the link, the steps and the code (3A, 3B).
+
+**Billis chose option 2 (26 Dec, on the card).** Options 1 and 3 are not chosen.
+
+**Bug fix built (26 Dec, on `main`, not pushed or deployed):** `src/lib/manifest.ts` adds the manifest link by script, `vite.config.ts` makes both manifests itself, and `src/main.tsx` saves the code when the app opens. Checked: 84 unit tests, lint (one old warning), build, and Chromium with fake data (the code is filled at the plain address after the Install screen; no installability errors with an Android or iPhone user agent). **Not checked: a real iPhone, or installing on a real Android phone.**
+
+**Styled screens (waiting for Billis's OK before they are built):** Figma "UI v1 · style & screens", section "Proposal · Group code with copy and paste". Claude's calls, easy to change: the line "If the app asks for a group code, paste this one.", and Copy code and Paste the code as quiet (secondary) buttons.

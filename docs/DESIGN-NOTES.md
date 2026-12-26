@@ -392,6 +392,14 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - **Admins (gap):** the admin's name is reserved and the log-in page has no Google sign-in, so an admin with empty storage can't join ("That invite code doesn't work", which is misleading). Today's way back is by hand in the Firebase console. **Triantafyllos (iPhone) shouldn't delete the app.**
 - **Suggested by Claude, waiting for Billis:** a quiet "Admin? Sign in with Google" link on the log-in page, drawn in Figma first. It only helps an admin whose phone login was already linked to Google in Admin (Triantafyllos's isn't confirmed). Google sign-in inside an installed iPhone app is still untested (test C).
 
+**It happened (26 Dec, the same day): Triantafyllos reinstalled and was locked out. Fixed by hand** (Billis OK'd the change on a card). Steps, for next time:
+1. The admin presses Join once in the reinstalled app with their name. It's refused ("That group code doesn't work"), but it creates their new login. Don't delete the app after this.
+2. In the Firebase console, find that login: Authentication, Users (newest first) and `timeSync/{login ID}`, which holds the time of the Join.
+3. Set `groups/{group}.adminUid` to it. The name stays reserved the whole time, so nobody else can take it. Undo: put the old value back.
+4. The admin presses Join again and is in as the same person, so beers and the recap stay. Then Admin, Sign in with Google, again.
+
+The old login's member record stays, so Admin lists that person with more than one phone. Google sign-in was never done before this, so there was no old Google link to get in the way. If an admin had linked Google earlier, signing in again switches the phone back to that old login, and `adminUid` must then point to the old one.
+
 **The new icon on phones:** an iPhone keeps the icon it was added with, so it has to be deleted and added again. Android updates it by itself, usually a day or more later, and Chrome (144 on) may ask to approve it; the icon files need new names for that ([Chrome](https://developer.chrome.com/blog/improvements-to-web-app-updates)).
 
 **Icon options, waiting for Billis's pick** (the bottle's own drawing, ink thickened so it reads small): **A** upright on white (Claude's pick: exactly the button), **B** upright on light yellow, **C** tilted on white. Once picked, the install screen's stand-in icon on its last step gets the real one too.

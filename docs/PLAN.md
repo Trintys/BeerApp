@@ -10,11 +10,13 @@
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
+**Admin lockout happened and is fixed (26 Dec 2026):** Triantafyllos reinstalled the app and couldn't log back in (their name is reserved as admin). On Billis's OK, `adminUid` on `sxolari-gang` was moved in the Firebase console to the new install's login. Confirmed in the console: they rejoined as the same person, are admin again, notifications are on, and Google sign-in is now linked. No code, rules or deploy changed. How to do it again: DESIGN-NOTES, "Reinstalling, and the app icon". **Open:** whether that Google sign-in was done inside the installed iPhone app or in Safari (asked); it decides the lasting fix.
+
 **Not yet tested on a real phone (26 Dec 2026; no testing for now, Billis's call):**
 - **Message your group:** never sent for real, so arrival, timing and whether a tap opens the app are unknown. **A test reaches real users:** everyone in the sender's group gets the notification.
 - **Lost-code fix** (the code reaches the installed app, iPhone and Android): a spare phone can check it up to the log-in page without affecting anyone. Pressing Join there adds a real member to the group. An admin must not delete their app to test it (lockout).
 - **Copy code and Paste the code:** same as above, harmless up to pressing Join.
-- **Triantafyllos's Google sign-in in Admin:** unconfirmed. Only they can check it, and it sends nothing to the group.
+- **Triantafyllos's Google sign-in in Admin:** done on 26 Dec (the console shows Google linked to their login). Not known yet whether it was in the installed app or in Safari.
 - **Notification reminders:** the banner shows on a phone with notifications off; unknown are the real permission question, turning them on from Settings (does the banner go away), and the iPhone browser tab. Only affects the phone you try it on.
 
 **Notifications hard to miss (26 Dec 2026, Billis; built and deployed 26 Dec, hosting only, commit `cacae7a`; not tried on a real phone):** a phone without notifications gets a banner (on the counter's "days left" line, at the bottom of Starts in…), a row in the 👤 menu and steps to turn them on; a phone with them on sees nothing. Deployed on Billis's OK together with the new icon. DESIGN-NOTES, "Notifications: hard to miss".
@@ -31,7 +33,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **Send a message to your group (26 Dec 2026, Billis; built and deployed; a real send not yet tested):** a push from an Admin sub-screen to the admin's own group, both admins alike, sent by a free Cloudflare Worker (`worker/`). Checked: 80 unit tests, type check, build, lint (one old warning), and clicking through 4g to 4j with fake data. **Not checked: a real push to a phone.** Done 26 Dec: Billis made a free Cloudflare account and connected it to Claude; the Worker is up at `https://happy-new-beer-sender.happynewbeeer.workers.dev/` (the `happynewbeeer` subdomain was Claude's pick; it can be changed in the dashboard, then `SENDER_URL` follows). The send-only service account `message-sender` (role Firebase Cloud Messaging API Admin only) was made, Billis pasted its key into the Worker as the secret `SERVICE_ACCOUNT`, and `SENDER_URL` is set. Checked: the address answers, accepts the app's origin and reads the key; signing with it is only proven by a real send. Pushed and deployed (hosting only) on Billis's OK, 26 Dec; the live site serves the sender address. Next: send a real message to a phone. DESIGN-NOTES, "Send a message to your group".
 
-**Triantafyllos is admin of sxolari-gang (26 Dec 2026):** set in the Firebase console on Billis's OK (`adminUid` on the group, their person `reserved`). Their Google sign-in in Admin isn't confirmed yet. An admin's name is reserved, so a new phone or reinstall needs `adminUid` moved by hand.
+**Triantafyllos is admin of sxolari-gang (26 Dec 2026):** set in the Firebase console on Billis's OK (`adminUid` on the group, their person `reserved`). Their Google sign-in in Admin was confirmed later the same day (see the lockout entry above). An admin's name is reserved, so a new phone or reinstall needs `adminUid` moved by hand.
 
 **One Install screen for every iPhone browser (24 Dec 2026, Triantafyllos; deployed 24 Dec, hosting only, commit `070a114`):** Safari, Chrome and Edge on iPhone all get 1e2 (Firefox keeps "open in Safari") (Share → Add to Home Screen); 1e is retired (DESIGN-NOTES, "One Install screen for every iPhone browser"). Checked: unit tests, type check, lint, build. Not checked on a real iPhone yet. Figma 1e still to be archived.
 - **Ink keys deployed** (24 Dec 2026, Triantafyllos): the Share, Add and app-icon keys next to each step, hosting only, commit `9054c75`. Tests, lint and build passed first.
@@ -671,7 +673,7 @@ devices/{uid}                        groupId, personId, fcmToken
 | Group | id (`--group`) | Admin | Status |
 |---|---|---|---|
 | KARTHSH GANG | `karthsh-gang` | Billis | **Live** (admin set, seasons 2027–2031 created) |
-| SXOLARI GANG | `sxolari-gang` | Triantafyllos | **Live**, group and seasons created; admin not set yet, waiting on him to join |
+| SXOLARI GANG | `sxolari-gang` | Triantafyllos | **Live**, group and seasons created; admin set 26 Dec (moved once more the same day after a reinstall) |
 
 **Went live 23 Dec 2026** (Billis: "make all u said and deploy"; "Where we are" at the top of this file has the full account):
 1. ✅ Billis pressed Reveal on the test season (confirmed read-only in the console before anything else ran: `status: "revealed"`, total 218).

@@ -59,6 +59,7 @@ Cost: €0 (Firebase Spark plan, Cloudflare Workers free plan). A Google account
 - **Removing a person is not an app feature.** In the rare case it's needed (e.g. a stranger got the link), the admin does it by hand in the Firebase console and **removes everything that comes with them**: the person, their devices and all their taps, and lowers the total to match. If they still have the invite link, change the invite code too.
 - The admin (Billis) signs in with Google in admin mode; his account can't be reclaimed by typing his name. *(Since the 12 Dec group build: each group's admin, Billis in his group and Triantafyllos in his; the admin's name is reserved inside their own group.)*
   - **Admin works on any device** (decided 27 Nov 2026): Android, iPhone or a laptop. Google sign-in is known to be unreliable inside an installed iPhone app (test C); if it fails there, admin on an iPhone is done in a normal Safari tab instead. *(Test C passed: it worked inside the installed app on Triantafyllos's iPhone, 26 Dec 2026.)*
+  - **The admin's way back in** (Billis, 26 Dec 2026; built, **not on `main` or live yet**): on a new phone or after a reinstall, the admin types their name on the log-in page and presses Join. With the right group code, that offers **Sign in with Google**, and the admin's Google account gets them straight back in. Friends never see Google. Details in `docs/DESIGN-NOTES.md`, "Admin log-in by name".
 - No real auth (passwords/accounts) for now.
 
 ### Tapping

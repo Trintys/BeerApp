@@ -11,6 +11,7 @@
 // as they were.
 
 import { useState, type FormEvent } from 'react'
+import { GroupCodeCard } from '../components/GroupCode'
 import { InkBox } from '../components/ink/InkBox'
 import { InkButton } from '../components/ink/InkButton'
 import { InkField } from '../components/ink/InkField'
@@ -71,7 +72,7 @@ export function AdminScreen({ member, seasons, people, now, onBack }: Props) {
       ) : (
         <>
           <Seasons groupId={member.groupId} seasons={seasons} now={now} onReveal={setConfirming} />
-          {view.inviteCode && <InviteLink code={view.inviteCode} />}
+          {view.inviteCode && <GroupCodeCard code={view.inviteCode} />}
           {backend.canSendMessages && (
             <section className="admin__section">
               <h2 className="admin__heading">Message</h2>
@@ -371,31 +372,6 @@ function PushSteps({ season }: { season: Season }) {
         {copied === 'season' ? 'Copied ✓' : 'Copy season id'}
       </InkButton>
     </div>
-  )
-}
-
-/** 4c: the group's invite link to share, with Copy link (Triantafyllos, 11 Dec 2026). */
-function InviteLink({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false)
-  const link = `${location.origin}/j/${code}`
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link)
-      setCopied(true)
-    } catch {
-      setCopied(false)
-    }
-  }
-
-  return (
-    <section className="admin__section">
-      <h2 className="admin__heading">Invite link</h2>
-      <p className="t-small soft">{link}</p>
-      <InkButton kind="secondary" seed="copy-invite-link" onClick={copy}>
-        {copied ? 'Copied ✓' : 'Copy link'}
-      </InkButton>
-    </section>
   )
 }
 

@@ -23,6 +23,19 @@ export function inviteCodeFromText(text: string): string | null {
   }
 }
 
+/** "Paste the code": the code in what was copied, or what to tell the person. */
+export async function pastedInviteCode(read: () => Promise<string>): Promise<{ code: string } | { problem: string }> {
+  let text: string
+  try {
+    text = await read()
+  } catch {
+    // The phone refused (or the person dismissed its Paste bubble).
+    return { problem: "Couldn't paste. Hold the field and choose Paste." }
+  }
+  const code = inviteCodeFromText(text)
+  return code ? { code } : { problem: "There's no group code in what you copied." }
+}
+
 const REMEMBERED_KEY = 'happy-new-beer:invite-code'
 
 /**

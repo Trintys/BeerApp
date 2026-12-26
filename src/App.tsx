@@ -41,9 +41,11 @@ export function App() {
 
   if (session.state === 'loading') return <MessageScreen title="Loading…" />
   if (session.state === 'guest') {
+    const inviteCode = inviteCodeToFill(localStorage, location.pathname, location.search)
     if (!pastInstall) {
       return (
         <InstallScreen
+          inviteCode={inviteCode}
           onContinue={() => {
             continueInBrowser()
             setPastInstall(true)
@@ -51,7 +53,7 @@ export function App() {
         />
       )
     }
-    return <JoinScreen inviteCode={inviteCodeToFill(localStorage, location.pathname, location.search)} />
+    return <JoinScreen inviteCode={inviteCode} />
   }
   if (!seasons) return <MessageScreen title="Loading…" />
 

@@ -1,8 +1,8 @@
 // Log in (README "Joining", Figma 1a 177:411, 1b 191:760, 1c 191:780): the
-// invite code and your name. Opened from the invite link (or from a home-screen
+// group code and your name. Opened from the invite link (or from a home-screen
 // icon that kept it), the code is already filled, so friends only type their
 // name (1a). Opened without the link, the code field is empty: paste the link
-// or type the code once (1c). The code is the group's shared secret; the server
+// or type the code once, or press Paste the code (1c). The code is the group's shared secret; the server
 // checks it (firestore.rules, devices), not this screen.
 
 import { useState, type FormEvent } from 'react'
@@ -10,7 +10,7 @@ import { InkButton } from '../components/ink/InkButton'
 import { InkField } from '../components/ink/InkField'
 import { InkBox } from '../components/ink/InkBox'
 import { backend } from '../data'
-import { inviteCodeFromText } from '../lib/invite'
+import { inviteCodeFromText, pastedInviteCode } from '../lib/invite'
 import { MAX_NAME_LENGTH, nameProblem } from '../lib/names'
 
 interface Props {
@@ -18,7 +18,7 @@ interface Props {
   inviteCode: string | null
 }
 
-const BAD_CODE = "That invite code doesn't work. Paste the link you were sent."
+const BAD_CODE = "That group code doesn't work. Paste the link you were sent."
 
 export function JoinScreen({ inviteCode }: Props) {
   // While the code from the link hasn't been refused, it's shown as filled, not as a field.
@@ -32,11 +32,22 @@ export function JoinScreen({ inviteCode }: Props) {
   const [codeShake, setCodeShake] = useState(0)
   const [nameShake, setNameShake] = useState(0)
 
+  async function paste() {
+    const result = await pastedInviteCode(() => navigator.clipboard.readText())
+    if ('code' in result) {
+      setCodeText(result.code)
+      setCodeError(null)
+    } else {
+      setCodeError(result.problem)
+      setCodeShake((n) => n + 1)
+    }
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const code = codeFromLink ? inviteCode : inviteCodeFromText(codeText)
     const problem = nameProblem(name)
-    setCodeError(code ? null : 'Paste the invite link, or type its code.')
+    setCodeError(code ? null : 'Paste or type your group code.')
     setNameError(problem)
     if (!code) setCodeShake((n) => n + 1)
     if (problem) setNameShake((n) => n + 1)
@@ -73,7 +84,7 @@ export function JoinScreen({ inviteCode }: Props) {
       </h1>
       <form className="join__form" onSubmit={handleSubmit} noValidate>
         <label className="t-label soft" id="invite-code-label" htmlFor="invite-code">
-          Invite code
+          Group code
         </label>
         {codeFromLink ? (
           // 1a: the code came from the link, so it's shown as done, not as a field.
@@ -88,7 +99,7 @@ export function JoinScreen({ inviteCode }: Props) {
           <InkField
             id="invite-code"
             value={codeText}
-            placeholder="Paste the invite link or code"
+            placeholder="Type or paste it"
             onChange={(event) => setCodeText(event.target.value)}
             autoComplete="off"
             autoCapitalize="none"
@@ -99,6 +110,13 @@ export function JoinScreen({ inviteCode }: Props) {
           />
         )}
         {codeError && <p className="error join__error">{codeError}</p>}
+        {!codeFromLink && (
+          <div className="join__paste">
+            <InkButton kind="secondary" seed="paste-code" onClick={paste}>
+              Paste the code
+            </InkButton>
+          </div>
+        )}
         <label className="t-label soft join__name-label" htmlFor="name">
           What do your friends call you?
         </label>

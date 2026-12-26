@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inviteCodeFromLocation, inviteCodeFromText, inviteCodeToFill, rememberInviteCode } from './invite'
+import { inviteCodeFromLocation, inviteCodeFromText, inviteCodeToFill, pastedInviteCode, rememberInviteCode } from './invite'
 
 describe('inviteCodeFromLocation', () => {
   it('reads the short link', () => {
@@ -65,5 +65,25 @@ describe('rememberInviteCode', () => {
     rememberInviteCode(storage, '/j/abc123', '')
     rememberInviteCode(storage, '/', '')
     expect(inviteCodeToFill(storage, '/', '')).toBe('abc123')
+  })
+})
+
+describe('pastedInviteCode', () => {
+  const clipboard = (text: string) => () => Promise.resolve(text)
+
+  it('takes a bare code or a whole invite link', async () => {
+    expect(await pastedInviteCode(clipboard(' k7Qm2xPa9d\n'))).toEqual({ code: 'k7Qm2xPa9d' })
+    expect(await pastedInviteCode(clipboard('https://happynewbeeer.web.app/j/k7Qm2xPa9d'))).toEqual({ code: 'k7Qm2xPa9d' })
+  })
+
+  it('says so when what was copied has no code', async () => {
+    const nothing = { problem: "There's no group code in what you copied." }
+    expect(await pastedInviteCode(clipboard(''))).toEqual(nothing)
+    expect(await pastedInviteCode(clipboard('see you at nine!'))).toEqual(nothing)
+  })
+
+  it('explains how to paste by hand when the phone refuses', async () => {
+    const refused = () => Promise.reject(new Error('NotAllowedError'))
+    expect(await pastedInviteCode(refused)).toEqual({ problem: "Couldn't paste. Hold the field and choose Paste." })
   })
 })

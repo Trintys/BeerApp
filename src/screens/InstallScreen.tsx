@@ -9,6 +9,7 @@
 // "Continue" has been chosen before (src/lib/install.ts).
 
 import { useState, type ReactNode } from 'react'
+import { CodeBox, CopyButton } from '../components/GroupCode'
 import { InkButton } from '../components/ink/InkButton'
 import { installScreenFor } from '../lib/install'
 import { promptInstall, useInstallPrompt } from '../lib/installPrompt'
@@ -17,10 +18,12 @@ import keyAddInk from '../assets/ui/key-add-ink.svg'
 import keyIcon from '../assets/ui/key-icon.svg'
 
 interface Props {
+  /** This phone's group code, to copy before installing, or null if it has none. */
+  inviteCode: string | null
   onContinue: () => void
 }
 
-export function InstallScreen({ onContinue }: Props) {
+export function InstallScreen({ inviteCode, onContinue }: Props) {
   const device = { userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints }
   const screen = installScreenFor(device)
 
@@ -38,10 +41,22 @@ export function InstallScreen({ onContinue }: Props) {
       {screen === 'ios' && <Ios />}
       {screen === 'browser-install' && <BrowserInstall />}
       {screen === 'open-elsewhere' && <OpenElsewhere />}
+      {screen !== 'open-elsewhere' && inviteCode && <GroupCodeBackup code={inviteCode} />}
       <InkButton kind="quiet" className="install__continue" onClick={onContinue}>
         Continue in the browser
       </InkButton>
     </main>
+  )
+}
+
+/** 1e2 and 1h: the backup if the code doesn't travel to the installed app (Billis, 26 Dec 2026). */
+function GroupCodeBackup({ code }: { code: string }) {
+  return (
+    <div className="install__code">
+      <p className="t-small soft">If the app asks for a group code, paste this one.</p>
+      <CodeBox code={code} />
+      <CopyButton text={() => code} label="Copy code" seed="copy-code" />
+    </div>
   )
 }
 

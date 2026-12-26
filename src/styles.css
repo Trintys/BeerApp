@@ -841,6 +841,9 @@ button {
   color: var(--ink);
   font-size: 19px;
 }
+.join__paste {
+  margin-top: 10px;
+}
 .join__button {
   margin: 28px 0 22px;
 }
@@ -899,6 +902,20 @@ button {
 .install__copy {
   align-self: flex-start;
   margin-top: 4px;
+}
+.install__code {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+/* The group code on its own: Install screens and Admin (Figma 267:850, 267:970). */
+.code-box {
+  position: relative;
+  padding: 17px 16px;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
 }
 .install__continue {
   margin-top: auto;
@@ -1478,6 +1495,12 @@ button {
 }
 .admin__section > .ink-button {
   margin-top: 8px;
+}
+.admin__section.group-code {
+  gap: 11px;
+}
+.admin__section.group-code > .ink-button {
+  margin-top: 0;
 }
 /* Small caps labels: SEASONS, WHO HAS JOINED, REVEAL … */
 .admin__heading {

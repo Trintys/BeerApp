@@ -113,7 +113,7 @@ Added to v1 on 27 Nov 2026 (was a future idea from 13 Nov). The counter screen s
 
 Notification permission is granted during the initial phone setup, and each phone's notification subscription is saved so the sender can reach it.
 
-**Notifications: never required, but hard to miss** (Billis, 26 Dec 2026; **built the same day, not deployed, not tried on a real phone**). **A phone that already has notifications on never sees any of it.** While a phone doesn't have them on:
+**Notifications: never required, but hard to miss** (Billis, 26 Dec 2026; **built and deployed the same day, not tried on a real phone**). **A phone that already has notifications on never sees any of it.** While a phone doesn't have them on:
 - The ask after joining, as before.
 - A banner on the counter **in place of the "days left" line** (so the + never moves), and at the bottom of Starts in…. **×** hides it until the app is next opened, and so does "Not now" on the ask. On the last day the live countdown shows instead. Not on an ended season, My seasons, the recap or Admin.
 - A "Notifications: off" row in the 👤 menu, which stays until they're on.

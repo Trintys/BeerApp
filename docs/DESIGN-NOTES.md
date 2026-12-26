@@ -428,7 +428,7 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - Error texts now say "group code" instead of "invite code".
 - Checked: unit tests, and Chromium with fake data (iPhone and Android user agents, copy, paste, Admin). Not checked on a real phone.
 
-## Notifications: hard to miss (Billis, 26 Dec 2026; built, not deployed, not tried on a real phone)
+## Notifications: hard to miss (Billis, 26 Dec 2026; built and deployed, not tried on a real phone)
 
 **Billis's ask (voice call):** some people haven't accepted push notifications. It must not be mandatory, but hard to miss, also when someone made the account in the browser and then installed the app. He said yes to all three suggested in a voice reply: (1) a short ask explaining why, after joining or a similar moment, (2) a dismissible banner or a settings row while permission is missing, (3) a check on every app launch. His condition: "make sure it doesn't show up to people that actually have the notifications on... let's be logical."
 

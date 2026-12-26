@@ -15,8 +15,9 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - **Lost-code fix** (the code reaches the installed app, iPhone and Android): a spare phone can check it up to the log-in page without affecting anyone. Pressing Join there adds a real member to the group. An admin must not delete their app to test it (lockout).
 - **Copy code and Paste the code:** same as above, harmless up to pressing Join.
 - **Triantafyllos's Google sign-in in Admin:** unconfirmed. Only they can check it, and it sends nothing to the group.
+- **Notification reminders:** the banner shows on a phone with notifications off; unknown are the real permission question, turning them on from Settings (does the banner go away), and the iPhone browser tab. Only affects the phone you try it on.
 
-**Notifications hard to miss (26 Dec 2026, Billis; built and committed on main, not pushed or deployed, not tried on a real phone):** a phone without notifications gets a banner (on the counter's "days left" line, at the bottom of Starts in…), a row in the 👤 menu and steps to turn them on; a phone with them on sees nothing. Next: Billis's OK to push and deploy (hosting only, no rules change). DESIGN-NOTES, "Notifications: hard to miss".
+**Notifications hard to miss (26 Dec 2026, Billis; built and deployed 26 Dec, hosting only, commit `cacae7a`; not tried on a real phone):** a phone without notifications gets a banner (on the counter's "days left" line, at the bottom of Starts in…), a row in the 👤 menu and steps to turn them on; a phone with them on sees nothing. Deployed on Billis's OK together with the new icon. DESIGN-NOTES, "Notifications: hard to miss".
 
 **Joining with the group code (26 Dec 2026, Billis's report):** the code didn't reach the installed app, on iPhone or Android. **The fix is deployed** (hosting, commit 8b933b1), not checked on real phones. Billis chose option 2 (copy and paste for the group code); its screens are approved, built and **live** (26 Dec, commit 491bdf4), not yet tried on a real phone. DESIGN-NOTES, "Joining with the group code".
 
@@ -520,7 +521,7 @@ These are additions, not swaps, and are now listed in the README's stack.
 
 - **22 Dec 2026, log-in page on `main` (Billis; deployed 22 Dec, hosting only):** `src/screens/JoinScreen.tsx` is the log-in page (1a code filled from the link, 1c paste a link or code, a wrong code makes the field editable again), `src/lib/invite.ts` (+ test, from the `two-groups` branch), the Apple-only manifest (`src/appleManifest.ts`, `src/lib/install.ts` for `isApple`, `vite.config.ts`, `src/main.tsx`), a "wrong" code in the fake backend to try the error. Checked: 59 unit tests, lint, build (both manifests), browser with fake data at 390×844. Rule tests not run (no rule or data change). Not checked on real phones.
 
-- **26 Dec 2026, notification reminders:** wireframes and styled screens approved, then built (unit tests, type check, lint, build, browser check with fake data). Not deployed.
+- **26 Dec 2026, notification reminders:** wireframes and styled screens approved, then built (unit tests, type check, lint, build, browser check with fake data) and deployed (`cacae7a`).
 
 ## 9. Known risks
 

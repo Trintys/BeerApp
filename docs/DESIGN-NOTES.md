@@ -319,13 +319,13 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 
 **Today:** Admin has "Message your group" (23 Dec), which only copies the text and each phone's push address for the Firebase console's test message, one phone at a time. Nothing is sent from the app.
 
-**Proposal (Claude, waiting for Billis's review; nothing built):**
+**Approved by Billis (26 Dec, "Yes to all three."):** the screens 4g to 4j with a free Cloudflare Worker, the same screen for Triantafyllos's group, and the new wording on 1d. On the roles, their words: "don't treat Triadaphylos' group as different from mine. Just separate it from mine... the features that are like for admin, yes, he's also an admin. There is no separation to the roles." (voice call).
+
+**The proposal that was approved:**
 - **Sender (recommended): a free Cloudflare Worker.** The app calls it with the admin's signed-in Firebase login. The Worker reads the group and its members with that same login, so the existing security rules decide who is the admin, then sends to those phones through FCM. Its key can only send messages (role "Firebase Cloud Messaging API Admin"), lives as a Cloudflare secret, and is never in the app or the repo. Free limits checked 26 Dec: 100,000 requests a day, 10 ms CPU each, 50 outgoing requests per call. Needs one new account (Cloudflare), so README "only a Google account is needed" would change. Not tried yet: whether signing fits the 10 ms.
 - **Alternative: a Google Apps Script web app** under Billis's Google account. No new account and no key file, but the setup is fiddlier (linking it to the Firebase project, browser cross-origin quirks). Not verified in practice.
 - **Ruled out: a Firebase Cloud Function.** Deploying one needs the Blaze plan with a payment card (README "Reveal & notification").
 - **Wireframes (layout only):** Figma "Wireframes – v1 (layout only)", section 4 Admin: **4g** Admin home with one "Message your group" button (replaces the fields and copy-address buttons), **4h** write (one field, title always "Happy New Beer", 140 characters, who won't get it), **4i** confirm with a preview (a push can't be taken back), **4j** sent (how many it reached, who it missed).
 - **Claude's defaults, easy to change:** the sender's own phone gets it too; show it even when the app is open (today a push arriving then shows nothing).
 
-**Open, asked 26 Dec:**
-- Does Triantafyllos get the same screen for their group? (Claude suggests yes.)
-- The Allow notifications screen (1d) promises "One notification on 1 January when the year's results are in. Nothing else." Messages from the admin break that, so the wording has to change. Suggested: "The recap on 1 January, and now and then a message from your group's admin."
+**Answered 26 Dec:** both questions that were open (Triantafyllos gets the screen; the 1d line becomes "The recap on 1 January, and now and then a message from your group's admin.").

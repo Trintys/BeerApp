@@ -362,5 +362,7 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - **Parked:** "I don't like the big line that separates where the list ends. Maybe we could do something else there." Not now.
 - **Stronger yellow while open:** the open-state button now uses the full marker yellow, closed stays pale (Claude's suggestion; Billis answered "okay").
 - **End of the list (Billis: "work also on the line now"):** three options drawn, waiting for his pick: (1) no line, a real grey below; (2) a short drawer handle; (3) a thin grey beer foam edge.
+- **Verdict on the three endings (Billis):** line 1 is bad; line 2 (handle) "could go somewhere a bit more specific"; line 3 (foam edge) is "a bit too much". No ending chosen.
+- **The line as part of the screen (Billis's idea, voice call, not drawn):** the line could already rest under the number and the ranking button, then slide down to reveal the list, like a drawer. Only the ranking button triggers it; the line is not clickable. Offered and waiting for his answer: a short handle right under the ranking button, drawn closed and open. Other shapes mentioned by Claude, not reviewed: a wavy liquid line, a row of bubbles, a soft fade, a bottle-cap crimp.
 - **Next:** when Billis is done, the frames move from the sketch page to the wireframe page and the UI page.
 - **Not decided:** the button's final spot and how the list opens. README "Today" stays as it is until this is final; if it's built, check that the day's record is still only readable the way README says.

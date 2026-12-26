@@ -407,7 +407,7 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 
 **Proposed fix, in every option:** iPhone: no manifest link in the HTML; a script adds the right one (a manifest setup change; Android installing must be rechecked on a real phone). Android: remember the code as soon as the link is opened. Icons already on a home screen keep the old behaviour: add again from the link, or paste the code once. An admin must not delete the app (lockout, "Reinstalling, and the app icon").
 
-**Options** (wireframes: Figma "Wireframes – v1 (layout only)", section "Joining with the group code · options (26 Dec, waiting for Billis)"):
+**Options** (wireframes: Figma "Wireframes – v1 (layout only)", section "Joining with the group code · options (26 Dec, option 2 chosen)"):
 1. Only the fix. No screen changes.
 2. **Recommended (Claude):** the fix, plus "group code" (not "invite code"), shown with **Copy code** on the Install screens (2A), a **Paste the code** button on the log-in page (2B), and **Copy code** next to **Copy link** in Admin (2C). Why: the iPhone fix can't be proven without a real iPhone, so there should be an obvious way through if the code doesn't travel.
 3. The fix, plus one **Copy invite** button in Admin that copies a message with the link, the steps and the code (3A, 3B).
@@ -416,7 +416,7 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 
 **Bug fix built and deployed (26 Dec, Billis's OK on a card):** `src/lib/manifest.ts` adds the manifest link by script, `vite.config.ts` makes both manifests itself, and `src/main.tsx` saves the code when the app opens. Checked: 84 unit tests, lint (one old warning), build, and Chromium with fake data (the code is filled at the plain address after the Install screen; no installability errors with an Android or iPhone user agent). **Not checked: a real iPhone, or installing on a real Android phone.**
 
-**Styled screens: approved by Billis on 26 Dec ("Yes, they can.", to building them) and built the same day; not deployed.** Figma "UI v1 · style & screens", section "Proposal · Group code with copy and paste". Claude's calls, easy to change:
+**Styled screens: approved by Billis on 26 Dec ("Yes, they can.", to building them) and built the same day; not deployed.** Figma "UI v1 · style & screens", section "Group code with copy and paste (approved 26 Dec, built)"; frames 1a, 1b, 1c, 1e2, 1h, 4c and 4c-2 updated to match. Claude's calls, easy to change:
 - The line "If the app asks for a group code, paste this one.", with Copy code and Paste the code as secondary buttons.
 - The Install screen shows no code block on a phone that has no code (opened from the plain address).
 - "Paste the code" also takes a whole invite link. If nothing with a code was copied: "There's no group code in what you copied." If the phone refuses the paste: "Couldn't paste. Hold the field and choose Paste."

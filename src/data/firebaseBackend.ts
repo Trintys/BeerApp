@@ -39,11 +39,12 @@ import {
   type FirestoreError,
   type Unsubscribe,
 } from 'firebase/firestore'
-import { EMULATOR_PORTS, EMULATOR_PROJECT_ID, FCM_VAPID_KEY, firebaseConfig } from '../config/firebase'
+import { EMULATOR_PORTS, EMULATOR_PROJECT_ID, FCM_VAPID_KEY, firebaseConfig, SENDER_URL } from '../config/firebase'
 import { correctedNow, offsetFromRoundTrip, saveClockOffsetMs } from '../lib/clock'
 import { athensDay } from '../lib/days'
 import { buildRecap, type RecapSnapshot } from '../lib/recap'
 import { tidyName, toPersonId } from '../lib/names'
+import type { SendReport } from '../lib/groupMessage'
 import type { AdminView, Backend, DayCounts, Device, Member, Person, PushStatus, Season } from './types'
 
 /** Reveal ends a running season by moving its end to "now" only if it has at least this long to go. */
@@ -156,6 +157,7 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
                       uid: user.uid,
                       groupId,
                       personId,
+                      groupName: (group.get('name') as string | undefined) ?? 'your group',
                       admin: group.get('adminUid') === user.uid,
                       google,
                     }),
@@ -284,6 +286,28 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
         stopped = true
         stop()
       }
+    },
+
+    // The sender reads the live database, so it can't serve the Emulator.
+    canSendMessages: !useEmulators && SENDER_URL !== '',
+
+    async sendGroupMessage(groupId, text) {
+      if (!navigator.onLine) return { ok: false, reason: 'offline' }
+      let response: Response
+      try {
+        const idToken = await auth.currentUser!.getIdToken()
+        response = await fetch(SENDER_URL, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${idToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ groupId, text }),
+        })
+        if (response.ok) return { ok: true, ...((await response.json()) as SendReport) }
+      } catch (error) {
+        console.warn('[message] no answer from the sender', error)
+        return { ok: false, reason: 'unknown' }
+      }
+      console.warn('[message] the sender refused', response.status)
+      return { ok: false, reason: 'refused' }
     },
 
     async reveal(groupId, seasonId) {

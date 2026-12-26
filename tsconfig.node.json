@@ -26,6 +26,7 @@
     "vitest.config.ts",
     "vitest.rules.config.ts",
     "scripts",
+    "worker",
     "tests",
     "src/**/*.test.ts"
   ]

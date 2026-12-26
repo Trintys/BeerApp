@@ -1,0 +1,9 @@
+# The "Message your group" sender (sender.ts). Deploy from this folder with
+# `npx wrangler@4 deploy`; set the key once with
+# `npx wrangler@4 secret put SERVICE_ACCOUNT` (never put it in a file here).
+name = "happy-new-beer-sender"
+main = "sender.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://happynewbeeer.web.app,https://happynewbeeer.firebaseapp.com"

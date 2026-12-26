@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config'
 // Security-rule tests have their own config: vitest.rules.config.ts.
 export default defineConfig({
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'worker/**/*.test.ts'],
     environment: 'node',
   },
 })

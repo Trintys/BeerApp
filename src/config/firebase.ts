@@ -22,6 +22,13 @@ export const FCM_VAPID_KEY =
   "BGTReNxYmqR8PPT8YMo1-k4bW5wkLEWo-ImUyqn0X1v3gY5DCuzOk--23rN7TNOgkUdSmwJhfvFkExxatCyWjZw";
 
 /**
+ * The "Message your group" sender (worker/sender.ts), a Cloudflare Worker.
+ * Public: it only sends for a group's signed-in admin. While it's empty, the
+ * admin screen doesn't offer messages.
+ */
+export const SENDER_URL: string = ''
+
+/**
  * Project ID used with the local Emulator. The "demo-" prefix means Firebase
  * treats it as offline-only, so nothing can ever reach the real project.
  */

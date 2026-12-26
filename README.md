@@ -22,9 +22,10 @@ This file is the single source of truth for what we've decided. If you want to c
 | Identity | Firebase Anonymous Auth + a display name |
 | Hosting | Firebase Hosting (free `*.web.app` address) |
 | Server-side safety | Firestore security rules |
+| Group messages | A free **Cloudflare Worker** (`worker/`), called by the admin's app; the only part outside Firebase (26 Dec 2026) |
 | Dev tools | Firebase Emulator Suite (local Firebase for running and testing), `@firebase/rules-unit-testing` (security-rule tests), Vitest (time, season, name and stats logic), `vite-plugin-pwa` in `injectManifest` mode (one hand-written service worker for offline and push) |
 
-Cost: €0 (Firebase Spark plan). Only a Google account is needed. The Firebase project is created under **Billis's Google account**, the same one he uses as admin.
+Cost: €0 (Firebase Spark plan, Cloudflare Workers free plan). A Google account is needed, plus a free Cloudflare account for group messages. The Firebase project is created under **Billis's Google account**, the same one he uses as admin.
 
 **Why not native / Expo:** getting a native app onto iPhones without the App Store means €99/year or relying on someone else's Apple developer account, plus extra install steps. A PWA installs once in about 20 seconds per phone.
 **Why not Supabase:** free projects pause after a week of low activity, and this app has long quiet stretches.
@@ -154,7 +155,7 @@ Whatever is chosen: **no secret key ever goes in the app or the repo.**
 
 **Admin mode** (not a screen of its own for others): an "Admin" item in the same menu, **shown only on phones joined as Billis** (decided 28 Nov 2026; the name is reserved, so friends never see it). *(Group build, 12 Dec 2026: shown only on the group admin's phone, the account set on the group by `setup-group`; the Admin screen also has the group's **Invite link** with Copy link, wireframe 4c.)* Opening it asks for Google sign-in the first time; only Billis's Google account gets admin rights (the rules check the account, not the name). It holds who has joined and Reveal. Billis may be signed in as admin on more than one device. How admins work with multiple groups is decided when that version comes (see "Out of scope").
 
-**Send a message to your group (Billis, 26 Dec 2026; approved, being built):** each group's admin (Billis and Triantafyllos, the same role, no difference between them) gets an Admin sub-screen: type, tap, and it goes as a push notification to the people of their own group only. It's free: a small **Cloudflare Worker** sends it (the key stays in Cloudflare, never in the app or the repo). It replaces the "Message your group" copy buttons. The Allow notifications screen's line becomes "The recap on 1 January, and now and then a message from your group's admin." Details in `docs/DESIGN-NOTES.md`, "Send a message to your group".
+**Send a message to your group (Billis, 26 Dec 2026; built, not set up or deployed yet):** each group's admin (Billis and Triantafyllos, the same role, no difference between them) gets an Admin sub-screen: type, tap, and it goes as a push notification to the people of their own group only. It's free: a small **Cloudflare Worker** sends it (the key stays in Cloudflare, never in the app or the repo). It replaces the "Message your group" copy buttons. The Allow notifications screen's line becomes "The recap on 1 January, and now and then a message from your group's admin." Details in `docs/DESIGN-NOTES.md`, "Send a message to your group".
 
 ~~No install-guide screen: Billis installs the PWA on everyone's phone himself.~~ **Changed 12 Dec 2026 (Billis): install first, on every system.** Opened in a browser tab (not the installed app), the invite link shows an **Install screen first, with no Join on it**, so friends install before joining (on iPhone the installed app starts with empty storage, so joining in the browser first is wasted). **iPhone in Safari, Chrome or Edge gets the same steps, 1e2** (Share in the address bar → Add to Home Screen; Triantafyllos, 24 Dec 2026: Safari's own 1e steps via ••• don't match a real iPhone, where Safari works like Chrome and Edge; Firefox on iPhone keeps 1f, "open in Safari"); Android and laptops: an "Install app" button that opens the browser's install prompt, or the menu steps where there's none (1h). Opened inside an app (WhatsApp, Viber, Instagram, …) or a browser that can't install: "Open this link in Safari / Chrome" with a Copy link button (1f). **Every Install screen has a small, quiet "Continue in the browser"** that leads to Join in the tab, so nobody gets stuck (in-app browsers, browsers that report "installed" unreliably, admin and testing on a laptop); once someone has joined in the tab, it skips the Install screen. The installed app never shows it. Why: iPhone has no install prompt at all, and a mandatory install with no way out could lock people out (details in `docs/PLAN.md` section 10, idea 5, and `docs/DESIGN-NOTES.md`). **Built 23 Dec 2026** (`src/screens/InstallScreen.tsx`, `src/lib/install.ts`, `src/lib/installPrompt.ts`), on `main`, local commit only, not deployed: not checked against the Figma frames pixel for pixel (no Figma access that session), but every piece of wording and the four screens follow what's written here and in `docs/DESIGN-NOTES.md`.
 
@@ -201,7 +202,7 @@ These are things a home-screen web app can and can't do. Check here before desig
 | Vibration | ⚠️ No `navigator.vibrate`; works via the hidden `<input type="checkbox" switch>` trick (Safari 17.4+). It's a hack and could break | ✅ `navigator.vibrate` | Use on both (e.g. `web-haptics` library), but **nothing may depend on it** |
 | Sound | ⚠️ Muted by the silent switch unless `navigator.audioSession.type = 'playback'`; reported iOS 26 bug where Web Audio in home-screen apps only works on first run | ✅ | **Optional**, but wanted: a "cling" on every tap. **It follows the silent switch** (decided 3 Dec 2026): a muted iPhone stays quiet, so it never clinks at the bar while someone's phone is on silent. **Test F** checks it on every phone (installed app, after closing and reopening) |
 | Push notifications | ⚠️ Only when installed to the home screen, and permission must be asked from a tap | ✅ | Grant during setup; FCM, sent from the Firebase console for now; **test early on an iPhone in the EU** |
-| Sending push from the app itself | ❌ blocked by CORS | ❌ blocked by CORS | Always needs a server holding the key; for now sent from the Firebase console |
+| Sending push from the app itself | ❌ blocked by CORS | ❌ blocked by CORS | Always needs a server holding the key: group messages go through the Cloudflare Worker, the recap push is still sent from the Firebase console |
 | Scheduled server jobs | n/a | n/a | Need Firebase's paid Blaze plan; not used for now |
 | Home-screen widget | ❌ | ❌ (not for PWAs) | Not in v1 |
 
@@ -246,6 +247,8 @@ The emulator uses a demo project (`demo-happy-new-beer`), so local work can neve
 2. Security rules: `npx firebase deploy --only firestore:rules` (run `npm run test:rules` first). **Always deploy the rules before the app** when both changed: a new app writing something the live rules don't know yet gets its writes refused (for Today, that would refuse whole taps).
 3. App: `npm run build`, then `npx firebase deploy --only hosting`. Live at **https://happynewbeeer.web.app**.
 
+4. The group-message sender, only when `worker/` changed: `cd worker`, then `npx wrangler@4 deploy` (first time: `npx wrangler@4 login`, and `npx wrangler@4 secret put SERVICE_ACCOUNT` with the key of a service account that has only the role "Firebase Cloud Messaging API Admin"). Put the Worker's address in `SENDER_URL` and deploy the app.
+
 Invite codes live only in the Firebase project (`invites` collection, made by `setup-group`), never in the repo.
 
 ### Where things are
@@ -255,7 +258,8 @@ Invite codes live only in the Firebase project (`invites` collection, made by `s
 - `src/appleManifest.ts`: points Apple devices at `manifest-apple.webmanifest` (no `start_url`; made in `vite.config.ts`).
 - `src/screens/`: one file per screen. `src/App.tsx` picks the screen from the state.
 - `src/components/BeerButton.tsx`: the + button, the ink beer bottle (Figma v13 Bottle 1) with its press, clink, spill and "+1" motion, the cling and the optional vibration.
-- `src/sw.ts`: the service worker: offline, and the "recap ready" push (FCM). A notification with the custom data `recap = <seasonId>` opens that recap directly.
+- `worker/`: the "Message your group" sender (`sender.ts`, unit tested; `wrangler.toml`). The app calls it at `SENDER_URL` (`src/config/firebase.ts`); while that's empty the admin screen offers no messages.
+- `src/sw.ts`: the service worker: offline, group messages (shown even while the app is open), and the "recap ready" push (FCM). A notification with the custom data `recap = <seasonId>` opens that recap directly.
 - `src/cling.ts`: the "cling" on every tap, the recording in `src/assets/cheers.wav` (0.45 s, CC0, see "Tapping") played through Web Audio and cached for offline. Never throws, so a phone without sound taps the same.
 - `scripts/`: local scripts. `seed-emulator.ts`, `setup-group.ts`, `create-season.ts` (its plan logic is `src/lib/seasonPlan.ts`, unit tested), all through `adminSdk.ts`; `wipe` waits until we decide what it deletes (see "Open decisions").
 - `src/config/firebase.ts`: the live project's web config and the public web-push key (`FCM_VAPID_KEY`). Public, safe to commit. While the push key is empty, the app doesn't offer notifications.

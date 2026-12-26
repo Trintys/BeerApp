@@ -50,7 +50,7 @@ export function NotificationsScreen({ member, onDone }: Props) {
       {/* The ink bell with the marker off the line (Figma 1d, 191:800). */}
       <img className="notifications__bell" src={bell} alt="" width="120" height="120" />
       <h1 className="t-title">Get told when the recap is ready</h1>
-      <p className="t-body soft">One notification on 1 January when the year&apos;s results are in. Nothing else.</p>
+      <p className="t-body soft">The recap on 1 January, and now and then a message from your group&apos;s admin.</p>
       {error && <p className="error">{error}</p>}
       <div className="notifications__actions">
         <InkButton onClick={allow} disabled={busy}>

@@ -329,3 +329,9 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - **Claude's defaults, easy to change:** the sender's own phone gets it too; show it even when the app is open (today a push arriving then shows nothing).
 
 **Answered 26 Dec:** both questions that were open (Triantafyllos gets the screen; the 1d line becomes "The recap on 1 January, and now and then a message from your group's admin.").
+
+**Built (26 Dec, not deployed):** `src/screens/GroupMessageScreen.tsx`, `worker/sender.ts`, the push handler in `src/sw.ts`, new wording on 1d. Small calls made while building, on top of the wireframes:
+- A third error, "Lost the connection while sending. Check your phone before trying again.", for when the answer never comes back: "Nothing went out" could be false then, and sending again would double the message.
+- Send is off while nobody in the group has notifications on.
+- "yours included" only shows when the admin's own phone has notifications on.
+- "Not reached" says "(didn't go through)" for a phone that has notifications on but couldn't be reached.

@@ -10,7 +10,9 @@
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
-**Send a message to your group (26 Dec 2026, Billis; approved, being built, not deployed):** a push from an Admin sub-screen to the admin's own group, both admins alike, sent by a free Cloudflare Worker. DESIGN-NOTES, "Send a message to your group"; Figma wireframes 4g to 4j. Needs from Billis: a free Cloudflare account.
+**Send a message to your group (26 Dec 2026, Billis; built, not set up, not deployed, not pushed):** a push from an Admin sub-screen to the admin's own group, both admins alike, sent by a free Cloudflare Worker (`worker/`). Checked: 80 unit tests, type check, build, lint (one old warning), and clicking through 4g to 4j with fake data. **Not checked: a real push to a phone.** Next: (1) Billis creates a free Cloudflare account, (2) a send-only service-account key goes into the Worker as a secret, (3) deploy the Worker, put its address in `SENDER_URL`, deploy the app on Billis's OK. DESIGN-NOTES, "Send a message to your group".
+
+**Triantafyllos is admin of sxolari-gang (26 Dec 2026):** set in the Firebase console on Billis's OK (`adminUid` on the group, their person `reserved`). Their Google sign-in in Admin isn't confirmed yet. An admin's name is reserved, so a new phone or reinstall needs `adminUid` moved by hand.
 
 **One Install screen for every iPhone browser (24 Dec 2026, Triantafyllos; deployed 24 Dec, hosting only, commit `070a114`):** Safari, Chrome and Edge on iPhone all get 1e2 (Firefox keeps "open in Safari") (Share → Add to Home Screen); 1e is retired (DESIGN-NOTES, "One Install screen for every iPhone browser"). Checked: unit tests, type check, lint, build. Not checked on a real iPhone yet. Figma 1e still to be archived.
 - **Ink keys deployed** (24 Dec 2026, Triantafyllos): the Share, Add and app-icon keys next to each step, hosting only, commit `9054c75`. Tests, lint and build passed first.

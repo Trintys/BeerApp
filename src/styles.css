@@ -1611,32 +1611,49 @@ button {
   background: var(--marker-wash);
   border-radius: 4px;
 }
-/* 4c: Message your group (its own push, one phone at a time). */
-.admin__message-label {
-  margin-top: 14px;
+/* 4h to 4j: Message your group. */
+.group-message {
+  gap: 14px;
 }
-.admin__message-copy {
-  display: flex;
-  gap: 10px;
-  margin-top: 14px;
+.group-message__box {
+  position: relative;
+  display: block;
+  padding: 14px 18px 10px;
 }
-.admin__message-copy .ink-button {
-  width: auto;
-  flex: 1;
+.group-message__input {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 108px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: none;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink);
 }
-.admin__message-tokens {
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.group-message__box:focus-within .ink__line {
+  stroke-width: 3.5;
 }
-.admin__message-tokens li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+.group-message__count {
+  position: relative;
+  display: block;
+  text-align: right;
+}
+.group-message__preview {
+  position: relative;
+  padding: 14px 18px;
+}
+.group-message__preview > p {
+  position: relative;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.group-message__preview > p:first-of-type {
+  font-weight: 700;
 }
 .admin__message-tokens .ink-button {
   width: auto;

@@ -1,14 +1,15 @@
 /// <reference lib="webworker" />
 // The app's one service worker (vite-plugin-pwa, injectManifest mode):
-// caches the app so it opens without signal, and receives the "recap ready"
-// push notification (FCM, sent from the Firebase console; README "Reveal &
-// notification").
+// caches the app so it opens without signal, and receives push notifications:
+// "recap ready" (FCM, sent from the Firebase console; README "Reveal &
+// notification") and the admin's group messages.
 
 import { initializeApp } from 'firebase/app'
 import { getMessaging } from 'firebase/messaging/sw'
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
 import { firebaseConfig } from './config/firebase'
+import { groupMessageInPush } from './lib/groupMessage'
 
 declare const self: ServiceWorkerGlobalScope
 
@@ -47,6 +48,40 @@ async function openApp(path: string): Promise<void> {
     await self.clients.openWindow(url)
   }
 }
+
+// "Message your group" (worker/sender.ts): shown here even while the app is
+// open, which Firebase's own handler wouldn't do. Added before Firebase's push
+// handler, so it doesn't also get these.
+self.addEventListener('push', (event) => {
+  let payload: unknown = null
+  try {
+    payload = event.data?.json()
+  } catch {
+    return
+  }
+  const message = groupMessageInPush(payload)
+  if (!message) return
+  event.stopImmediatePropagation()
+  event.waitUntil(
+    self.registration.showNotification(message.title, {
+      body: message.body,
+      icon: '/icons/icon-192.png',
+      data: { kind: 'group-message' },
+    }),
+  )
+})
+
+// Tapping one brings the app forward, or opens it.
+self.addEventListener('notificationclick', (event) => {
+  if ((event.notification.data as { kind?: unknown } | null)?.kind !== 'group-message') return
+  event.stopImmediatePropagation()
+  event.notification.close()
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((windows) => (windows[0] ? windows[0].focus() : self.clients.openWindow('/'))),
+  )
+})
 
 // Firebase shows notifications that arrive while the app is closed or in the
 // background (the Firebase console sends a title and a text).

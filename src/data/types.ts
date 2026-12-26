@@ -1,3 +1,4 @@
+import type { SendReport } from '../lib/groupMessage'
 import type { RecapSnapshot } from '../lib/recap'
 
 // Shapes the screens work with. Times are milliseconds since the epoch (UTC).
@@ -28,6 +29,8 @@ export interface Member {
   uid: string
   /** The friend group this phone joined (docs/PLAN.md section 11). */
   groupId: string
+  /** The group's name, e.g. "KARTHSH GANG". */
+  groupName: string
   personId: string
   /** This login is the group's admin (set on the group by the setup script). */
   admin: boolean
@@ -55,6 +58,13 @@ export type Session =
   /** Not joined on this phone (or their device was removed by the admin). */
   | { state: 'guest' }
   | ({ state: 'member' } & Member)
+
+/**
+ * How sending a group message went. When it didn't: `offline` (not tried),
+ * `refused` (nothing went out) or `unknown` (the connection dropped while
+ * sending, so it may have gone out).
+ */
+export type SendResult = ({ ok: true } & SendReport) | { ok: false; reason: 'offline' | 'refused' | 'unknown' }
 
 /** Today's beers per person (README "Today"): personId → count. */
 export type DayCounts = Record<string, number>
@@ -102,6 +112,10 @@ export interface Backend {
   switchGoogleAccount(): Promise<void>
   /** Admin mode: who has joined the group, on which phones. Says `not-admin` for anyone else. */
   watchAdmin(groupId: string, onChange: (view: AdminView) => void): Unsubscribe
+  /** Whether "Message your group" can send from this build (the sender is set up). */
+  readonly canSendMessages: boolean
+  /** Admin only: a push notification with this text to the phones of the admin's own group. */
+  sendGroupMessage(groupId: string, text: string): Promise<SendResult>
   /**
    * Admin only: the hard cutoff, then freezes every tap into the recap and marks
    * the season revealed (docs/PLAN.md "Reveal"). A season that's running right

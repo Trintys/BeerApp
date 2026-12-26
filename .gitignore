@@ -33,3 +33,7 @@ ui-debug.log*
 *service-account*.json
 *serviceAccount*.json
 *-firebase-adminsdk-*.json
+
+# Cloudflare Worker local files (worker/)
+.wrangler/
+.dev.vars

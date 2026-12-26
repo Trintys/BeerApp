@@ -141,6 +141,18 @@ export function createFakeBackend(): Backend {
       return () => void listeners.days.delete(send)
     },
 
+    canSendMessages: true,
+
+    async sendGroupMessage(_groupId, text) {
+      // "fail" tries the error message.
+      if (text.trim() === 'fail') return { ok: false, reason: 'refused' }
+      return {
+        ok: true,
+        reached: Math.min(people.length, 2),
+        missed: people.slice(2).map((person) => ({ personId: person.id, reason: 'off' })),
+      }
+    },
+
     async reveal(_groupId, seasonId) {
       const season = seasons.find((s) => s.id === seasonId)
       if (season) recaps.set(seasonId, fakeRecap(season, people))
@@ -187,6 +199,7 @@ export function createFakeBackend(): Backend {
         state: 'member',
         uid: 'fake-uid',
         groupId: FAKE_GROUP_ID,
+        groupName: 'KARTHSH GANG',
         personId,
         admin: personId === FAKE_ADMIN_PERSON_ID,
         google: false,

@@ -26,7 +26,7 @@ export const FCM_VAPID_KEY =
  * Public: it only sends for a group's signed-in admin. While it's empty, the
  * admin screen doesn't offer messages.
  */
-export const SENDER_URL: string = ''
+export const SENDER_URL: string = 'https://happy-new-beer-sender.happynewbeeer.workers.dev/'
 
 /**
  * Project ID used with the local Emulator. The "demo-" prefix means Firebase

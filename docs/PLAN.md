@@ -10,7 +10,7 @@
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
-**Joining with the group code (26 Dec 2026, Billis's report):** the code didn't reach the installed app, on iPhone or Android. **Fixed on `main`, not pushed or deployed**, not checked on real phones. Billis chose option 2 (copy and paste for the group code); its styled screens are in Figma **waiting for his OK**, then build. DESIGN-NOTES, "Joining with the group code".
+**Joining with the group code (26 Dec 2026, Billis's report):** the code didn't reach the installed app, on iPhone or Android. **The fix is deployed** (hosting, commit 8b933b1), not checked on real phones. Billis chose option 2 (copy and paste for the group code); its screens are approved and **built on `main`, not pushed or deployed**: waiting for his OK to go live. DESIGN-NOTES, "Joining with the group code".
 
 **Delete and reinstall, and a new app icon (26 Dec 2026, Billis; checked in the code, app unchanged):** members keep everything (same name and the group's invite link), but an admin who loses the phone's storage (deleting the app on iPhone) is locked out: **Triantafyllos shouldn't delete theirs**. An icon with the bottle is drawn in three versions, **waiting for Billis's pick**; nothing is live. Details and a suggested fix (waiting): DESIGN-NOTES, "Reinstalling, and the app icon".
 

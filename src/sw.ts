@@ -65,7 +65,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(message.title, {
       body: message.body,
-      icon: '/icons/icon-192.png',
+      icon: '/icons/icon-cheers-192.png',
       data: { kind: 'group-message' },
     }),
   )

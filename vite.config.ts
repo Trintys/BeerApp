@@ -15,9 +15,9 @@ const manifest: Partial<ManifestOptions> = {
   // One app identity whichever invite link it was installed from.
   id: '/',
   icons: [
-    { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-    { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-    { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: '/icons/icon-cheers-192.png', sizes: '192x192', type: 'image/png' },
+    { src: '/icons/icon-cheers-512.png', sizes: '512x512', type: 'image/png' },
+    { src: '/icons/icon-cheers-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
 }
 

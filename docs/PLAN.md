@@ -10,6 +10,12 @@
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
+**Not yet tested on a real phone (26 Dec 2026; no testing for now, Billis's call):**
+- **Message your group:** never sent for real, so arrival, timing and whether a tap opens the app are unknown. **A test reaches real users:** everyone in the sender's group gets the notification.
+- **Lost-code fix** (the code reaches the installed app, iPhone and Android): a spare phone can check it up to the log-in page without affecting anyone. Pressing Join there adds a real member to the group. An admin must not delete their app to test it (lockout).
+- **Copy code and Paste the code:** same as above, harmless up to pressing Join.
+- **Triantafyllos's Google sign-in in Admin:** unconfirmed. Only they can check it, and it sends nothing to the group.
+
 **Joining with the group code (26 Dec 2026, Billis's report):** the code didn't reach the installed app, on iPhone or Android. **The fix is deployed** (hosting, commit 8b933b1), not checked on real phones. Billis chose option 2 (copy and paste for the group code); its screens are approved, built and **live** (26 Dec, commit 491bdf4), not yet tried on a real phone. DESIGN-NOTES, "Joining with the group code".
 
 **Delete and reinstall, and a new app icon (26 Dec 2026, Billis; checked in the code, app unchanged):** members keep everything (same name and the group's invite link), but an admin who loses the phone's storage (deleting the app on iPhone) is locked out: **Triantafyllos shouldn't delete theirs**. An icon with the bottle is drawn in three versions, **waiting for Billis's pick**; nothing is live. Details and a suggested fix (waiting): DESIGN-NOTES, "Reinstalling, and the app icon".

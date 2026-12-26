@@ -424,7 +424,7 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - Error texts now say "group code" instead of "invite code".
 - Checked: unit tests, and Chromium with fake data (iPhone and Android user agents, copy, paste, Admin). Not checked on a real phone.
 
-## Notifications: hard to miss (Billis, 26 Dec 2026; wireframes waiting for his review, app unchanged)
+## Notifications: hard to miss (Billis, 26 Dec 2026; wireframes approved, banner placement open, app unchanged)
 
 **Billis's ask (voice call):** some people haven't accepted push notifications. It must not be mandatory, but hard to miss, also when someone made the account in the browser and then installed the app. He said yes to all three suggested in a voice reply: (1) a short ask explaining why, after joining or a similar moment, (2) a dismissible banner or a settings row while permission is missing, (3) a check on every app launch. His condition: "make sure it doesn't show up to people that actually have the notifications on... let's be logical."
 
@@ -448,3 +448,13 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 **Not known:** whether iPhone and Android tell the app when notifications were switched off later in the phone's settings. The app can only go by what the browser reports. The Android step names differ between phones. None of this is tried on a real phone.
 
 **To check at the styled stage:** the app pins the + near the bottom (the wireframe has a fixed slot higher up), so the banner has to fit without moving the bottle, especially on small phones.
+
+**Wireframes approved (Billis, 26 Dec, on a card): "Yes, style them"**, with × hiding the banner until the next open. Styled on the UI v1 page, row "Notifications: hard to miss" (component `Beer / Banner`).
+
+**Overlap (Billis: "the popup in the bottom might overlap with the button?"): he's right.** Measured with fake data at 375×667, 360×640, 320×568 and 390×844: a bottom banner covers the lowest 24 px of the bottle's tap area (not the drawing), so a low tap would open the permission prompt instead of counting. Moving the bottle up instead makes the page scroll or the banner cover the bottle on small phones with 6 names in Today.
+
+**Options, drawn as "Small phone check" under the styled row, waiting for Billis:**
+- A (Claude's pick): the banner takes the "days left" line, left of 👤. It takes no space, so nothing moves. The countdown is hidden while it shows; on 31 Dec the live countdown would win. Starts in… keeps the bottom banner, where there's no button.
+- B: banner stays at the bottom and the bottle shrinks to fit (about half size on the smallest phones).
+
+**Also noticed, separate from this:** with all 6 in Today, the current counter already scrolls a little on small phones (14 px at 375×667, 57 px at 320×568; browser test with added rows).

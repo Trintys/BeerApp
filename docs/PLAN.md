@@ -12,6 +12,8 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **Admin lockout happened and is fixed (26 Dec 2026):** Triantafyllos reinstalled the app and couldn't log back in (their name is reserved as admin). On Billis's OK, `adminUid` on `sxolari-gang` was moved in the Firebase console to the new install's login. Confirmed in the console: they rejoined as the same person, are admin again, notifications are on, and Google sign-in is now linked. No code, rules or deploy changed. How to do it again: DESIGN-NOTES, "Reinstalling, and the app icon". Billis confirmed the Google sign-in was done inside the installed iPhone app (test C passed). **Decided by Billis:** build an easy way for an admin to get back in with Google; being sketched first, nothing built.
 
+**Admin log-in by name (26 Dec 2026, Billis's idea; Figma only, waiting for Billis's OK to build):** typing an admin's name and pressing Join offers Google sign-in; friends see no Google anywhere. App and rules unchanged. Until it's live, neither admin should remove their app. DESIGN-NOTES, "Admin log-in by name".
+
 **Not yet tested on a real phone (26 Dec 2026; no testing for now, Billis's call):**
 - **Message your group:** never sent for real, so arrival, timing and whether a tap opens the app are unknown. **A test reaches real users:** everyone in the sender's group gets the notification.
 - **Lost-code fix** (the code reaches the installed app, iPhone and Android): a spare phone can check it up to the log-in page without affecting anyone. Pressing Join there adds a real member to the group. An admin must not delete their app to test it (lockout).

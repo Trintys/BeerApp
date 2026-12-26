@@ -4,12 +4,18 @@
 // name (1a). Opened without the link, the code field is empty: paste the link
 // or type the code once, or press Paste the code (1c). The code is the group's shared secret; the server
 // checks it (firestore.rules, devices), not this screen.
+//
+// An admin's name is reserved, so Join is refused for it even with a right
+// code. Then Join makes way for Google sign-in (AdminSignInStep), which is how
+// an admin gets back in after a reinstall.
 
 import { useState, type FormEvent } from 'react'
+import { AdminSignInStep, type AdminStep } from '../components/AdminSignInStep'
 import { InkButton } from '../components/ink/InkButton'
 import { InkField } from '../components/ink/InkField'
 import { InkBox } from '../components/ink/InkBox'
 import { backend } from '../data'
+import { AdminNameError } from '../lib/adminSignIn'
 import { inviteCodeFromText, pastedInviteCode } from '../lib/invite'
 import { MAX_NAME_LENGTH, nameProblem } from '../lib/names'
 
@@ -31,12 +37,18 @@ export function JoinScreen({ inviteCode }: Props) {
   // Bumped on every refusal, so the field shakes each time (M5).
   const [codeShake, setCodeShake] = useState(0)
   const [nameShake, setNameShake] = useState(0)
+  // Set once Join was refused because the name is an admin's.
+  const [adminStep, setAdminStep] = useState<AdminStep | null>(null)
+  const [signingIn, setSigningIn] = useState(false)
+
+  const typedCode = () => (codeFromLink ? inviteCode : inviteCodeFromText(codeText))
 
   async function paste() {
     const result = await pastedInviteCode(() => navigator.clipboard.readText())
     if ('code' in result) {
       setCodeText(result.code)
       setCodeError(null)
+      setAdminStep(null)
     } else {
       setCodeError(result.problem)
       setCodeShake((n) => n + 1)
@@ -45,7 +57,7 @@ export function JoinScreen({ inviteCode }: Props) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    const code = codeFromLink ? inviteCode : inviteCodeFromText(codeText)
+    const code = typedCode()
     const problem = nameProblem(name)
     setCodeError(code ? null : 'Paste or type your group code.')
     setNameError(problem)
@@ -53,13 +65,15 @@ export function JoinScreen({ inviteCode }: Props) {
     if (problem) setNameShake((n) => n + 1)
     if (!code || problem) return
     setJoining(true)
+    setAdminStep(null)
     try {
       await backend.join(name, code)
     } catch (joinError) {
       console.warn('[join] failed', joinError)
-      if (isRefusedCode(joinError)) {
-        // The rules refuse a wrong code and a reserved name the same way, so the
-        // code becomes editable again (a remembered code may be out of date).
+      if (joinError instanceof AdminNameError) {
+        setAdminStep('offer')
+      } else if (isRefusedCode(joinError)) {
+        // A refused code becomes editable again (a remembered one may be out of date).
         setCodeFromLink(false)
         setCodeError(BAD_CODE)
         setCodeShake((n) => n + 1)
@@ -69,6 +83,20 @@ export function JoinScreen({ inviteCode }: Props) {
       }
       setJoining(false)
     }
+  }
+
+  // Straight from the tap: an iPhone blocks a Google window opened any later.
+  async function signInAsAdmin() {
+    const code = typedCode()
+    if (!code) return
+    setSigningIn(true)
+    try {
+      if ((await backend.signInAsAdmin(name, code)) === 'not-admin') setAdminStep('not-admin')
+    } catch (signInError) {
+      console.warn('[join] admin sign-in failed', signInError)
+      setAdminStep('failed')
+    }
+    setSigningIn(false)
   }
 
   return (
@@ -100,7 +128,10 @@ export function JoinScreen({ inviteCode }: Props) {
             id="invite-code"
             value={codeText}
             placeholder="Type or paste it"
-            onChange={(event) => setCodeText(event.target.value)}
+            onChange={(event) => {
+              setCodeText(event.target.value)
+              setAdminStep(null)
+            }}
             autoComplete="off"
             autoCapitalize="none"
             autoCorrect="off"
@@ -124,7 +155,10 @@ export function JoinScreen({ inviteCode }: Props) {
           id="name"
           value={name}
           placeholder="Your name"
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            setName(event.target.value)
+            setAdminStep(null)
+          }}
           maxLength={MAX_NAME_LENGTH + 10}
           autoComplete="given-name"
           autoCapitalize="words"
@@ -133,16 +167,24 @@ export function JoinScreen({ inviteCode }: Props) {
           shake={nameShake}
         />
         {nameError && <p className="error join__error">{nameError}</p>}
-        <InkButton type="submit" className="join__button" disabled={joining}>
-          {joining ? 'Joining…' : 'Join'}
-        </InkButton>
-        {!nameError && !codeError && <p className="t-small faint">Same name on a new phone = same person. Latin letters only.</p>}
+        {adminStep ? (
+          <AdminSignInStep step={adminStep} busy={signingIn} onGoogle={signInAsAdmin} />
+        ) : (
+          <>
+            <InkButton type="submit" className="join__button" disabled={joining}>
+              {joining ? 'Joining…' : 'Join'}
+            </InkButton>
+            {!nameError && !codeError && (
+              <p className="t-small faint">Same name on a new phone = same person. Latin letters only.</p>
+            )}
+          </>
+        )}
       </form>
     </main>
   )
 }
 
-/** The rules refuse a device whose invite code doesn't exist (Firestore "permission-denied"), or the branch's own wording. */
+/** A code that opens no group, or one the rules refused. */
 function isRefusedCode(error: unknown): boolean {
   if (error instanceof Error && error.message === 'Not a valid invite code.') return true
   return typeof error === 'object' && error !== null && (error as { code?: unknown }).code === 'permission-denied'

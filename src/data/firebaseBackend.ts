@@ -4,6 +4,8 @@
 import { initializeApp } from 'firebase/app'
 import {
   connectAuthEmulator,
+  deleteUser,
+  getAdditionalUserInfo,
   getAuth,
   GoogleAuthProvider,
   linkWithPopup,
@@ -11,6 +13,7 @@ import {
   signInAnonymously,
   signInWithCredential,
   signInWithPopup,
+  signOut,
   unlink,
   type User,
 } from 'firebase/auth'
@@ -40,6 +43,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore'
 import { EMULATOR_PORTS, EMULATOR_PROJECT_ID, FCM_VAPID_KEY, firebaseConfig, SENDER_URL } from '../config/firebase'
+import { AdminNameError, checkAdminSignIn } from '../lib/adminSignIn'
 import { correctedNow, offsetFromRoundTrip, saveClockOffsetMs } from '../lib/clock'
 import { athensDay } from '../lib/days'
 import { buildRecap, type RecapSnapshot } from '../lib/recap'
@@ -111,6 +115,9 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
   // Linking this phone's login to Google doesn't change who is signed in, so
   // Firebase doesn't announce it; these re-check the session by hand.
   const sessionRefreshers = new Set<() => void>()
+  // True while an admin's Google sign-in on the log-in page is being checked:
+  // the screens mustn't log in as an account that may be refused a moment later.
+  let checkingAdmin = false
 
   return {
     watchSession(onChange) {
@@ -124,6 +131,7 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       }
       const handleUser = (user: User | null) => {
         stopListeners()
+        if (checkingAdmin) return
         if (!user) {
           onChange({ state: 'guest' })
           return
@@ -248,6 +256,51 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
         sessionRefreshers.forEach((refresh) => refresh())
       }
       await this.signInWithGoogle()
+    },
+
+    async signInAsAdmin(name, inviteCode) {
+      const provider = new GoogleAuthProvider()
+      provider.setCustomParameters({ prompt: 'select_account' })
+      checkingAdmin = true
+      try {
+        // Sign in, never link to the login Join just made: a refused account
+        // must not stay tied to this phone. Nothing is awaited before this.
+        const result = await signInWithPopup(auth, provider)
+        const { user } = result
+        const personId = toPersonId(name)
+        const codeGroup = async () => {
+          const groupId = (await getDocFromServer(doc(db, 'invites', inviteCode))).get('groupId')
+          return typeof groupId === 'string' ? groupId : null
+        }
+        return await checkAdminSignIn(
+          {
+            groupOfCode: codeGroup,
+            async isAdminOf(groupId) {
+              try {
+                return (await getDocFromServer(doc(db, 'groups', groupId))).get('adminUid') === user.uid
+              } catch (error) {
+                // Only a member or the admin may read a group, so a refusal is a no.
+                if ((error as { code?: string }).code === 'permission-denied') return false
+                throw error
+              }
+            },
+            async memberGroup() {
+              const member = await getDocFromServer(doc(db, 'members', user.uid))
+              return (member.get('groupId') as string | undefined) ?? null
+            },
+            async createMember(groupId) {
+              await setDoc(doc(db, 'members', user.uid), { groupId, personId, inviteCode })
+              await createPersonIfMissing(db, groupId, personId, tidyName(name))
+            },
+            deleteAccount: () => deleteUser(user),
+            signOut: () => signOut(auth),
+          },
+          getAdditionalUserInfo(result)?.isNewUser ?? false,
+        )
+      } finally {
+        checkingAdmin = false
+        sessionRefreshers.forEach((refresh) => refresh())
+      }
     },
 
     watchAdmin(groupId, onChange) {
@@ -395,7 +448,14 @@ export function createFirebaseBackend({ useEmulators }: { useEmulators: boolean 
       const groupId = invite.get('groupId')
       if (typeof groupId !== 'string') throw new Error('Not a valid invite code.')
       // 2. The member document proves we have a valid invite for that group (checked by the rules).
-      await setDoc(doc(db, 'members', user.uid), { groupId, personId, inviteCode })
+      try {
+        await setDoc(doc(db, 'members', user.uid), { groupId, personId, inviteCode })
+      } catch (error) {
+        // The code is right and the name is well formed, so the only thing the
+        // rules can still refuse is a reserved name: an admin's.
+        if ((error as { code?: string }).code === 'permission-denied') throw new AdminNameError()
+        throw error
+      }
       // 3. Rejoining with the same name reuses the existing person, so stats don't split.
       await createPersonIfMissing(db, groupId, personId, tidyName(name))
     },

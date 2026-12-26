@@ -1,3 +1,4 @@
+import type { AdminSignInResult } from '../lib/adminSignIn'
 import type { SendReport } from '../lib/groupMessage'
 import type { RecapSnapshot } from '../lib/recap'
 
@@ -110,6 +111,13 @@ export interface Backend {
    * Google account this phone signed in with, then asks for one again.
    */
   switchGoogleAccount(): Promise<void>
+  /**
+   * Log-in page, after join() threw AdminNameError: signs in with Google and
+   * logs this phone in only if that account is the admin of the code's group.
+   * Must be called straight from a tap. Anything else leaves the phone logged
+   * out and says `not-admin`.
+   */
+  signInAsAdmin(name: string, inviteCode: string): Promise<AdminSignInResult>
   /** Admin mode: who has joined the group, on which phones. Says `not-admin` for anyone else. */
   watchAdmin(groupId: string, onChange: (view: AdminView) => void): Unsubscribe
   /** Whether "Message your group" can send from this build (the sender is set up). */

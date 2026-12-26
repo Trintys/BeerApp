@@ -100,6 +100,13 @@ describe('joining a group', () => {
     )
   })
 
+  test('before joining, the admin can read their group and nobody else can', async () => {
+    // How the log-in page checks a Google sign-in after a reinstall.
+    await assertSucceeds(getDoc(doc(as(GROUP_ADMIN_UID), 'groups', GROUP_ID)))
+    await assertFails(getDoc(doc(as('alice'), 'groups', GROUP_ID)))
+    await assertFails(getDoc(doc(as(OTHER_GROUP_ADMIN_UID), 'groups', GROUP_ID)))
+  })
+
   test('extra fields are rejected', async () => {
     await assertFails(
       join('alice', { groupId: GROUP_ID, personId: 'nikos', inviteCode: GROUP_INVITE, admin: true }),

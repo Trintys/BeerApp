@@ -3,6 +3,7 @@
 // A season is running now, and "friends" tap every few seconds so the live
 // total moves.
 
+import { AdminNameError } from '../lib/adminSignIn'
 import { athensDay } from '../lib/days'
 import { buildRecap, type RecapSnapshot } from '../lib/recap'
 import { athensMidnight, calendarYearSeason, findCurrentSeason } from '../lib/seasons'
@@ -72,6 +73,11 @@ export function createFakeBackend(): Backend {
     listeners.people.forEach((listener) => listener(people))
     listeners.days.forEach((listener) => listener())
   }
+  // Open the app with ?reinstall to try the admin's way back in: joining as
+  // Billis then offers Google, and ?google=wrong or fail tries its other states.
+  const params = new URLSearchParams(location.search)
+  let adminLockedOut = params.has('reinstall')
+
   const addOne = (seasonId: string, personId: string, tappedAt: number) => {
     seasons = seasons.map((season) => (season.id === seasonId ? { ...season, total: season.total + 1 } : season))
     const key = dayKey(seasonId, athensDay(tappedAt).id)
@@ -189,10 +195,19 @@ export function createFakeBackend(): Backend {
 
     async refreshPush() {},
 
+    async signInAsAdmin(name, inviteCode) {
+      if (params.get('google') === 'fail') throw new Error('Google sign-in failed.')
+      if (params.get('google') === 'wrong') return 'not-admin'
+      adminLockedOut = false
+      await this.join(name, inviteCode)
+      return 'in'
+    },
+
     async join(name, inviteCode) {
       // Any code joins the fake group, except "wrong", to try the refused-code message.
       if (inviteCode === 'wrong') throw new Error('Not a valid invite code.')
       const personId = toPersonId(name)
+      if (adminLockedOut && personId === FAKE_ADMIN_PERSON_ID) throw new AdminNameError()
       if (!people.some((person) => person.id === personId)) {
         people = [...people, { id: personId, displayName: tidyName(name) }]
       }

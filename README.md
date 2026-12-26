@@ -241,7 +241,7 @@ These are things a home-screen web app can and can't do. Check here before desig
 
 | Command | What it does |
 |---|---|
-| `npm run dev:fake` | App with fake in-memory data, no Firebase at all. Friends "tap" every few seconds. Quickest way to work on screens. Open `http://localhost:5173/j/anything`. It also has last year already revealed (to try the recap and the dot on 👤; join as Eleni for 0 beers, Pavlos for 1) and a season that ended, waiting for Reveal. Add `?push=on`, `blocked` or `unsupported` to the address to try the notification states. |
+| `npm run dev:fake` | App with fake in-memory data, no Firebase at all. Friends "tap" every few seconds. Quickest way to work on screens. Open `http://localhost:5173/j/anything`. It also has last year already revealed (to try the recap and the dot on 👤; join as Eleni for 0 beers, Pavlos for 1) and a season that ended, waiting for Reveal. Add `?push=on`, `blocked` or `unsupported` to the address to try the notification states, or `?reinstall` (with `&google=wrong` or `&google=fail`) and join as Billis to try an admin getting back in. |
 | `npm run emulators` | Starts a local Firebase (Auth + Firestore) on your laptop. UI at `http://localhost:4000`. Leave it running. |
 | `npm run emulators:seed` | With the emulators running: adds two groups, `friends` (invite `dev-invite`) and `others` (invite `dev-invite-2`), each with a season running now and 2027. To try admin mode, join, then run `npm run setup-group -- --group friends --admin <your name> --emulator --yes`. |
 | `npm run dev` | App against the local emulators. Join at `http://localhost:5173/j/dev-invite`. A phone on the same Wi-Fi can open `http://<laptop-ip>:5173/…` too. |

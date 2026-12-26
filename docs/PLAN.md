@@ -10,13 +10,13 @@
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
-**Admin lockout happened and is fixed (26 Dec 2026):** Triantafyllos reinstalled the app and couldn't log back in (their name is reserved as admin). On Billis's OK, `adminUid` on `sxolari-gang` was moved in the Firebase console to the new install's login. Confirmed in the console: they rejoined as the same person, are admin again, notifications are on, and Google sign-in is now linked. No code, rules or deploy changed. How to do it again: DESIGN-NOTES, "Reinstalling, and the app icon". **Open:** whether that Google sign-in was done inside the installed iPhone app or in Safari (asked); it decides the lasting fix.
+**Admin lockout happened and is fixed (26 Dec 2026):** Triantafyllos reinstalled the app and couldn't log back in (their name is reserved as admin). On Billis's OK, `adminUid` on `sxolari-gang` was moved in the Firebase console to the new install's login. Confirmed in the console: they rejoined as the same person, are admin again, notifications are on, and Google sign-in is now linked. No code, rules or deploy changed. How to do it again: DESIGN-NOTES, "Reinstalling, and the app icon". Billis confirmed the Google sign-in was done inside the installed iPhone app (test C passed). **Decided by Billis:** build an easy way for an admin to get back in with Google; being sketched first, nothing built.
 
 **Not yet tested on a real phone (26 Dec 2026; no testing for now, Billis's call):**
 - **Message your group:** never sent for real, so arrival, timing and whether a tap opens the app are unknown. **A test reaches real users:** everyone in the sender's group gets the notification.
 - **Lost-code fix** (the code reaches the installed app, iPhone and Android): a spare phone can check it up to the log-in page without affecting anyone. Pressing Join there adds a real member to the group. An admin must not delete their app to test it (lockout).
 - **Copy code and Paste the code:** same as above, harmless up to pressing Join.
-- **Triantafyllos's Google sign-in in Admin:** done on 26 Dec (the console shows Google linked to their login). Not known yet whether it was in the installed app or in Safari.
+- **Triantafyllos's Google sign-in in Admin:** done on 26 Dec (the console shows Google linked to their login). It was inside the installed iPhone app (Billis).
 - **Notification reminders:** the banner shows on a phone with notifications off; unknown are the real permission question, turning them on from Settings (does the banner go away), and the iPhone browser tab. Only affects the phone you try it on.
 
 **Notifications hard to miss (26 Dec 2026, Billis; built and deployed 26 Dec, hosting only, commit `cacae7a`; not tried on a real phone):** a phone without notifications gets a banner (on the counter's "days left" line, at the bottom of Starts in…), a row in the 👤 menu and steps to turn them on; a phone with them on sees nothing. Deployed on Billis's OK together with the new icon. DESIGN-NOTES, "Notifications: hard to miss".
@@ -98,7 +98,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 **Tests on real phones** (section 2):
 - ✅ Test D (offline) on Android, ✅ installs on Android and opens full screen (session 2).
 - ⬜ **iPhone tests A and D: Triantafyllos**, with his agent, following [`PHONE-TESTS.md`](PHONE-TESTS.md). Results go in section 2.
-- ⬜ Tests B (push) and C (Google sign-in on iPhone) once those are deployed.
+- ⬜ Test B (push) once deployed. ✅ Test C (Google sign-in in the installed iPhone app) passed on Triantafyllos's iPhone, 26 Dec 2026.
 - ⬜ **Test F (new, 3 Dec): the "cling" sound on every phone.** Runnable now (the 3 Dec build is deployed).
 - ✅ **New cling built, not deployed (6 Dec):** the synthesized clink sounded like "nail on glass", so it's now a real CC0 recording of two glasses in a cheers that Billis picked (DESIGN-NOTES, "The cling"). Checked: 25 unit tests, lint, build (the sound is in the offline cache), and in the browser with fake data (it loads and plays on every tap, no errors). Not checked on real phones: rerun test F after deploying (app only, no rules change).
 

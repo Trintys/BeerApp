@@ -400,6 +400,8 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 
 The old login's member record stays, so Admin lists that person with more than one phone. Google sign-in was never done before this, so there was no old Google link to get in the way. If an admin had linked Google earlier, signing in again switches the phone back to that old login, and `adminUid` must then point to the old one.
 
+**The lasting fix (Billis, 26 Dec, voice call, after Triantafyllos signed in with Google inside the installed app):** "I think we should also do ... this Google feature we were talking about because it's better to have it already in case something happens. For example, I will have to update the app as well because I want the new icon. So in general, I think that we should have an easy way to connect again as an admin." **Decided:** build it. How it looks is being sketched first; nothing built. Until it's live, neither admin should remove their app, also not for the new icon.
+
 **The new icon on phones:** an iPhone keeps the icon it was added with, so it has to be deleted and added again. Android updates it by itself, usually a day or more later, and Chrome (144 on) may ask to approve it; the icon files need new names for that ([Chrome](https://developer.chrome.com/blog/improvements-to-web-app-updates)).
 
 **Icon options, waiting for Billis's pick** (the bottle's own drawing, ink thickened so it reads small): **A** upright on white (Claude's pick: exactly the button), **B** upright on light yellow, **C** tilted on white. Once picked, the install screen's stand-in icon on its last step gets the real one too.

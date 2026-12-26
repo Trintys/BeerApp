@@ -375,6 +375,7 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - **Bubble position (Billis):** he likes the bubbles, but not under the two low points: moved left into the inward curve beside each one ("a bit inside the line"). Not checked by him yet.
 - **Right bubble (Billis, same call):** the new positions were "exactly what I meant"; then the right bubble moved a bit further right and lower, between the two curves. Wave and left bubble unchanged. Not checked by him yet.
 - **Interaction rule (Billis):** "going from state closed to open will have this small animation of going down": the puddle edge slides down when the ranking button is tapped. If built, it follows the existing motion rules (under about 300 ms, a fade with reduced motion). How it closes is not settled beyond his earlier "closing up again when it's done".
+- **Button height (Billis):** next to the big number it looked "a bit just thrown there. Not structured". Its bottom now lines up with the bottom of the digits (the number's baseline), still on the right; he said yes to that proposal. Drawn on all four screens, not checked by him yet.
 - **Next:** when Billis is done, the frames move from the sketch page to the wireframe page and the UI page.
 - **Not decided:** the button's final spot and how the list opens. README "Today" stays as it is until this is final; if it's built, check that the day's record is still only readable the way README says.
 

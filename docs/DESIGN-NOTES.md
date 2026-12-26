@@ -394,6 +394,8 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 
 **Icon options, waiting for Billis's pick** (the bottle's own drawing, ink thickened so it reads small): **A** upright on white (Claude's pick: exactly the button), **B** upright on light yellow, **C** tilted on white. Once picked, the install screen's stand-in icon on its last step gets the real one too.
 
+**Billis, on seeing them (26 Dec):** they like the tilted one best and asked for it on the yellow background too. Drawn as **D** (tilted on light yellow); waiting for their yes.
+
 ## Joining with the group code (26 Dec 2026, Billis's report; option 2 chosen, bug fix built, screens waiting for his OK)
 
 **Billis's report (voice call):** friends open the link in Messenger, are told to open it in a browser, the browser shows the code filled in, but the installed app no longer has it. Nothing tells them the code inside the link is the "password", they can't copy only the code, and the admin can't either. "It needs to be simplified."

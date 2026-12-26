@@ -9,6 +9,11 @@ const DAY = 24 * HOUR
 
 const twoDigits = (n: number) => String(n).padStart(2, '0')
 
+/** The last day, when the countdown is a live clock (31 December for a calendar year). */
+export function isLastDay(msLeft: number): boolean {
+  return msLeft < DAY
+}
+
 /** "57 days left", "1 day left", then on the last day "05:42:17 left". */
 export function timeLeftText(msLeft: number): string {
   if (msLeft >= 2 * DAY) return `${Math.floor(msLeft / DAY)} days left`

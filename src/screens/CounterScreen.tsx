@@ -13,9 +13,11 @@ import { InkBox } from '../components/ink/InkBox'
 import { InkButton } from '../components/ink/InkButton'
 import { Countdown } from '../components/ink/pieces'
 import { ProfileMenu } from '../components/ink/ProfileMenu'
+import { NotificationBanner } from '../components/NotificationBanner'
 import { backend, useToday, type DayCounts, type Member, type Person, type Season } from '../data'
 import { correctedNow } from '../lib/clock'
-import { timeLeftText } from '../lib/countdown'
+import { isLastDay, timeLeftText } from '../lib/countdown'
+import type { Reminder } from '../lib/notificationsPrompt'
 import { findCurrentSeason, seasonName, seasonYear } from '../lib/seasons'
 import { EASE_OUT_BACK, prefersReducedMotion, useFlipList } from '../motion'
 
@@ -36,6 +38,12 @@ interface Props {
   /** Opens admin mode (only offered to the group's admin). */
   onOpenAdmin: () => void
   onOpenRecap: (seasonId: string) => void
+  /** What to say about notifications being off, or null when there's nothing to. */
+  reminder: Reminder
+  /** The banner was closed with × (or "Not now") since the app was opened. */
+  reminderHidden: boolean
+  onReminder: () => void
+  onHideReminder: () => void
 }
 
 export function CounterScreen(props: Props) {
@@ -52,12 +60,17 @@ export function CounterScreen(props: Props) {
   }
 
   const year = seasonYear(season)
+  // The banner takes the "days left" line, except on the last day, when the
+  // live clock matters more (the menu row stays).
+  const banner = live && !props.reminderHidden && !isLastDay(season.endsAt - now) ? props.reminder : null
 
   return (
     <main className="screen counter screen-fade">
       <header className="counter__top">
         <div className="counter__bar">
-          {live ? (
+          {banner ? (
+            <NotificationBanner kind={banner} place="line" onAction={props.onReminder} onDismiss={props.onHideReminder} />
+          ) : live ? (
             <Countdown>{timeLeftText(season.endsAt - now)}</Countdown>
           ) : (
             <Countdown dot={false}>{seasonName(season)} · ended</Countdown>
@@ -65,6 +78,8 @@ export function CounterScreen(props: Props) {
           <ProfileMenu
             showAdmin={member.admin}
             dot={unseenRecap}
+            notificationsOff={props.reminder !== null}
+            onNotifications={props.onReminder}
             onOpenSeasons={props.onOpenSeasons}
             onOpenAdmin={props.onOpenAdmin}
           />

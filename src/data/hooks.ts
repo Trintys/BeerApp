@@ -1,6 +1,6 @@
 // React hooks the screens use to read live data from the backend.
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { correctedNow } from '../lib/clock'
 import { athensDay } from '../lib/days'
 import { backend } from './backend'
@@ -99,23 +99,54 @@ export function useAdminView(groupId: string, enabled: boolean): AdminView {
 /**
  * Whether this phone gets "recap ready" notifications (null while checking).
  * Also re-saves the push address when the app opens, in case it changed.
+ * Checked again every time the app is brought back to the front, since phones
+ * keep it open for days and notifications can be switched on in Settings.
  */
-export function usePush(member: Member | null): [PushStatus | null, (status: PushStatus) => void] {
+export function usePush(
+  member: Member | null,
+): [PushStatus | null, (status: PushStatus) => void, () => void] {
   const [status, setStatus] = useState<PushStatus | null>(null)
   const uid = member?.uid
-  useEffect(() => {
+  // What the last check saw, so the push address is saved only when they come on.
+  const seen = useRef<PushStatus | null>(null)
+
+  const check = useCallback(() => {
     if (!member) return
-    let cancelled = false
     void backend.pushStatus().then((value) => {
-      if (cancelled) return
       setStatus(value)
-      if (value === 'on') void backend.refreshPush(member)
+      if (value === 'on' && seen.current !== 'on') void backend.refreshPush(member)
+      seen.current = value
     })
-    return () => {
-      cancelled = true
-    }
     // Once per login on this phone, not on every new session object.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid])
-  return [status, setStatus]
+
+  useEffect(() => {
+    seen.current = null
+    check()
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') check()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [check])
+
+  return [status, setStatus, check]
+}
+
+/**
+ * × on the reminder banner (and "Not now") hides it until the app is next
+ * opened: launched again, or brought back to the front.
+ */
+export function useHiddenUntilNextOpen(): [boolean, () => void] {
+  const [hidden, setHidden] = useState(false)
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') setHidden(false)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+  const hide = useCallback(() => setHidden(true), [])
+  return [hidden, hide]
 }

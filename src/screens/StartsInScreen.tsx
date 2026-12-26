@@ -10,8 +10,10 @@
 
 import { Countdown, InkCircle } from '../components/ink/pieces'
 import { ProfileMenu } from '../components/ink/ProfileMenu'
+import { NotificationBanner } from '../components/NotificationBanner'
 import { usePeople, type Member, type Season } from '../data'
 import { startsInText } from '../lib/countdown'
+import type { Reminder } from '../lib/notificationsPrompt'
 
 interface Props {
   member: Member
@@ -22,9 +24,16 @@ interface Props {
   onOpenSeasons: () => void
   /** Opens admin mode (only offered to the group's admin). */
   onOpenAdmin: () => void
+  /** What to say about notifications being off, or null when there's nothing to. */
+  reminder: Reminder
+  /** The banner was closed with × (or "Not now") since the app was opened. */
+  reminderHidden: boolean
+  onReminder: () => void
+  onHideReminder: () => void
 }
 
-export function StartsInScreen({ member, nextSeason, now, unseenRecap, onOpenSeasons, onOpenAdmin }: Props) {
+export function StartsInScreen(props: Props) {
+  const { member, nextSeason, now, unseenRecap, onOpenSeasons, onOpenAdmin, reminder } = props
   const people = usePeople(member.groupId)
 
   return (
@@ -34,6 +43,8 @@ export function StartsInScreen({ member, nextSeason, now, unseenRecap, onOpenSea
         <ProfileMenu
           showAdmin={member.admin}
           dot={unseenRecap}
+          notificationsOff={reminder !== null}
+          onNotifications={props.onReminder}
           onOpenSeasons={onOpenSeasons}
           onOpenAdmin={onOpenAdmin}
         />
@@ -62,6 +73,10 @@ export function StartsInScreen({ member, nextSeason, now, unseenRecap, onOpenSea
             ))}
           </ul>
         </section>
+      )}
+
+      {reminder && !props.reminderHidden && (
+        <NotificationBanner kind={reminder} place="bottom" onAction={props.onReminder} onDismiss={props.onHideReminder} />
       )}
     </main>
   )

@@ -2,10 +2,19 @@
 // docs/PLAN.md "Screen selection".
 
 import { useState } from 'react'
-import { useClockSync, useNow, usePeople, usePush, useSeasons, useSession } from './data'
+import {
+  backend,
+  useClockSync,
+  useHiddenUntilNextOpen,
+  useNow,
+  usePeople,
+  usePush,
+  useSeasons,
+  useSession,
+} from './data'
 import { continueInBrowser, installContinued, isStandalone } from './lib/install'
 import { inviteCodeToFill } from './lib/invite'
-import { notificationsDismissed } from './lib/notificationsPrompt'
+import { notificationsDismissed, reminderFor, stepsFor } from './lib/notificationsPrompt'
 import { hasSeenRecap, markRecapSeen } from './lib/recapSeen'
 import { findCurrentSeason, findNextSeason } from './lib/seasons'
 import { AdminScreen } from './screens/AdminScreen'
@@ -14,11 +23,19 @@ import { InstallScreen } from './screens/InstallScreen'
 import { JoinScreen } from './screens/JoinScreen'
 import { MessageScreen } from './screens/MessageScreen'
 import { MySeasonsScreen } from './screens/MySeasonsScreen'
+import { NotificationStepsScreen } from './screens/NotificationStepsScreen'
 import { NotificationsScreen } from './screens/NotificationsScreen'
 import { RecapScreen } from './screens/RecapScreen'
 import { StartsInScreen } from './screens/StartsInScreen'
 
-type Overlay = { kind: 'none' } | { kind: 'seasons' } | { kind: 'admin' } | { kind: 'recap'; seasonId: string }
+type Overlay =
+  | { kind: 'none' }
+  | { kind: 'seasons' }
+  | { kind: 'admin' }
+  | { kind: 'recap'; seasonId: string }
+  // How to turn notifications on by hand, or how an iPhone gets the app.
+  | { kind: 'push-steps' }
+  | { kind: 'get-app' }
 
 export function App() {
   const session = useSession()
@@ -28,7 +45,8 @@ export function App() {
   const people = usePeople(groupId)
   const now = useNow()
   useClockSync(isMember)
-  const [push, setPush] = usePush(isMember ? session : null)
+  const [push, setPush, checkPush] = usePush(isMember ? session : null)
+  const [reminderHidden, hideReminder] = useHiddenUntilNextOpen()
   // The push notification can link straight to a recap: /?recap=<seasonId>.
   const [overlay, setOverlay] = useState<Overlay>(overlayFromUrl)
   // An ended season picked in My seasons; undefined = the live season.
@@ -62,7 +80,55 @@ export function App() {
   // Right after joining (and once on phones that joined before this existed):
   // ask for notifications, where this phone can get them (wireframe 1d).
   if (push === 'ask' && !notificationsDismissed()) {
-    return <NotificationsScreen member={session} onDone={setPush} />
+    return (
+      <NotificationsScreen
+        member={session}
+        onDone={(status) => {
+          setPush(status)
+          // Only "Not now" ends here still unasked: no banner until the next open.
+          if (status === 'ask') hideReminder()
+        }}
+      />
+    )
+  }
+
+  // Reminders while notifications are off (README): never for a phone with them on.
+  const device = { userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints }
+  const reminder = reminderFor(push, device, isStandalone())
+
+  function turnOn() {
+    if (session.state !== 'member') return
+    if (reminder === 'get-app') return setOverlay({ kind: 'get-app' })
+    if (push === 'blocked') return setOverlay({ kind: 'push-steps' })
+    // Called straight from the tap, so the phone shows its own permission prompt.
+    backend
+      .enablePush(session)
+      .then((status) => {
+        setPush(status)
+        // Nothing changed: show how to do it by hand.
+        if (status === 'ask') setOverlay({ kind: 'push-steps' })
+      })
+      .catch((error: unknown) => {
+        console.warn('[push] could not turn on notifications', error)
+        checkPush()
+      })
+  }
+
+  if (overlay.kind === 'push-steps' && reminder === 'turn-on') {
+    return (
+      <NotificationStepsScreen
+        steps={stepsFor(device, isStandalone())}
+        onDone={() => {
+          checkPush()
+          close()
+        }}
+      />
+    )
+  }
+
+  if (overlay.kind === 'get-app') {
+    const inviteCode = inviteCodeToFill(localStorage, location.pathname, location.search)
+    return <InstallScreen inviteCode={inviteCode} onContinue={close} />
   }
 
   if (overlay.kind === 'admin') {
@@ -114,6 +180,10 @@ export function App() {
         unseenRecap={unseenRecap}
         onOpenSeasons={openSeasons}
         onOpenAdmin={openAdmin}
+        reminder={reminder}
+        reminderHidden={reminderHidden}
+        onReminder={turnOn}
+        onHideReminder={hideReminder}
       />
     )
   }
@@ -130,6 +200,10 @@ export function App() {
       onOpenSeasons={openSeasons}
       onOpenAdmin={openAdmin}
       onOpenRecap={(seasonId) => setOverlay({ kind: 'recap', seasonId })}
+      reminder={reminder}
+      reminderHidden={reminderHidden}
+      onReminder={turnOn}
+      onHideReminder={hideReminder}
     />
   )
 }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { startsInText, timeLeftText } from './countdown'
+import { isLastDay, startsInText, timeLeftText } from './countdown'
 
 const SECOND = 1000
 const MINUTE = 60 * SECOND
@@ -28,5 +28,14 @@ describe('countdown text', () => {
     expect(startsInText(5 * HOUR)).toBe('in 5 hours')
     expect(startsInText(90 * MINUTE)).toBe('in 90 minutes')
     expect(startsInText(30 * SECOND)).toBe('in less than a minute')
+  })
+})
+
+describe('isLastDay', () => {
+  test('is true exactly when the countdown is the live clock', () => {
+    const DAY = 24 * 60 * 60 * 1000
+    expect(isLastDay(DAY)).toBe(false)
+    expect(timeLeftText(DAY)).toBe('1 day left')
+    expect(isLastDay(DAY - 1)).toBe(true)
   })
 })

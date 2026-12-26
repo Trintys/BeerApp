@@ -113,7 +113,14 @@ Added to v1 on 27 Nov 2026 (was a future idea from 13 Nov). The counter screen s
 
 Notification permission is granted during the initial phone setup, and each phone's notification subscription is saved so the sender can reach it.
 
-**Notifications: never required, but hard to miss** (Billis, 26 Dec 2026; wireframes waiting for his review, **not built**): while a phone doesn't have notifications on, the app keeps reminding: the ask after joining (already built), a reminder that can be closed or a row in the menu, and a check every time the app opens. **A phone that already has notifications on never sees any of it.** Details: `docs/DESIGN-NOTES.md`, "Notifications: hard to miss"
+**Notifications: never required, but hard to miss** (Billis, 26 Dec 2026; **built the same day, not deployed, not tried on a real phone**). **A phone that already has notifications on never sees any of it.** While a phone doesn't have them on:
+- The ask after joining, as before.
+- A banner on the counter **in place of the "days left" line** (so the + never moves), and at the bottom of Starts in…. **×** hides it until the app is next opened, and so does "Not now" on the ask. On the last day the live countdown shows instead. Not on an ended season, My seasons, the recap or Admin.
+- A "Notifications: off" row in the 👤 menu, which stays until they're on.
+- **Turn on** shows the phone's own question. Once a phone has been told no, the app can't ask again, so it shows the steps to do it by hand. An iPhone still in a browser tab gets "Get the app" (the Install screen) instead.
+- Checked at every launch and every time the app is brought back to the front.
+
+Details: `docs/DESIGN-NOTES.md`, "Notifications: hard to miss"
 
 ### Server rules for taps
 The Firestore security rules accept a tap only if:
@@ -233,7 +240,7 @@ These are things a home-screen web app can and can't do. Check here before desig
 
 | Command | What it does |
 |---|---|
-| `npm run dev:fake` | App with fake in-memory data, no Firebase at all. Friends "tap" every few seconds. Quickest way to work on screens. Open `http://localhost:5173/j/anything`. It also has last year already revealed (to try the recap and the dot on 👤; join as Eleni for 0 beers, Pavlos for 1) and a season that ended, waiting for Reveal. |
+| `npm run dev:fake` | App with fake in-memory data, no Firebase at all. Friends "tap" every few seconds. Quickest way to work on screens. Open `http://localhost:5173/j/anything`. It also has last year already revealed (to try the recap and the dot on 👤; join as Eleni for 0 beers, Pavlos for 1) and a season that ended, waiting for Reveal. Add `?push=on`, `blocked` or `unsupported` to the address to try the notification states. |
 | `npm run emulators` | Starts a local Firebase (Auth + Firestore) on your laptop. UI at `http://localhost:4000`. Leave it running. |
 | `npm run emulators:seed` | With the emulators running: adds two groups, `friends` (invite `dev-invite`) and `others` (invite `dev-invite-2`), each with a season running now and 2027. To try admin mode, join, then run `npm run setup-group -- --group friends --admin <your name> --emulator --yes`. |
 | `npm run dev` | App against the local emulators. Join at `http://localhost:5173/j/dev-invite`. A phone on the same Wi-Fi can open `http://<laptop-ip>:5173/…` too. |
@@ -261,6 +268,7 @@ Invite codes live only in the Firebase project (`invites` collection, made by `s
 - `src/lib/`: plain logic with unit tests: `names.ts`, `seasons.ts` (Athens time, which season a moment belongs to, season names), `countdown.ts`, `clock.ts` (corrected time), `days.ts` (Athens days, for Today), `recap.ts` (the snapshot Reveal freezes), `recapStats.ts` (the Wrapped stats, worked out from the snapshot), `recapSeen.ts` (which recaps this phone has opened, for the dot on 👤), `invite.ts` (reads the invite code from the address or a pasted link, remembers it on the phone), `install.ts` (which Install screen a browser gets), `manifest.ts` (adds the manifest link by script: the Apple one has no `start_url`).
 - The two manifests (`manifest.webmanifest` and `manifest-apple.webmanifest`, without `start_url`) are made in `vite.config.ts`; the HTML links neither.
 - `src/screens/`: one file per screen. `src/App.tsx` picks the screen from the state.
+- `src/components/NotificationBanner.tsx`, `src/screens/NotificationStepsScreen.tsx`, rules in `src/lib/notificationsPrompt.ts`: the reminders while notifications are off.
 - `src/components/GroupCode.tsx`: the group code in its box, the copy buttons and Admin's Group code card.
 - `src/components/BeerButton.tsx`: the + button, the ink beer bottle (Figma v13 Bottle 1) with its press, clink, spill and "+1" motion, the cling and the optional vibration.
 - `worker/`: the "Message your group" sender (`sender.ts`, unit tested; `wrangler.toml`). The app calls it at `SENDER_URL` (`src/config/firebase.ts`); while that's empty the admin screen offers no messages.

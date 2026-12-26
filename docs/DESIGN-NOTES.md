@@ -424,11 +424,11 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - Error texts now say "group code" instead of "invite code".
 - Checked: unit tests, and Chromium with fake data (iPhone and Android user agents, copy, paste, Admin). Not checked on a real phone.
 
-## Notifications: hard to miss (Billis, 26 Dec 2026; wireframes approved, banner on the "days left" line, app unchanged)
+## Notifications: hard to miss (Billis, 26 Dec 2026; built, not deployed, not tried on a real phone)
 
 **Billis's ask (voice call):** some people haven't accepted push notifications. It must not be mandatory, but hard to miss, also when someone made the account in the browser and then installed the app. He said yes to all three suggested in a voice reply: (1) a short ask explaining why, after joining or a similar moment, (2) a dismissible banner or a settings row while permission is missing, (3) a check on every app launch. His condition: "make sure it doesn't show up to people that actually have the notifications on... let's be logical."
 
-**How it works today (read from the code, not tried on phones):**
+**How it worked before this (read from the code, not tried on phones):**
 - 1d asks once after joining. That is item 1, already built.
 - "Not now" hides 1d for good on that phone. "Don't allow" means nothing is ever shown again. There's no way to turn notifications on from inside the app.
 - Android: the browser and the installed app share storage, so "Not now" in the browser also silences the installed app. That is the browser-then-installed case.
@@ -458,3 +458,12 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - B (not chosen): banner stays at the bottom and the bottle shrinks to fit (about half size on the smallest phones).
 
 **Also noticed, separate from this:** with all 6 in Today, the current counter already scrolls a little on small phones (14 px at 375×667, 57 px at 320×568; browser test with added rows).
+
+**Built (26 Dec, on Billis's "Yes, build them" card):** banner (`NotificationBanner`), menu row, steps screen (`NotificationStepsScreen`), rules in `src/lib/notificationsPrompt.ts` with tests. Calls made while building, **not yet seen by Billis**:
+- "Next opened" includes bringing the app back to the front, so a × doesn't last for days on a phone that keeps the app open.
+- "Don't allow" on the phone's own question hides nothing: the banner shows because notifications are off.
+- The browser version of the steps (laptop, or a browser tab that was told no) has new wording: "Press the icon next to the web address", "Find Notifications", "Choose Allow", "Come back here". Drawn as N8 on the UI v1 page.
+- The steps screen closes by itself if notifications come on while it's open.
+- To fit small phones: tighter steps screen under 640 px tall, smaller banner text on 320 px wide.
+
+**Checked:** 101 unit tests, type check, lint (one old warning), build, and clicking through each state with fake data at 390×844, 375×667 and 320×568. The bottle sits in the same place with and without the banner. **Not checked:** the real permission question, turning them on from Settings, and an iPhone.

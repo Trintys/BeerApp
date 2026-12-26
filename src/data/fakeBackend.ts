@@ -36,7 +36,8 @@ export function createFakeBackend(): Backend {
   }
 
   let session: Session = { state: 'guest' }
-  let fakePush: PushStatus = 'ask'
+  // Open the app with ?push=on, blocked or unsupported to try the other states.
+  let fakePush = (new URLSearchParams(location.search).get('push') ?? 'ask') as PushStatus
   let people: Person[] = [
     { id: 'billis', displayName: 'Billis' },
     { id: 'nikos', displayName: 'Nikos' },
@@ -182,7 +183,7 @@ export function createFakeBackend(): Backend {
     },
 
     async enablePush() {
-      fakePush = 'on'
+      if (fakePush !== 'blocked') fakePush = 'on'
       return fakePush
     },
 

@@ -11,6 +11,10 @@ interface ProfileMenuProps {
   showAdmin: boolean
   /** A revealed recap this phone hasn't opened yet. */
   dot: boolean
+  /** Notifications are off on this phone: the menu gets a row for it. */
+  notificationsOff: boolean
+  /** Turn them on (or get the app), straight from the tap. */
+  onNotifications: () => void
   onOpenSeasons: () => void
   onOpenAdmin: () => void
 }
@@ -20,7 +24,8 @@ interface ProfileMenuProps {
  * drops from the icon like a paper card; a white wash covers the screen behind
  * it (no blur); tapping outside closes it.
  */
-export function ProfileMenu({ showAdmin, dot, onOpenSeasons, onOpenAdmin }: ProfileMenuProps) {
+export function ProfileMenu(props: ProfileMenuProps) {
+  const { showAdmin, dot, notificationsOff, onOpenSeasons, onOpenAdmin } = props
   const [open, setOpen] = useState(false)
   const [closing, setClosing] = useState(false)
 
@@ -49,6 +54,26 @@ export function ProfileMenu({ showAdmin, dot, onOpenSeasons, onOpenAdmin }: Prof
         <div className="profile-menu__card">
           <InkBox seed="profile-menu" fill="none" hatch radius={18} />
           <ul className="profile-menu__list" role="menu">
+            {notificationsOff && (
+              <>
+                <li>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="profile-menu__off"
+                    onClick={() => {
+                      close()
+                      props.onNotifications()
+                    }}
+                  >
+                    Notifications: off
+                  </button>
+                </li>
+                <li aria-hidden="true">
+                  <GroundLine />
+                </li>
+              </>
+            )}
             <li>
               <button type="button" role="menuitem" onClick={onOpenSeasons}>
                 My seasons

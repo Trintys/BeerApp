@@ -728,6 +728,19 @@ button {
   transform: translateY(2px);
   transition: transform 80ms ease-out;
 }
+/* "Notifications: off", on a light wash while they are (N4). */
+.profile-menu__list .profile-menu__off {
+  position: relative;
+  z-index: 0;
+}
+.profile-menu__off::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 5px 10px;
+  border-radius: 8px;
+  background: var(--marker-wash);
+}
 .ground-line {
   display: block;
   width: calc(100% - 40px);
@@ -945,6 +958,172 @@ button {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* ---- Notification reminders (N2 to N7) */
+
+/* 'line': takes the "days left" line, left of 👤. 'bottom': Starts in…. */
+.push-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 2px 0 12px;
+  border-radius: 14px;
+  background: var(--marker-wash);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 19px;
+}
+.push-banner--line {
+  flex: 1;
+  min-height: 44px;
+  margin-right: 14px;
+}
+.push-banner--bottom {
+  flex: none;
+  min-height: 52px;
+  margin-bottom: -12px;
+  padding-left: 14px;
+}
+.push-banner__label {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.push-banner__action,
+.push-banner__dismiss {
+  position: relative;
+  flex: none;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.push-banner__action {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.push-banner--bottom .push-banner__action {
+  height: 32px;
+  padding: 0 14px;
+}
+.push-banner__text {
+  position: relative;
+}
+.push-banner__action .ink__marker {
+  transform: translate(3px, 3px);
+  transition: transform 220ms var(--ease-out-back);
+}
+.push-banner__action:active .ink__marker {
+  transform: translate(0, 0);
+  transition: transform 80ms ease-out;
+}
+.push-banner--get-app {
+  gap: 4px;
+}
+.push-banner--get-app .push-banner__action {
+  padding: 0 8px;
+}
+.push-banner--get-app .push-banner__dismiss {
+  width: 26px;
+}
+/* A 44 px touch target around a small ×. */
+.push-banner__dismiss {
+  width: 32px;
+  height: 44px;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 17px;
+  font-weight: 500;
+}
+.push-banner__dismiss::after {
+  content: '';
+  position: absolute;
+  inset: 0 -6px;
+}
+/* The narrowest phones (320 px). */
+@media (max-width: 340px) {
+  .push-banner {
+    gap: 4px;
+    padding-left: 8px;
+    font-size: 13px;
+    line-height: 17px;
+  }
+  .push-banner--line {
+    margin-right: 6px;
+  }
+  .push-banner__action,
+  .push-banner--bottom .push-banner__action {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+  .push-banner__dismiss {
+    width: 26px;
+  }
+  .push-banner--line.push-banner--get-app {
+    padding-left: 7px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .push-banner--line.push-banner--get-app .push-banner__action {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .push-banner--line.push-banner--get-app .push-banner__dismiss {
+    width: 20px;
+  }
+  .push-steps__title {
+    font-size: 30px;
+  }
+}
+
+.push-steps__title {
+  margin-top: 15vh;
+}
+.push-steps > .t-body {
+  max-width: 320px;
+  margin-top: 16px;
+}
+.push-steps__list {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin: 38px 0 32px;
+  padding: 0;
+  list-style: none;
+}
+.push-steps__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.push-steps__list .ink-circle {
+  margin-top: -2px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.push-steps__done {
+  margin: auto 0 16px;
+}
+/* Short phones: everything, Done included, fits without scrolling. */
+@media (max-height: 640px) {
+  .push-steps__title {
+    margin-top: 2vh;
+  }
+  .push-steps__list {
+    gap: 18px;
+    margin: 24px 0 24px;
+  }
+  .push-steps__done {
+    margin-bottom: 0;
+  }
 }
 
 /* ---- Starts in… (2) */

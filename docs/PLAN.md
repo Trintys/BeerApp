@@ -10,7 +10,7 @@
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
-**Today list being rethought (26 Dec 2026, Billis; Figma sketches only, app unchanged):** current direction, "for now": a ranking button with no count beside the number, opening a ranking titled "Today". Drawn closed and open, wireframe and UI style, button on the right under the profile icon; how the list opens is under discussion (latest: Billis's drawer unrolling from under the number, drawn). DESIGN-NOTES, "Today behind a ranking button".
+**Today list being rethought (26 Dec 2026, Billis; Figma sketches only, app unchanged):** current direction, "for now": a ranking button with no count beside the number, opening a ranking titled "Today". The sketch page now holds only closed and open, wireframe and UI style: button on the right under the profile icon with a short handle under it; open, a drawer unrolls from under the number, the handle travels down with it and the rest is greyed. Other versions are archived on the same page. Waiting for Billis to look. DESIGN-NOTES, "Today behind a ranking button".
 
 **Wireframes, UI v1 and the app in line (26 Dec 2026, Billis's ask; Figma and docs only, nothing deployed):** styled 4h, 4i, 4j drawn on the UI v1 page, Admin home 4c and 4c-2 now show Invite link and Message, stale frames (old 4c/4c-2, 1a-main, "Open the invite link", 1e) archived, 1d wording updated on both pages. Details and what is still different: DESIGN-NOTES, "Wireframes, UI v1 and the app brought in line".
 

@@ -374,6 +374,7 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - **Fizz (Billis):** the edge "looks okay"; he asked for "one or two smaller circles" under it so it looks fizzier ("add it... worst case, I will tell you to go back"). Two tiny bubbles added, closed and open; the version without them is kept in the archive.
 - **Bubble position (Billis):** he likes the bubbles, but not under the two low points: moved left into the inward curve beside each one ("a bit inside the line"). Not checked by him yet.
 - **Right bubble (Billis, same call):** the new positions were "exactly what I meant"; then the right bubble moved a bit further right and lower, between the two curves. Wave and left bubble unchanged. Not checked by him yet.
+- **Interaction rule (Billis):** "going from state closed to open will have this small animation of going down": the puddle edge slides down when the ranking button is tapped. If built, it follows the existing motion rules (under about 300 ms, a fade with reduced motion). How it closes is not settled beyond his earlier "closing up again when it's done".
 - **Next:** when Billis is done, the frames move from the sketch page to the wireframe page and the UI page.
 - **Not decided:** the button's final spot and how the list opens. README "Today" stays as it is until this is final; if it's built, check that the day's record is still only readable the way README says.
 

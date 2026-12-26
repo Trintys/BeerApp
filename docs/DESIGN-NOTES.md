@@ -400,6 +400,8 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 
 **Ten more options for Triantafyllos (26 Dec, waiting for a pick):** Triantafyllos couldn't find A to D in Figma (they were never saved there) and asked for 10 minimal icons to choose from. Drawn in the bottle's style (ink #141414, yellow marker #FFD43B printed off the line, white paper) in a new Figma file, **"Happy New Beer · app icons"** (https://www.figma.com/design/ix2AHfXTAGk5AEc72XWyGM), because Triantafyllos's account has only a View seat on the main design file. Each at 180 px and at home-screen size (60 px): 1 bottle upright, 2 bottle on yellow, 3 bottle tilted (with bubbles), 4 the + alone, 5 crown cap with +, 6 pint glass, 7 cheers (two glasses), 8 tally marks, 9 "+1", 10 bubble with +. Not picked yet; nothing in the app changes until one is.
 
+**Triantafyllos likes option 3, the tilted bottle (26 Dec)**, and asked for more like it to decide. Ten variations drawn on a second board in the same file: T1 original tilt, T2 on yellow, T3 cap flying off, T4 tilted right, T5 foam spilling, T6 big and cropped by the edge, T7 bubbles inside, T8 ink only with a yellow +, T9 steep with a splash, T10 on yellow with the cap off. Waiting for their pick (Billis had also preferred the tilted one, on yellow: D).
+
 ## Joining with the group code (26 Dec 2026, Billis's report; option 2 chosen, fix deployed, screens approved and built)
 
 **Billis's report (voice call):** friends open the link in Messenger, are told to open it in a browser, the browser shows the code filled in, but the installed app no longer has it. Nothing tells them the code inside the link is the "password", they can't copy only the code, and the admin can't either. "It needs to be simplified."

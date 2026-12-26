@@ -16,7 +16,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 - **Copy code and Paste the code:** same as above, harmless up to pressing Join.
 - **Triantafyllos's Google sign-in in Admin:** unconfirmed. Only they can check it, and it sends nothing to the group.
 
-**Notifications hard to miss (26 Dec 2026, Billis; styled screens drawn, banner placement waiting for him; app unchanged):** some people haven't allowed pushes. Never required, never shown to a phone that has them on. Today the ask after joining is the only one. Wireframes N1 to N7 approved and styled on the UI v1 page. A bottom banner overlaps the bottle's tap area, so he picks: top line (A) or smaller bottle (B). Next: his pick and OK, then build. DESIGN-NOTES, "Notifications: hard to miss".
+**Notifications hard to miss (26 Dec 2026, Billis; styled screens drawn, waiting for his OK to build; app unchanged):** some people haven't allowed pushes. Never required, never shown to a phone that has them on. Today the ask after joining is the only one. Wireframes N1 to N7 approved and styled on the UI v1 page. He put the counter's banner on the "days left" line (a bottom one overlapped the bottle's tap area). Next: his OK to build. DESIGN-NOTES, "Notifications: hard to miss".
 
 **Joining with the group code (26 Dec 2026, Billis's report):** the code didn't reach the installed app, on iPhone or Android. **The fix is deployed** (hosting, commit 8b933b1), not checked on real phones. Billis chose option 2 (copy and paste for the group code); its screens are approved, built and **live** (26 Dec, commit 491bdf4), not yet tried on a real phone. DESIGN-NOTES, "Joining with the group code".
 
@@ -518,7 +518,7 @@ These are additions, not swaps, and are now listed in the README's stack.
 
 - **22 Dec 2026, log-in page on `main` (Billis; deployed 22 Dec, hosting only):** `src/screens/JoinScreen.tsx` is the log-in page (1a code filled from the link, 1c paste a link or code, a wrong code makes the field editable again), `src/lib/invite.ts` (+ test, from the `two-groups` branch), the Apple-only manifest (`src/appleManifest.ts`, `src/lib/install.ts` for `isApple`, `vite.config.ts`, `src/main.tsx`), a "wrong" code in the fake backend to try the error. Checked: 59 unit tests, lint, build (both manifests), browser with fake data at 390×844. Rule tests not run (no rule or data change). Not checked on real phones.
 
-- **26 Dec 2026, notification reminders:** wireframes N1 to N7 drawn and approved, styled screens drawn, banner placement waiting for Billis. No code.
+- **26 Dec 2026, notification reminders:** wireframes N1 to N7 and styled screens drawn, banner placement picked by Billis, waiting for his OK to build. No code.
 
 ## 9. Known risks
 

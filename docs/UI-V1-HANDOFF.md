@@ -59,7 +59,7 @@ Text styles, all **Bricolage Grotesque** (sizes in px; line height as a multiple
 | `Beer/Small` | Medium 500 | 13 | 1.35 | 0 |
 
 - **Numbers are tabular** so the total doesn't jump (`font-variant-numeric: tabular-nums`).
-- **The total keeps its responsive rule** (README "Counter screen"): its size follows the digit count inside a fixed max width (the space left of Today) and a max height, so 2 digits are bigger than 3 and 4 digits shrink. Frames R2 (2 digits) and R3 (4 digits) show the two ends. The top of the number stays aligned with the top of the Today list.
+- **The total keeps its responsive rule** (README "Counter screen"): its size follows the digit count inside a fixed max width (the space left of Today) and a max height, so 2 digits are bigger than 3 and 4 digits shrink. Frames R2 (2 digits) and R3 (4 digits) show the two ends. The top of the number stays aligned with the top of the Today list. (Until 27 Dec 2026: the list is now behind a ranking button.)
 - **Line weights:** 3 (hero, the bottle's outline), 2.5 (buttons, icons, cards), 2 (fields), 1.6 (hatching, dots), 1.2 (scribbled underlines). Corners are soft, about 16.
 - **Spacing:** 4 to 40 scale, screen padding 28 as now (`--space`).
 - **Font hosting:** self-host Bricolage Grotesque (woff2, weights 500, 600, 700, 800) inside the app and **add the files to the offline cache** (`src/sw.ts` precache), so the app looks right without signal. Today the app uses the system font. Check the font's licence allows self-hosting (Bricolage Grotesque is on Google Fonts under the SIL Open Font License; confirm when you download it).
@@ -88,13 +88,15 @@ Plan for code (from DESIGN-NOTES "App changes UI v1 needs", item 4): one small *
 Frame names are exactly as in Figma. All frames are on page `187:2`. "Code" is the file on `main` (check its current state first).
 
 ### Counter and Today
+**Changed 27 Dec 2026:** Today is behind a ranking button (DESIGN-NOTES, "Today behind a ranking button"). The counter frames show it closed; R4 and R5 show the drawer open.
+
 | Frame | Node | Shows | Code |
 |---|---|---|---|
 | R1 · Live counter | `177:350` | The normal live counter | `src/screens/CounterScreen.tsx` |
 | R2 · Live, 2 digits | `182:827` | Number gets bigger, up to the max height | same |
 | R3 · Live, 4 digits | `182:881` | 4 digits shrink to fit the same width | same |
-| R4 · Busiest day, all 6 | `182:935` | All 6 names in Today, **no cap** (decided 3 Dec) | same |
-| R5 · Nobody yet today | `182:995` | "No beers yet" in faint ink | same |
+| R4 · Today open: busiest day, all 6 | `182:935` | All 6 names in Today, **no cap** (decided 3 Dec) | `src/components/TodayDrawer.tsx` |
+| R5 · Today open: nobody yet | `182:995` | "No beers yet" in faint ink | `src/components/TodayDrawer.tsx` |
 | R6 · Last day: live countdown | `182:1044` | `05:42:17 left` style ticking countdown | same |
 | R9 · Live, just after midnight | `182:1098` | Amber dot on 👤: a revealed recap this phone hasn't opened | same |
 | 2e · Profile menu open | `182:1149` | Menu drops from 👤; white wash behind (no blur); Admin item shows only on an admin's phone | same |
@@ -228,7 +230,7 @@ This replaces his earlier wish (13 Dec) that the log-in and Install work be done
 
 ## 11. Later, not now
 
-- **Move the "Today" feature away from the top right corner** (Billis, 18 Dec 2026): worth considering later, **not important now**. Run with this design first. Today stays on the right of the number with tops aligned (README, decided 3 Dec). Nothing is decided; if you have an idea, write it in `docs/DESIGN-NOTES.md` as a suggestion waiting for review.
+- **Move the "Today" feature away from the top right corner** (Billis, 18 Dec 2026): worth considering later, **not important now**. Run with this design first. Today stays on the right of the number with tops aligned (README, decided 3 Dec). **Done differently 27 Dec 2026:** the list is behind a ranking button. Nothing is decided; if you have an idea, write it in `docs/DESIGN-NOTES.md` as a suggestion waiting for review.
 - The pending warm picture on the ended-season screen, the "Press the beer" hint above the bottle, and whether "beers. all of us." stays on the counter are all still open (README "Open decisions"); the Figma frames follow the current state: none of them is on the counter.
 - Billis's older wish (12 Dec, "not now"): tidy and archive older Figma pages once the design is final.
 

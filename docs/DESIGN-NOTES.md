@@ -345,7 +345,7 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - **Still different on purpose / still open:** Starts in… variant "No season yet" is built but not drawn; R8a's dashed warm-picture box and the "Press the beer" hint are in Figma and not in the app. 4h to 4j use sample names and counts (KARTHSH GANG, 5 of 6); not checked pixel for pixel against the running screen.
 - **Rule going forward:** a feature isn't done until it exists as a wireframe, a styled frame and in the app (or this section says why not).
 
-## Today behind a ranking button (Billis, 26 Dec 2026; built 27 Dec, not deployed)
+## Today behind a ranking button (Billis, 26 Dec 2026; live since 27 Dec 2026, not tried on a real phone)
 - **Why:** next to the number the Today list feels cluttered, but it should stay reachable from the counter. (Voice calls; speech recognition may have changed single words.)
 - **Sketches:** Figma page "Sketches · Today list placement" (`245:1166`), layout only, counter frames without the list. Each shows in grey how far the tap animation reaches.
 - **Billis's direction:** a **ranking button** (podium symbol) **beside the number** (frame A), with **no count** on it: "it doesn't give away the number of the day". Tapping it shows the ranking, titled "Today", with the people. "Let's go with that for now."
@@ -394,6 +394,7 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
   - The 👤 menu opens over the drawer. Leaving the counter closes it.
   - With reduced motion it fades instead of sliding.
 - **Checked:** unit tests (117), type check, lint (one old warning), build, and a headless browser with fake data at 390×844, 375×667 and 320×568: a tap on the greyed + closes and counts nothing (also a quick second tap while it slides up), the button closes it, the + counts again afterwards, the menu, an ended season (no button), a long list, reduced motion. **Not checked:** a real phone.
+- **Live (27 Dec 2026):** pushed and deployed (hosting only) on Billis's OK. Before that, checked again with fake data: a tap on the greyed + closes the drawer and counts no beer. The live site serves the same files as the build. **Not tried on a real phone.**
 
 ## Reinstalling, and the app icon (26 Dec 2026)
 

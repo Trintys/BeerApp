@@ -6,7 +6,7 @@
 
 **Scope:** everything here is **v1**: the 2027 season, ~~one friend group, Billis as the only admin~~ **two friend groups, each with its own admin (Billis, Triantafyllos; decided 12 Dec 2026, section 11)**, Athens time for everyone. Improvements and next versions get built during 2027 (README "Out of scope for v1").
 
-## Where we are (start here) · updated 26 Dec 2026
+## Where we are (start here) · updated 27 Dec 2026
 
 This is the catch-up point for both of us and our agents. Details are in the sections below; keep this short block current whenever something changes.
 
@@ -30,7 +30,7 @@ This is the catch-up point for both of us and our agents. Details are in the sec
 
 **Delete and reinstall, and a new app icon (26 Dec 2026, Billis; checked in the code, app unchanged):** members keep everything (same name and the group's invite link), but an admin who loses the phone's storage (deleting the app on iPhone) is locked out: **Triantafyllos shouldn't delete theirs**. An icon with the bottle is drawn in three versions, **waiting for Billis's pick**; nothing is live. *(Same day: 10 more minimal options drawn for Triantafyllos in a separate Figma file, "Happy New Beer · app icons"; waiting for a pick. DESIGN-NOTES, same section.)* Details and a suggested fix (waiting): DESIGN-NOTES, "Reinstalling, and the app icon".
 
-**Today list being rethought (26 Dec 2026, Billis; Figma sketches only, app unchanged):** current direction, "for now": a ranking button with no count beside the number, opening a ranking titled "Today". The sketch page now holds only closed and open, wireframe and UI style: button on the right under the profile icon with a short handle under it; open, a drawer unrolls from under the number, the handle travels down with it and the rest is greyed. Other versions are archived on the same page. He rejected the small handle and three other edges; his own idea, a spilled-beer puddle as the drawer edge, is drawn closed and open as only its bottom line, edge to edge with no colour ("looks okay"), with two tiny bubbles added for fizz. **Billis likes it as the direction; next is Triantafyllos's opinion (clickable prototype linked in DESIGN-NOTES) before anything goes into the app.** DESIGN-NOTES, "Today behind a ranking button".
+**Today is behind a ranking button (Billis: "make the new today feature", 27 Dec 2026; built, committed locally, not pushed or deployed):** the list no longer stands beside the number. A ranking button there opens a drawer with a spilled-beer edge; while it's open a tap on the greyed screen closes it and counts no beer. No data or rules change, so a deploy is hosting only. Checked in a headless browser with fake data, not on a phone. Waiting for Billis: OK to push and deploy. The calls Claude made while building are listed in DESIGN-NOTES, "Today behind a ranking button". The older Today frames in Figma (counter R1 to R9, 2e, and the wireframes) still show the list beside the number.
 
 **Wireframes, UI v1 and the app in line (26 Dec 2026, Billis's ask; Figma and docs only, nothing deployed):** styled 4h, 4i, 4j drawn on the UI v1 page, Admin home 4c and 4c-2 now show Invite link and Message, stale frames (old 4c/4c-2, 1a-main, "Open the invite link", 1e) archived, 1d wording updated on both pages. Details and what is still different: DESIGN-NOTES, "Wireframes, UI v1 and the app brought in line".
 
@@ -527,6 +527,8 @@ These are additions, not swaps, and are now listed in the README's stack.
 - **22 Dec 2026, log-in page on `main` (Billis; deployed 22 Dec, hosting only):** `src/screens/JoinScreen.tsx` is the log-in page (1a code filled from the link, 1c paste a link or code, a wrong code makes the field editable again), `src/lib/invite.ts` (+ test, from the `two-groups` branch), the Apple-only manifest (`src/appleManifest.ts`, `src/lib/install.ts` for `isApple`, `vite.config.ts`, `src/main.tsx`), a "wrong" code in the fake backend to try the error. Checked: 59 unit tests, lint, build (both manifests), browser with fake data at 390×844. Rule tests not run (no rule or data change). Not checked on real phones.
 
 - **26 Dec 2026, notification reminders:** wireframes and styled screens approved, then built (unit tests, type check, lint, build, browser check with fake data) and deployed (`cacae7a`).
+
+- **27 Dec 2026, Today behind a ranking button** (Billis; local commit, not pushed or deployed): `TodayDrawer.tsx` (button, drawer, puddle edge, greyed close area), `rankToday` in `src/lib/today.ts` with tests, the counter's layout and styles. 117 unit tests, type check, lint, build, headless browser at three phone sizes with fake data. Rule tests not run (no rule or data change). Not checked on a real phone.
 
 ## 9. Known risks
 

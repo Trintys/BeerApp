@@ -484,15 +484,22 @@ button {
   min-height: 44px;
 }
 
-/* Number and Today side by side, their tops on one line (R1 to R6). */
+/* The number, with the Today button on its right. */
 .counter__grid {
   display: flex;
-  align-items: flex-start;
   gap: 16px;
   margin-top: 40px;
 }
 
-/* The box the number always fills: everything left of Today. */
+/* Under the 👤; the button's bottom sits on the number's baseline. */
+.counter__side {
+  display: flex;
+  flex: 0 0 117px;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+/* The box the number always fills: everything left of the side column. */
 .total-box {
   flex: 1;
   min-width: 0;
@@ -511,7 +518,7 @@ button {
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  /* Trim the space above the digits so the number's top meets Today's top. */
+  /* Trim to the digits, so the Today button sits on their baseline. */
   text-box: trim-both cap alphabetic;
 }
 .total__number {
@@ -602,10 +609,96 @@ button {
   }
 }
 
-/* Today: on the right of the number, everyone with a beer today, no cap (README "Today"). */
+/* ---- Today (README "Today"): the ranking button, and the drawer it opens */
+
+.today-button {
+  width: 48px;
+  height: 48px;
+  margin: 0 -4px -4px 0;
+  padding: 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 220ms var(--ease-out-back);
+}
+.today-button:active {
+  transform: translateY(2px);
+  transition: transform 80ms ease-out;
+}
+.today-button svg {
+  display: block;
+}
+.today-button__circle {
+  fill: var(--marker-wash);
+}
+.today-button--open .today-button__circle {
+  fill: var(--marker);
+}
+
+/* Everything under the number, to the screen's edges: the drawer lies over it. */
+.counter__stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin: 0 calc(-1 * var(--space)) calc(-1 * (var(--space) + env(safe-area-inset-bottom)));
+  padding: 0 var(--space) calc(var(--space) + env(safe-area-inset-bottom));
+}
+.counter__bottle {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Closed it lies under the +, so the pop and the cap fly over the edge; open it
+   lies over the +. It drops back only once it has slid up. */
+.today-drawer {
+  position: absolute;
+  inset: 16px 0 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  /* The edge runs 2px past both sides, as drawn. */
+  overflow: hidden;
+  pointer-events: none;
+  transition: z-index 0s 280ms;
+}
+.today-drawer--open {
+  z-index: 2;
+  transition-delay: 0s;
+}
+
+/* The list slides down from under the number (0fr to 1fr is its own height). */
+.today-drawer__slide {
+  display: grid;
+  flex: none;
+  grid-template-rows: 0fr;
+  padding-top: 2px;
+  background: var(--paper);
+  visibility: hidden;
+  pointer-events: auto;
+  transition:
+    grid-template-rows 280ms ease-out,
+    visibility 0s 280ms;
+}
+.today-drawer--open .today-drawer__slide {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.today-drawer__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+/* A long list scrolls inside the drawer instead of leaving the screen. */
 .today {
-  flex: 0 0 117px;
-  min-width: 0;
+  max-height: 46dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px var(--space) 2px;
 }
 .today__title {
   position: relative;
@@ -614,12 +707,11 @@ button {
   font-weight: 500;
   line-height: 1.35;
   color: var(--ink-soft);
-  text-box: trim-start cap alphabetic;
 }
 .today__scribble {
   position: absolute;
   left: -0.6px;
-  bottom: -6px;
+  bottom: -3px;
   width: 41px;
   height: 3px;
 }
@@ -627,6 +719,7 @@ button {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
+  line-height: 26px;
   color: var(--muted);
 }
 .today__list {
@@ -639,7 +732,7 @@ button {
   justify-content: space-between;
   gap: 8px;
   font-size: 15px;
-  line-height: 25px;
+  line-height: 26px;
 }
 .today__name {
   overflow: hidden;
@@ -650,6 +743,80 @@ button {
 .today__count {
   font-variant-numeric: tabular-nums;
   font-weight: 800;
+}
+
+/* The puddle's bottom edge. Taps go through it to the grey behind. */
+.puddle-edge {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: 30px;
+  margin: 0 -2px;
+}
+.puddle-edge svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Everything under the edge, greyed while open: a tap closes Today, and only
+   that. Still in the way while sliding up, so a quick second tap is no beer. */
+.today-drawer__grey {
+  flex: 1;
+  min-height: 0;
+  margin-top: -30px;
+  padding: 0;
+  border: 0;
+  background: rgb(255 255 255 / 72%);
+  opacity: 0;
+  visibility: hidden;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition:
+    opacity 280ms ease-out,
+    visibility 0s 280ms;
+}
+.today-drawer--open .today-drawer__grey {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* Reduced motion: a fade, no sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .today-button {
+    transition: none;
+  }
+  .today-button:active {
+    transform: none;
+    opacity: 0.7;
+  }
+  .today-drawer {
+    transition: z-index 0s 150ms;
+  }
+  .today-drawer__slide {
+    opacity: 0;
+    transition:
+      opacity 150ms,
+      grid-template-rows 0s 150ms,
+      visibility 0s 150ms;
+  }
+  .today-drawer--open .today-drawer__slide {
+    opacity: 1;
+    transition:
+      opacity 150ms,
+      grid-template-rows 0s,
+      visibility 0s;
+  }
+  .today-drawer__grey {
+    transition:
+      opacity 150ms,
+      visibility 0s 150ms;
+  }
 }
 
 /* ---- Profile menu (👤, 2e and M2) */

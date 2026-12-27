@@ -345,7 +345,7 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - **Still different on purpose / still open:** Starts in… variant "No season yet" is built but not drawn; R8a's dashed warm-picture box and the "Press the beer" hint are in Figma and not in the app. 4h to 4j use sample names and counts (KARTHSH GANG, 5 of 6); not checked pixel for pixel against the running screen.
 - **Rule going forward:** a feature isn't done until it exists as a wireframe, a styled frame and in the app (or this section says why not).
 
-## Today behind a ranking button (Billis, 26 Dec 2026; a direction "for now", not built)
+## Today behind a ranking button (Billis, 26 Dec 2026; built 27 Dec, not deployed)
 - **Why:** next to the number the Today list feels cluttered, but it should stay reachable from the counter. (Voice calls; speech recognition may have changed single words.)
 - **Sketches:** Figma page "Sketches · Today list placement" (`245:1166`), layout only, counter frames without the list. Each shows in grey how far the tap animation reaches.
 - **Billis's direction:** a **ranking button** (podium symbol) **beside the number** (frame A), with **no count** on it: "it doesn't give away the number of the day". Tapping it shows the ranking, titled "Today", with the people. "Let's go with that for now."
@@ -379,7 +379,17 @@ Triantafyllos opened the invite link on a real iPhone: "the left one [1e] does n
 - **Liked, and off to Triantafyllos (Billis):** "I like the new solution for the today's list. I think it's a good direction", but before it replaces the current one in the app he wants Triantafyllos's opinion. The two UI screens on the sketch page are linked as a clickable Figma prototype (ranking button opens, the same button closes, 0.28 s ease-out): https://www.figma.com/proto/NAijoLEYKs1I2LcChjM8Pg?node-id=252-891&page-id=245%3A1166&starting-point-node-id=252%3A891&scaling=scale-down&hide-ui=1 . The list closes with the same button or by a tap on the greyed area.
 - **Interaction rule, the greyed area (Billis):** he noticed that in the prototype a tap under the puddle reached the bottle behind: "even though it's grayed out, it's actually working". While the list is open, a tap on the greyed area closes it, slides the edge back up and **counts no beer**; the + must not receive that tap. Fixed in the prototype; must hold in the real build.
 - **Next:** when Billis is done, the frames move from the sketch page to the wireframe page and the UI page.
-- **Not decided:** the button's final spot and how the list opens. README "Today" stays as it is until this is final; if it's built, check that the day's record is still only readable the way README says.
+- ~~**Not decided:** the button's final spot and how the list opens. README "Today" stays as it is until this is final.~~ Settled by building it as drawn (next point).
+- **Build it (Billis, 27 Dec 2026):** "make the new today feature". Built from frames `252:891` (closed) and `254:217` (open). Whether Triantafyllos gave their view first isn't recorded. Data and rules are untouched: the day's record is read as before. Code: `src/components/TodayDrawer.tsx`, `src/lib/today.ts`, `CounterScreen.tsx`.
+- **Claude's calls while building, not yet seen by Billis:**
+  - The drawer is as tall as its list (Figma draws 6 names). More names than fit (about 10 on the smallest phones) scroll inside it.
+  - On a day with no beers it says "No beers yet", as the old list did.
+  - The number keeps the size it had with the list beside it, as drawn, instead of growing into the free space.
+  - Closed, the puddle edge lies under the +, so the pop and the cap fly over it.
+  - While open the + is also off for the keyboard, not only for taps.
+  - The 👤 menu opens over the drawer. Leaving the counter closes it.
+  - With reduced motion it fades instead of sliding.
+- **Checked:** unit tests (117), type check, lint (one old warning), build, and a headless browser with fake data at 390×844, 375×667 and 320×568: a tap on the greyed + closes and counts nothing (also a quick second tap while it slides up), the button closes it, the + counts again afterwards, the menu, an ended season (no button), a long list, reduced motion. **Not checked:** a real phone.
 
 ## Reinstalling, and the app icon (26 Dec 2026)
 

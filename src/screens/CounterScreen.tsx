@@ -1,25 +1,25 @@
-// Counter (README "Screens"): the shared total with Today on its right, the
-// + button (the beer bottle, src/components/BeerButton.tsx), a small countdown.
-// UI v1 frames R1 to R9 and 2e (Figma "UI v1 · style & screens").
+// Counter (README "Screens"): the shared total with Today's ranking button on
+// its right, the + button (the beer bottle, src/components/BeerButton.tsx), a
+// small countdown. UI v1 frames R1 to R9 and 2e (Figma "UI v1 · style & screens").
 //
 // The same screen shows an ended season, opened from My seasons (R7, R8a):
 // the final total, no Today, "2026 · ended" where the countdown was, and the
 // recap where the + was ("recap coming soon", then a button into the recap).
 
-import { useEffect, useRef, type CSSProperties, type Ref } from 'react'
-import scribbleToday from '../assets/ui/scribble-today.svg'
+import { useEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { BeerButton } from '../components/BeerButton'
 import { InkBox } from '../components/ink/InkBox'
 import { InkButton } from '../components/ink/InkButton'
 import { Countdown } from '../components/ink/pieces'
 import { ProfileMenu } from '../components/ink/ProfileMenu'
 import { NotificationBanner } from '../components/NotificationBanner'
-import { backend, useToday, type DayCounts, type Member, type Person, type Season } from '../data'
+import { TodayButton, TodayDrawer } from '../components/TodayDrawer'
+import { backend, useToday, type Member, type Person, type Season } from '../data'
 import { correctedNow } from '../lib/clock'
 import { isLastDay, timeLeftText } from '../lib/countdown'
 import type { Reminder } from '../lib/notificationsPrompt'
 import { findCurrentSeason, seasonName, seasonYear } from '../lib/seasons'
-import { EASE_OUT_BACK, prefersReducedMotion, useFlipList } from '../motion'
+import { EASE_OUT_BACK, prefersReducedMotion } from '../motion'
 
 interface Props {
   member: Member
@@ -49,6 +49,7 @@ interface Props {
 export function CounterScreen(props: Props) {
   const { member, season, live, seasons, people, now, unseenRecap } = props
   const today = useToday(member.groupId, live ? season.id : undefined, now)
+  const [todayOpen, setTodayOpen] = useState(false)
 
   function addBeer() {
     // A tap belongs to the season containing its tap time (README "Seasons"),
@@ -87,12 +88,22 @@ export function CounterScreen(props: Props) {
         {/* "beers. all of us." is left out on trial (README "Counter screen"). */}
         <div className="counter__grid">
           <Total value={season.total} />
-          {live && today && <Today counts={today} people={people} />}
+          {live && (
+            <div className="counter__side">
+              <TodayButton open={todayOpen} onToggle={() => setTodayOpen((open) => !open)} />
+            </div>
+          )}
         </div>
       </header>
 
       {live ? (
-        <BeerButton onTap={addBeer} />
+        <div className="counter__stage">
+          <TodayDrawer open={todayOpen} counts={today} people={people} onClose={() => setTodayOpen(false)} />
+          {/* Inert while Today is open: nothing may reach the + then. */}
+          <div className="counter__bottle" inert={todayOpen}>
+            <BeerButton onTap={addBeer} />
+          </div>
+        </div>
       ) : season.status === 'revealed' ? (
         <InkButton className="counter__recap" onClick={() => props.onOpenRecap(season.id)}>
           Open the {year} recap ›
@@ -155,35 +166,5 @@ function SwashRef({ ref }: { ref: Ref<SVGSVGElement> }) {
     <svg ref={ref} className="swash total__swash" viewBox="0 0 196 31.91" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 3.85L98 0L196 5.74L194 31.91L88.2 30.37L3 31.03L0 3.85Z" fill="var(--marker)" />
     </svg>
-  )
-}
-
-/** Who has had beers today and how many each, most first (README "Today"). */
-function Today({ counts, people }: { counts: DayCounts; people: Person[] }) {
-  const nameOf = (personId: string) => people.find((person) => person.id === personId)?.displayName ?? personId
-  const rows = Object.entries(counts)
-    .filter(([, count]) => count > 0)
-    .sort(([a, countA], [b, countB]) => countB - countA || nameOf(a).localeCompare(nameOf(b)))
-  // M1: new names slide in from the right, rows swap with a short spring.
-  const listRef = useFlipList<HTMLUListElement>(rows.map(([id]) => id).join(','))
-
-  return (
-    <section className="today" aria-label="Today">
-      <h2 className="today__title">
-        Today
-        <img className="today__scribble" src={scribbleToday} alt="" width="41" height="3" />
-      </h2>
-      {rows.length === 0 ? (
-        <p className="today__empty">No beers yet</p>
-      ) : (
-        <ul className="today__list" ref={listRef}>
-          {rows.map(([personId, count]) => (
-            <li key={personId} data-flip-key={personId}>
-              <span className="today__name">{nameOf(personId)}</span> <span className="today__count">{count}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
   )
 }
